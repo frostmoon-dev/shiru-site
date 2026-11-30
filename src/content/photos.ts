@@ -35,6 +35,13 @@ import intro3 from '../assets/placeholder/intro-3.jpg';
 import intro4 from '../assets/placeholder/intro-4.jpg';
 import intro5 from '../assets/placeholder/intro-5.jpg';
 
+import seaPlate from '../assets/coloratura/sea-plate.jpg';
+import waterDepth from '../assets/coloratura/water-depth.jpg';
+import coral from '../assets/coloratura/coral.png';
+import moonJelly from '../assets/coloratura/moon-jelly.png';
+import seaFan from '../assets/coloratura/sea-fan.png';
+import seaGlass from '../assets/coloratura/sea-glass.png';
+
 export const introPhotos = { 'intro-1': intro1, 'intro-2': intro2, 'intro-3': intro3, 'intro-4': intro4, 'intro-5': intro5 } as const;
 
 /** Cut-outs supplied by Teha (Canva collage sheets), cut apart by scripts/ (see README). */
@@ -46,3 +53,6 @@ export type CutoutName = keyof typeof cutouts;
 
 /** Pieces from Teha's revised Canva designs (Oct 2026). */
 export const design = { lace, gingham, pocketWatch } as const;
+
+/** Bespoke Coloratura (Ichiko Aoba / Luminescent Creatures) editorial photography & marine specimens. */
+export const coloratura = { seaPlate, waterDepth, coral, moonJelly, seaFan, seaGlass } as const;

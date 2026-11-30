@@ -55,31 +55,31 @@ function drawEmblem(ctx: CanvasRenderingContext2D, fill: string, stroke: string)
 
 export function leatherTexture() {
   const [c, ctx] = canvas(512, 704);
-  // deep pelagic ao-midori book cloth marbled with ocean currents
-  ctx.fillStyle = '#0d3042';
+  // matte Japanese ai-zome indigo-teal bookcloth with fine woven linen texture
+  ctx.fillStyle = '#163746';
   ctx.fillRect(0, 0, 512, 704);
-  for (let i = 0; i < 48; i++) {
-    ctx.fillStyle = `rgba(${Math.random() < 0.55 ? '36,128,148' : '6,24,35'},${(Math.random() * 0.16).toFixed(2)})`;
+  for (let i = 0; i < 36; i++) {
+    ctx.fillStyle = `rgba(${Math.random() < 0.5 ? '30,78,98' : '12,32,44'},${(Math.random() * 0.14).toFixed(2)})`;
     ctx.beginPath();
-    ctx.ellipse(Math.random() * 512, Math.random() * 704, 30 + Math.random() * 95, 20 + Math.random() * 65, Math.random() * 3, 0, Math.PI * 2);
+    ctx.ellipse(Math.random() * 512, Math.random() * 704, 35 + Math.random() * 90, 22 + Math.random() * 65, Math.random() * 3, 0, Math.PI * 2);
     ctx.fill();
   }
-  const edge = ctx.createRadialGradient(256, 352, 210, 256, 352, 470);
-  edge.addColorStop(0, 'rgba(126,236,226,0.06)');
-  edge.addColorStop(1, 'rgba(3,14,22,.52)');
+  const edge = ctx.createRadialGradient(256, 352, 220, 256, 352, 470);
+  edge.addColorStop(0, 'rgba(242,241,235,0.03)');
+  edge.addColorStop(1, 'rgba(10,24,34,0.36)');
   ctx.fillStyle = edge;
   ctx.fillRect(0, 0, 512, 704);
-  speckle(ctx, 512, 704, 8500, '#04121b', 0.36);
-  speckle(ctx, 512, 704, 2800, '#7eece2', 0.14);
-  // celesta-gold & aqua-pearl double frame + keyhole emblem
-  ctx.strokeStyle = 'rgba(223,201,142,.88)';
-  ctx.lineWidth = 2;
+  speckle(ctx, 512, 704, 7200, '#0d2330', 0.28);
+  speckle(ctx, 512, 704, 2400, '#cfd8d9', 0.06);
+  // quiet archival silver-linen foil double frame & keyhole emblem
+  ctx.strokeStyle = 'rgba(232,236,233,0.78)';
+  ctx.lineWidth = 1.8;
   ctx.strokeRect(34, 34, 444, 636);
-  ctx.strokeStyle = 'rgba(126,236,226,.58)';
+  ctx.strokeStyle = 'rgba(232,236,233,0.36)';
   ctx.lineWidth = 1;
   ctx.strokeRect(44, 44, 424, 616);
-  drawEmblem(ctx, 'rgba(223,201,142,.92)', 'rgba(126,236,226,.78)');
-  speckle(ctx, 512, 704, 1500, '#0d3042', 0.52);
+  drawEmblem(ctx, 'rgba(242,241,235,0.88)', 'rgba(232,236,233,0.68)');
+  speckle(ctx, 512, 704, 1200, '#163746', 0.42);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   return t;
@@ -102,12 +102,12 @@ export function embossTexture() {
 export function paperTexture() {
   const [c, ctx] = canvas(512, 704);
   const g = ctx.createRadialGradient(256, 352, 80, 256, 352, 460);
-  g.addColorStop(0, '#f3faf8');
-  g.addColorStop(1, '#dcebe8');
+  g.addColorStop(0, '#faf9f5');
+  g.addColorStop(1, '#eae8e0');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 704);
-  speckle(ctx, 512, 704, 3600, '#3a6875', 0.1);
-  ctx.strokeStyle = 'rgba(24,100,117,.12)';
+  speckle(ctx, 512, 704, 2800, '#58707d', 0.06);
+  ctx.strokeStyle = 'rgba(18,35,48,0.09)';
   for (let y = 120; y < 640; y += 28) {
     ctx.beginPath();
     ctx.moveTo(60, y);

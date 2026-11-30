@@ -99,18 +99,18 @@ export const haunt = {
     tea: 'the third cup isn’t mine.',
     footer: 'you’ve been here before.',
   },
-  /** The pinned butterfly in the lace frame: press it and it pulls free and wanders the page. */
-  release: 'Unpin the butterfly',
-  recall: 'Call the butterfly back to its pin',
+  /** The mounted moon jellyfish in the specimen plate: press it and it drifts free across the page. */
+  release: 'Release the moon jellyfish',
+  recall: 'Return the moon jellyfish to its plate',
   /** The frame's caption once it has gone. */
-  freed: 'It was only resting.',
+  freed: 'Drifting with the tide.',
   /** The browser tab's title while the visitor is looking at another tab. */
-  awayTitle: 'The tea is going cold…',
+  awayTitle: 'The tide is turning…',
 };
 
 export const intro = {
   skip: 'Skip intro',
-  label: 'Something stirred in the roses.',
+  label: 'Light moving beneath the surface.',
   /** Photos flash past in the intro burst. Replace with real photos (see assets README). */
   frames: [
     { src: 'intro-1', alt: '' },
@@ -134,11 +134,10 @@ export const hero = {
 
 export const about = {
   title: 'Down the rabbit hole',
-  /** Inside the lace frame. */
   /** Lead under the title. */
   card: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
-  sweet: 'Pinned at midnight. It still moves, sometimes.',
-  sweetAlt: 'A pale butterfly, pinned like a specimen.',
+  sweet: 'Plate I · Aurelia. Still drifting, sometimes.',
+  sweetAlt: 'A translucent moon jellyfish illustration mounted on a deep-water archival plate.',
   body: [
     'By day, I’m an ERP developer. I spend my time shaping business logic, extending existing systems, and bringing new functionality into existence. I have a particular fondness for starting with a requirement, following its logic, and turning an idea into something tangible. There’s a certain pleasure in creating order where there was once only possibility.',
     'By night, I tend to wander a little further into my own imagination. I have a habit of collecting interests, entertaining peculiar ideas, and turning passing thoughts into projects. Some become websites, some become experiments, and others remain little fragments of something I haven’t quite figured out yet. I enjoy the process of bringing an idea into existence, even if I occasionally leave a trail of unfinished things behind me.',
@@ -613,7 +612,7 @@ export const footer = {
   privacy:
     'No cookies, no trackers, no analytics. Your browser remembers only whether you’ve seen the intro this session and which hints you’ve used. Nothing leaves your device unless you send me a letter.',
   copyright: (year: number, name: string) => `© ${year} ${name}. Text and photos all rights reserved.`,
-  fontsCredit: 'Headings in Alice in Wonderland by Marco T.L. (free for non-commercial use). Text in Atkinson Hyperlegible Next by the Braille Institute (SIL OFL).',
+  fontsCredit: 'Headings in Cormorant Garamond by Catharsis Fonts (SIL OFL). Text in Atkinson Hyperlegible Next by the Braille Institute (SIL OFL).',
 };
 
 export const notFound = {

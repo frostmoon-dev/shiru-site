@@ -1,17 +1,15 @@
 import type { EffectEnv, EffectFactory } from '../types';
 
 /**
- * Bioluminescent plankton & rising micro-bubbles (Coloratura / Luminescent Creatures):
- * luminous specks in aqua-cyan, moonlit pearl, celesta gold and rare coral glints drifting
- * softly upward on an ocean current, with occasional tiny translucent bubbles.
- * Reduced motion: one still frame of calm bioluminescence. Low power: fewer motes, 8 fps.
+ * Quiet coastal 35mm film dust (Coloratura monograph):
+ * whisper-faint paper & sea-mist specks in muted indigo-slate drifting slowly across sunlit linen.
+ * Reduced motion: one still frame. Low power: fewer specks, 8 fps.
  */
 const PALETTE = [
-  '126, 236, 226', // luciférine aqua
-  '126, 236, 226',
-  '226, 245, 242', // moonlit sea-pearl
-  '223, 201, 142', // celesta gold
-  '240, 179, 164', // deep-sea coral spark
+  '18, 35, 48',  // ai-zome indigo ink
+  '22, 90, 107', // ao-midori sea slate
+  '72, 96, 109', // coastal slate
+  '141, 110, 73', // warm sand-ochre
 ] as const;
 
 const filmDust: EffectFactory = () => {
@@ -19,8 +17,8 @@ const filmDust: EffectFactory = () => {
   let ctx: CanvasRenderingContext2D | null = null;
   let raf = 0;
   let last = 0;
-  let fpsMs = 33;
-  let specks = 68;
+  let fpsMs = 45;
+  let specks = 42;
   let ro: ResizeObserver | undefined;
 
   const size = () => {
@@ -31,23 +29,19 @@ const filmDust: EffectFactory = () => {
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
-  type Mote = { x: number; y: number; r: number; vx: number; vy: number; a: number; tw: number; rgb: string; bubble: boolean };
+  type Mote = { x: number; y: number; r: number; vx: number; vy: number; a: number; tw: number; rgb: string };
   let motes: Mote[] = [];
   const seed = (w: number, h: number) => {
-    motes = Array.from({ length: Math.round(specks * 0.65) }, () => {
-      const bubble = Math.random() < 0.16;
-      return {
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: bubble ? 1.8 + Math.random() * 2.6 : 0.7 + Math.random() * 1.9,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: bubble ? -(0.22 + Math.random() * 0.35) : -(0.06 + Math.random() * 0.22),
-        a: bubble ? 0.16 + Math.random() * 0.22 : 0.16 + Math.random() * 0.38,
-        tw: Math.random() * Math.PI * 2,
-        rgb: PALETTE[Math.floor(Math.random() * PALETTE.length)]!,
-        bubble,
-      };
-    });
+    motes = Array.from({ length: Math.round(specks * 0.55) }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.55 + Math.random() * 1.15,
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: -(0.04 + Math.random() * 0.12),
+      a: 0.05 + Math.random() * 0.11,
+      tw: Math.random() * Math.PI * 2,
+      rgb: PALETTE[Math.floor(Math.random() * PALETTE.length)]!,
+    }));
   };
   const frame = (still = false) => {
     if (!ctx || !canvas) return;
@@ -57,8 +51,8 @@ const filmDust: EffectFactory = () => {
     ctx.clearRect(0, 0, w, h);
     for (const m of motes) {
       if (!still) {
-        m.tw += 0.04;
-        m.x += m.vx + Math.sin(m.tw) * 0.16;
+        m.tw += 0.025;
+        m.x += m.vx + Math.sin(m.tw) * 0.1;
         m.y += m.vy;
         if (m.y < -8) {
           m.y = h + 8;
@@ -67,32 +61,12 @@ const filmDust: EffectFactory = () => {
         if (m.x < -8) m.x = w + 8;
         if (m.x > w + 8) m.x = -8;
       }
-      const glint = still ? 0.9 : 0.55 + Math.sin(m.tw * 1.45) * 0.45;
-      const alpha = m.a * glint;
-      if (m.bubble) {
-        ctx.strokeStyle = `rgba(210, 246, 244, ${(alpha * 0.9).toFixed(3)})`;
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.stroke();
-        // tiny sunlit crescent glint on upper-left of each bubble
-        ctx.fillStyle = `rgba(235, 252, 250, ${(alpha * 0.8).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(m.x - m.r * 0.32, m.y - m.r * 0.32, Math.max(0.5, m.r * 0.22), 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // soft bioluminescent halo around brighter plankton
-        if (m.r > 1.55) {
-          ctx.fillStyle = `rgba(${m.rgb}, ${(alpha * 0.22).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r * 2.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = `rgba(${m.rgb}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const breath = still ? 0.85 : 0.65 + Math.sin(m.tw) * 0.35;
+      const alpha = m.a * breath;
+      ctx.fillStyle = `rgba(${m.rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
     }
   };
 

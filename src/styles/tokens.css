@@ -1,81 +1,81 @@
 /*
  * Shiru design tokens — Coloratura (Ichiko Aoba / Luminescent Creatures).
- * Pelagic blue-green (ao-midori) ocean depths, sunlit surface caustics,
- * bioluminescent luciférine aqua, moonlit celesta gold, and sea-bleached vellum.
+ * Inspired by Japanese fine-art exhibition monographs (Hikari Machiguchi / Kodai Kobayashi):
+ * sunlit sea-salt cotton paper, deep Ryūkyū indigo ink (ai-zome), one deliberate ao-midori
+ * ocean-mineral pigment, and quiet museum negative space (ma).
  *
- * Legacy semantic token names (--parchment, --cocoa, --olive, --void, --bone, --blood)
- * are preserved so every component and effect shifts seamlessly.
+ * Legacy semantic names (--parchment, --cocoa, --olive, --void, --bone, --blood) are kept
+ * so every section and component stays unified.
  */
 :root {
-  /* ---- Palette: Coloratura (Pelagic Bioluminescence) ---- */
-  --parchment: #071822;     /* deep Ryūkyū trench ao-midori (main canvas) */
-  --cocoa: #e6f3f0;         /* moonlit seafoam pearl: 15.0:1 on #071822 */
-  --taupe: #86b4bc;         /* pelagic mist: 7.1:1 on #071822 */
-  --blush: #0e2c3c;         /* submerged reef panel surface */
-  --sage: #0d2a3b;          /* deep sea-glass card back */
-  --sage-pale: #9de8df;     /* seafoam caustic shimmer */
-  --olive: #6be3d8;         /* bioluminescent luciférine aqua (accents, underlines) */
-  --olive-dk: #7eece2;      /* luminous aqua text: 12.6:1 on #071822 */
-  --gold: #dfc98e;          /* celesta & harp-string moonlight gold */
-  --gold-dk: #e5d29c;       /* moonlit gold text: 11.2:1 on #071822 */
-  --coral: #f0b3a4;         /* deep-sea anemone / iridescent chromatic glint */
-  --card: #edf4f1;          /* sun-bleached nacre vellum (specimen fronts, letter, CV) */
-  --surface: #0c2535;       /* translucent pelagic slate-glass surface */
+  /* ---- Palette: Coloratura Editorial Monograph ---- */
+  --parchment: #f2f1eb;     /* sunlit sea-salt cotton paper (main canvas) */
+  --cocoa: #122330;         /* deep Ryūkyū ai-zome indigo ink: 14.2:1 on #f2f1eb */
+  --taupe: #58707d;         /* coastal slate mist (large / decorative) */
+  --blush: #e7e8e2;         /* cool tide-stone panel paper */
+  --sage: #112d3b;          /* deep ao-midori linen (flipped specimen backs) */
+  --sage-pale: #d5e2e4;     /* pale sea-glass tint */
+  --olive: #165a6b;         /* ao-midori ocean mineral pigment: 7.4:1 on #f2f1eb */
+  --olive-dk: #124b59;      /* deep ocean accent ink: 8.8:1 on #f2f1eb */
+  --gold: #8d6e49;          /* sun-bleached sand-ochre: 4.6:1 on #f2f1eb */
+  --gold-dk: #6f5434;       /* ochre ink: 6.7:1 on #f2f1eb */
+  --coral: #a35d4d;         /* quiet terracotta-coral seal pigment */
+  --card: #faf9f5;          /* museum rag card stock */
+  --surface: #ecece5;       /* subtle recessed archival surface */
 
   --void: var(--parchment);
   --blood: var(--olive);
   --blood-lit: var(--olive-dk);
-  --oxblood: #186475;       /* sunlit lagoon teal (deep accent on light vellum) */
-  --leather: #0d3042;       /* grimoire's abyssal pelagic cloth */
+  --oxblood: #124b59;
+  --leather: #143342;       /* grimoire's matte indigo-teal bookcloth */
   --bone: var(--cocoa);
   --sepia: var(--blush);
   --brass: var(--gold);
-  --moon: #dff6f3;
+  --moon: #f5f5f0;
 
   /* ---- Derived neutrals ---- */
-  --ink: #0b2230;           /* deep marine ink on light vellum/paper (14.3:1 on --card) */
-  --bone-dim: #cfe5e2;      /* soft pearl reading text (12.5:1 on --void) */
+  --ink: var(--cocoa);
+  --bone-dim: #223544;      /* 11.1:1 on #f2f1eb */
   --muted-large: var(--taupe);
-  --muted: #86b4bc;         /* 7.1:1 on #071822, 5.7:1 on #0c2535 */
-  --ink-muted: #2c4e5e;     /* 7.4:1 on --card, 6.1:1 on warm torn letter paper */
+  --muted: #48606d;         /* 5.9:1 on #f2f1eb, 5.4:1 on #e7e8e2 */
+  --ink-muted: #48606d;
 
   /* ---- Lightness scales (state shifts) ---- */
-  --bone-hi: #f4fbfa;
-  --bone-lo: #bdd7d5;
-  --sepia-lo: #0a202d;
-  --void-hi: #0c2433;
-  --blood-hi: #9df5ec;
-  --blood-lo: #3eb5ad;
-  --blood-lit-hi: #b5faf3;
-  --brass-hi: #f0deb0;
-  --brass-lo: #b8a067;
+  --bone-hi: #0a1721;
+  --bone-lo: #2b4152;
+  --sepia-lo: #d9dcd6;
+  --void-hi: #e8e9e3;
+  --blood-hi: #1d7085;
+  --blood-lo: #0e3e4a;
+  --blood-lit-hi: #0e3e4a;
+  --brass-hi: #a98962;
+  --brass-lo: #6f5434;
 
   /* ---- Semantic ---- */
-  --error-on-dark: #ffaca0;     /* 9.4:1 on #071822 */
-  --error-on-paper: #9b2626;    /* 6.4:1 on warm paper */
-  --success-on-dark: #8ef0d8;   /* 12.8:1 on #071822 */
-  --success-on-paper: #115e59;  /* 6.6:1 on warm paper */
+  --error-on-dark: #f2b4a8;
+  --error-on-paper: #942b23;    /* 6.8:1 on #f2f1eb */
+  --success-on-dark: #b6dedb;
+  --success-on-paper: #145952;  /* 7.5:1 on #f2f1eb */
 
   /* ---- Typography ---- */
-  /* Two families, from the Astro Fonts API (astro.config.mjs):
-     --font-display  Alice in Wonderland (Marco T.L.): every heading, big sizes only (≥ 32px)
-     --font-body     Atkinson Hyperlegible Next: everything you read, and the small caps labels */
+  /* --font-display  Cormorant Garamond: light editorial serif (300/400/500 + italic)
+     --font-body     Atkinson Hyperlegible Next: clear humanist reading text & tabular labels */
   --font-label: var(--font-body);
-  --step-0: clamp(1.125rem, 1.08rem + 0.22vw, 1.25rem);        /* 18 → 20px body */
+  --step-0: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);      /* 17 → 19px body */
   --step-1: calc(var(--step-0) * 1.25);
   --step-2: calc(var(--step-0) * 1.5625);
-  --step-3: calc(var(--step-0) * 1.953);                        /* ≥ 35px, display minimum */
+  --step-3: calc(var(--step-0) * 1.953);
   --step-4: calc(var(--step-0) * 2.441);
   --step-5: clamp(2.6rem, 1.9rem + 3.2vw, calc(var(--step-0) * 3.815));
-  --step-6: clamp(4.5rem, 2.4rem + 12vw, 12rem);                /* hero logotype */
-  --text-label: 0.8125rem;                                      /* 13px typewriter labels */
-  --text-small: 1rem;                                           /* captions */
-  --leading-body: 1.65;
-  --leading-tight: 1.05;
-  --measure: 66ch;
-  --tracking-label: 0.12em;
+  --step-6: clamp(4.5rem, 2.4rem + 12vw, 12rem);
+  --text-label: 0.75rem;                                        /* 12px crisp museum index */
+  --text-small: 0.9375rem;
+  --leading-body: 1.7;
+  --leading-tight: 1.02;
+  --measure: 64ch;
+  --tracking-label: 0.14em;
 
-  /* ---- Spacing (8px base) ---- */
+  /* ---- Spacing (8px base, generous Japanese ma) ---- */
   --space-half: 0.25rem;  /* 4 */
   --space-1: 0.5rem;      /* 8 */
   --space-2: 1rem;        /* 16 */
@@ -87,13 +87,13 @@
   --space-8: 8rem;        /* 128 */
   --gutter: clamp(var(--space-2), 5vw, var(--space-6));
 
-  /* ---- Shape ---- */
+  /* ---- Shape (deliberate crisp editorial corners — zero pill clichés) ---- */
   --radius-0: 0;
-  --radius-1: 3px;
+  --radius-1: 2px;
   --hairline: 1px;
   --touch: 44px;
 
-  /* ---- Motion ---- */
+  /* ---- Motion (calm, weighted, natural) ---- */
   --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-drop: cubic-bezier(0.55, 0, 0.9, 0.4);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -113,49 +113,49 @@
   --z-intro: 90;
   --z-skip: 100;
 
-  /* ---- Default tone (pelagic depths) ---- */
-  --bg: var(--void);
-  --fg: var(--bone);
+  /* ---- Default tone (sunlit archival linen) ---- */
+  --bg: var(--parchment);
+  --fg: var(--cocoa);
   --fg-muted: var(--muted);
-  --link: var(--bone);
+  --link: var(--cocoa);
   --accent-text: var(--olive-dk);
   --focus: var(--olive-dk);
-  --focus-halo: var(--void);
-  --error: var(--error-on-dark);
-  --success: var(--success-on-dark);
+  --focus-halo: var(--parchment);
+  --error: var(--error-on-paper);
+  --success: var(--success-on-paper);
 }
 
 [data-tone='void'] {
-  --bg: var(--void);
+  --bg: var(--parchment);
   --fg: var(--bone-dim);
   --fg-muted: var(--muted);
-  --link: var(--bone);
+  --link: var(--cocoa);
   --accent-text: var(--olive-dk);
   --focus: var(--olive-dk);
-  --focus-halo: var(--void);
-  --error: var(--error-on-dark);
-  --success: var(--success-on-dark);
+  --focus-halo: var(--parchment);
+  --error: var(--error-on-paper);
+  --success: var(--success-on-paper);
 }
-/* Sea-bleached vellum surfaces (the letter, grimoire pages): pale nacre stock with deep marine ink */
+/* Paper surfaces (the letter, museum cards): rag stock with deep indigo ink */
 [data-tone='bone'] {
   --bg: var(--card);
   --fg: var(--ink);
-  --fg-muted: var(--ink-muted);   /* 7.4:1 on card, 6.1:1 on paper */
+  --fg-muted: var(--ink-muted);   /* 6.4:1 on #faf9f5 */
   --link: var(--ink);
-  --accent-text: var(--oxblood);  /* 6.3:1 on card */
-  --focus: var(--oxblood);
+  --accent-text: var(--olive-dk);
+  --focus: var(--olive-dk);
   --focus-halo: var(--card);
   --error: var(--error-on-paper);
   --success: var(--success-on-paper);
 }
 [data-tone='sepia'] {
   --bg: var(--sepia);
-  --fg: var(--bone);
-  --fg-muted: #93c1c9;            /* 6.2:1 on deep reef surface */
-  --link: var(--bone);
+  --fg: var(--ink);
+  --fg-muted: #425965;            /* 5.9:1 on #e7e8e2 */
+  --link: var(--ink);
   --accent-text: var(--olive-dk);
-  --focus: var(--olive-dk);
+  --focus: var(--ink);
   --focus-halo: var(--sepia);
-  --error: var(--error-on-dark);
-  --success: var(--success-on-dark);
+  --error: var(--error-on-paper);
+  --success: var(--success-on-paper);
 }

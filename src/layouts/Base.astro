@@ -46,8 +46,8 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#071822" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f2f1eb" />
+    <meta name="color-scheme" content="light" />
 
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -70,7 +70,7 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Preload only what the first screen needs; the rest load on demand. -->
-    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-display" preload={[{ weight: 300, style: 'normal', subset: 'latin' }, { weight: 400, style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-body" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
     {home && <Font cssVariable="--font-hand" />}
 
@@ -88,7 +88,6 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <slot name="footer" />
 
     <div class="atmosphere" aria-hidden="true" data-effect="film-grain" data-effect-eager transition:persist="atmosphere">
-      <canvas class="atmosphere__caustics" data-effect="caustics" data-effect-eager></canvas>
       <div class="atmosphere__grain"></div>
       <canvas class="atmosphere__dust" data-effect="film-dust" data-effect-eager></canvas>
       <div class="atmosphere__vignette"></div>

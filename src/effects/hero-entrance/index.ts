@@ -35,16 +35,16 @@ const heroEntrance: EffectFactory = () => {
         // (low-contrast) at any moment: each letter is either hidden or at full strength.
         const wipe = { clipPath: 'inset(-10% 100% -10% 0)' };
         const wiped = { clipPath: 'inset(-10% 0% -10% 0)', clearProps: 'clipPath,transform' };
-        tl.fromTo(el.querySelector('.hero__kicker'), { ...wipe, y: -8 }, { ...wiped, y: 0, duration: 0.9, ease: 'power2.inOut' }, 0.2)
+        tl.fromTo(el.querySelector('.hero__kicker'), { ...wipe, y: -6 }, { ...wiped, y: 0, duration: 0.9, ease: 'power2.inOut' }, 0.2)
           .fromTo(
             el.querySelector('.hero__newspaper'),
-            { x: 0, y: 0, xPercent: 35, yPercent: -35, rotate: 8 },
-            { xPercent: 0, yPercent: 0, rotate: 0, duration: 1.4, clearProps: 'transform' },
-            0.1,
+            { y: 26, scale: 0.985 },
+            { y: 0, scale: 1, duration: 1.35, ease: 'power3.out', clearProps: 'transform' },
+            0.12,
           )
-          .from(el.querySelector('.hero__hand'), { yPercent: 60, opacity: 0, duration: 2.2, ease: 'power2.out' }, 0.6)
-          .fromTo(el.querySelector('.hero__tagline'), { ...wipe, y: 10 }, { ...wiped, y: 0, duration: 1.1, ease: 'power2.inOut' }, 1.3)
-          .fromTo(el.querySelector('.hero__cta'), { ...wipe }, { ...wiped, duration: 0.8, ease: 'power2.inOut' }, 1.9);
+          .from(el.querySelector('.hero__hand'), { yPercent: 18, opacity: 0, duration: 1.7, ease: 'power2.out' }, 0.55)
+          .fromTo(el.querySelector('.hero__tagline'), { ...wipe, y: 8 }, { ...wiped, y: 0, duration: 1.1, ease: 'power2.inOut' }, 1.2)
+          .fromTo(el.querySelector('.hero__cta'), { ...wipe }, { ...wiped, duration: 0.8, ease: 'power2.inOut' }, 1.75);
         const menu = q('.dock__btn');
         if (menu && document.documentElement.classList.contains('at-hero'))
           tl.from(menu.querySelector('.dock__eye'), { y: 14, opacity: 0, duration: 0.6, ease: 'back.out(2.2)', clearProps: 'transform,opacity' }, 1.6).fromTo(

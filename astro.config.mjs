@@ -57,16 +57,15 @@ export default defineConfig({
       fallbacks: ['cursive'],
     },
     {
-      // Display face for every heading: "Alice in Wonderland" by Marco T.L., supplied by Teha.
-      // Free for NON-COMMERCIAL use only; served unmodified, under its own name, with its read-me
-      // (src/assets/fonts/alice-in-wonderland/Shhhst!.txt, also published at /fonts/Shhhst!.txt).
-      provider: fontProviders.local(),
-      name: 'Alice in Wonderland',
+      // Display face: Cormorant Garamond — delicate hairline serif echoing Italian operatic
+      // Coloratura libretti and Japanese fine-art exhibition monographs.
+      provider: fontProviders.google(),
+      name: 'Cormorant Garamond',
       cssVariable: '--font-display',
+      weights: [300, 400, 500],
+      styles: ['normal', 'italic'],
+      subsets: ['latin', 'latin-ext'],
       fallbacks: ['Georgia', 'serif'],
-      options: {
-        variants: [{ src: ['./src/assets/fonts/alice-in-wonderland/Alice_in_Wonderland_3.ttf'], weight: 400, style: 'normal' }],
-      },
     },
   ],
   vite: {

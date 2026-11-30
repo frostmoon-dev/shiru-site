@@ -2,201 +2,116 @@
 import { Image } from 'astro:assets';
 import { haunt, hero, work } from '../content/site';
 import MarginNote from '../components/MarginNote.astro';
-import { collage, cutouts } from '../content/photos';
+import { coloratura } from '../content/photos';
 ---
 
 <!--
-  Layout follows Teha's revised Canva hero (1440 × 900). Nothing here that isn't in that design.
-  The eye + "Navigate." (bottom right) is the menu button; it lives in SiteNav.
+  Asymmetric Japanese fine-art photobook spread inspired by Luminescent Creatures
+  (Kodai Kobayashi 35mm Ryūkyū surface study & Hikari Machiguchi editorial ma).
 -->
 <section id="top" class="hero" data-tone="void" aria-labelledby="hero-title" data-effect="hero-entrance" data-effect-priority="high">
-  <div class="hero__collage" aria-hidden="true">
-    <Image
-      class="hero__newspaper"
-      src={collage.newspaper}
-      alt=""
-      widths={[320, 520, 760, 1000]}
-      sizes="(max-width: 899px) 52vw, min(34.5vw, 620px)"
-      loading="eager"
-      fetchpriority="high"
-      decoding="async"
-    />
-    <!-- a spray of roses rising in from the bottom corner. They lose their colour while you watch (effects/wilt). -->
-    <span class="hero__hand-wrap" data-enter data-perch="0.6 0.34" data-effect="wilt">
-      <Image class="hero__hand" src={cutouts.roses} alt="" widths={[320, 640]} sizes="clamp(160px, 22vw, 340px)" loading="eager" decoding="async" />
-    </span>
-  </div>
-  <MarginNote text={haunt.notes.hero} tilt={-4} class="hero__note" />
+  <div class="hero__grid container">
+    <div class="hero__content">
+      <p class="hero__kicker kicker" data-enter>{hero.kicker}</p>
+      <h1 id="hero-title" class="hero__title display-1" data-perch="end">{hero.name}</h1>
+      <p
+        class="hero__lines"
+        data-effect="typewriter"
+        data-effect-priority="high"
+        data-effect-options='{"speed":65,"waitForIntro":true,"delay":900}'
+        data-type-early
+      >
+        {hero.lines.map((l) => <span class="hero__line">{l}</span>)}
+      </p>
+      <p class="hero__tagline" data-enter>
+        {hero.tagline.before}<em class="inked">{hero.tagline.glitch}</em>{hero.tagline.after}
+      </p>
+      <p class="hero__cta" data-enter>
+        <a class="btn btn--solid hero__work" href="/work/">{work.cta} <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
 
-  <div class="hero__content container">
-    <p class="hero__kicker kicker" data-enter>{hero.kicker}</p>
-    <h1 id="hero-title" class="hero__title display-1" data-perch="end">{hero.name}</h1>
-    <p
-      class="hero__lines"
-      data-effect="typewriter"
-      data-effect-priority="high"
-      data-effect-options='{"speed":65,"waitForIntro":true,"delay":900}'
-      data-type-early
-    >
-      {hero.lines.map((l) => <span class="hero__line">{l}</span>)}
-    </p>
-    <p class="hero__tagline" data-enter>
-      {hero.tagline.before}<em class="inked">{hero.tagline.glitch}</em>{hero.tagline.after}
-    </p>
-    <p class="hero__cta" data-enter>
-      <a class="btn hero__work" href="/work/">{work.cta} <span aria-hidden="true">→</span></a>
-    </p>
-  </div>
+    <div class="hero__folio">
+      <figure class="hero__plate hero__newspaper">
+        <div class="hero__plate-frame">
+          <Image
+            class="hero__plate-img"
+            src={coloratura.seaPlate}
+            alt="Sunlit ao-midori ocean surface photographed from just beneath the water."
+            widths={[420, 680, 960]}
+            sizes="(max-width: 899px) 90vw, min(42vw, 560px)"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="hero__plate-cap">
+          <span>Plate 00</span>
+          <span aria-hidden="true">·</span>
+          <span>Ao-midori / Surface study</span>
+        </figcaption>
+      </figure>
 
-  <!-- Coloratura harmonic tide horizon: "To the lull of a gentle wave" -->
-  <svg class="hero__tide" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-    <path class="hero__wave hero__wave--back" d="M0,74 C240,34 480,104 720,68 C960,32 1200,98 1440,60" />
-    <path class="hero__wave hero__wave--front" d="M0,88 C280,58 540,112 820,76 C1080,42 1260,96 1440,72" />
-  </svg>
+      <!-- pressed marine sea-fan specimen resting beside the mounted print (fades gently under gaze) -->
+      <span class="hero__hand-wrap" data-enter data-perch="0.58 0.32" data-effect="wilt" aria-hidden="true">
+        <Image class="hero__hand" src={coloratura.seaFan} alt="" widths={[280, 520]} sizes="clamp(140px, 16vw, 240px)" loading="eager" decoding="async" />
+      </span>
+      <MarginNote text={haunt.notes.hero} tilt={-3} class="hero__note" />
+    </div>
+  </div>
 </section>
 
 <style>
   .hero {
     position: relative;
     min-height: 100svh;
-    background:
-      radial-gradient(ellipse 75% 58% at 32% -4%, rgb(38 145 166 / 0.34), transparent 72%),
-      radial-gradient(ellipse 48% 42% at 78% 18%, rgb(126 236 226 / 0.1), transparent 68%),
-      radial-gradient(ellipse 40% 35% at 12% 88%, rgb(240 179 164 / 0.08), transparent 65%),
-      linear-gradient(180deg, #0b2636 0%, #081c29 52%, var(--void) 100%);
+    display: flex;
+    align-items: center;
+    background: var(--parchment);
     overflow-x: clip;
   }
 
-  /* ---- Coloratura harmonic tide horizon ---- */
-  .hero__tide {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: clamp(54px, 8vw, 108px);
-    z-index: 1;
-    pointer-events: none;
-  }
-  .hero__wave {
-    fill: none;
-    stroke-linecap: round;
-  }
-  .hero__wave--back {
-    stroke: rgb(126 236 226 / 0.16);
-    stroke-width: 1.1;
-    animation: tide-drift 14s ease-in-out infinite alternate;
-  }
-  .hero__wave--front {
-    stroke: rgb(223 201 142 / 0.14);
-    stroke-width: 0.9;
-    animation: tide-drift 18s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes tide-drift {
-    from {
-      transform: translateY(0px);
-    }
-    to {
-      transform: translateY(-7px);
-    }
-  }
-
-  /* ---- collage (positions measured from the 1440 × 900 frame) ---- */
-  .hero__collage {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-content);
-    pointer-events: none;
-  }
-  .hero__newspaper {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: min(34.5vw, 620px);
-    height: auto;
-    /* submerged newsprint: cooled into moonlit pelagic silver-teal */
-    opacity: 0.78;
-    filter: sepia(0.28) hue-rotate(155deg) saturate(1.1) brightness(0.76) contrast(1.08)
-      drop-shadow(0 16px 28px rgb(2 10 17 / 0.45));
-  }
-  /* waits half out of frame (never transparent, so it still counts as painted for LCP) */
-  :global(html.js.at-hero:not(.hero-entered)) .hero__newspaper,
-  :global(html.js.intro-pending) .hero__newspaper {
-    transform: translate(35%, -35%) rotate(8deg);
-  }
-  .hero__hand-wrap {
-    position: absolute;
-    left: -2%;
-    bottom: -4%;
-    width: clamp(160px, 22vw, 340px);
-  }
-  .hero__hand {
-    width: 100%;
-    height: auto;
-    filter:
-      drop-shadow(0 0 28px rgb(126 236 226 / 0.16))
-      drop-shadow(0 14px 22px rgb(2 10 17 / 0.5));
-    transform-origin: 10% 100%;
-    animation: hand-reach 9s var(--ease-ink) infinite;
-  }
-  /* gentle underwater current sway */
-  @keyframes hand-reach {
-    0%,
-    100% {
-      rotate: 0deg;
-      translate: 0 0;
-    }
-    55% {
-      rotate: 2.2deg;
-      translate: 4px -7px;
-    }
-  }
-
-  /* a line in the margin beside the roses (wide screens only: a phone has no margin to spare) */
-  .hero :global(.hero__note) {
-    position: absolute;
-    left: clamp(180px, 24vw, 370px);
-    bottom: 6.5%;
-    z-index: var(--z-content);
-    margin: 0;
-    white-space: nowrap;
-  }
-  @media (max-width: 899px) {
-    .hero :global(.hero__note) {
-      display: none;
-    }
-  }
-
-  /* ---- text: on the same column as every section below ---- */
-  .hero {
-    display: flex;
-    align-items: center;
-  }
-  .hero__content {
+  .hero__grid {
     position: relative;
     z-index: var(--z-content);
-    padding-block: var(--space-8) var(--space-7);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+    padding-block: var(--space-7) var(--space-6);
+  }
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(var(--space-5), 5vw, var(--space-7));
+      padding-block: var(--space-6);
+    }
+  }
+
+  /* ---- editorial typography column ---- */
+  .hero__content {
+    position: relative;
+    z-index: 2;
   }
   .hero__content > * {
-    max-width: 38rem;
+    max-width: 34rem;
   }
   .hero__title {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     max-width: none;
-    /* four letters: the name can carry real size */
-    font-size: clamp(5rem, 2rem + 10vw, 11rem);
-    color: var(--bone);
+    font-size: clamp(5rem, 2.2rem + 8.6vw, 10.5rem);
+    font-weight: 300;
+    color: var(--ink);
     white-space: nowrap;
-    text-shadow:
-      0 0 54px rgb(126 236 226 / 0.24),
-      0 0 18px rgb(223 201 142 / 0.1);
   }
   .hero__lines {
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
+    font-family: var(--font-display);
     font-style: italic;
-    font-size: var(--step-0);
+    font-weight: 400;
+    font-size: var(--step-1);
     line-height: 1.5;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.04em;
     color: var(--bone-dim);
     white-space: pre-line;
     min-height: 4.5em;
@@ -210,8 +125,9 @@ import { collage, cutouts } from '../content/photos';
   .hero__tagline {
     margin-top: var(--space-4);
     font-size: var(--step-0);
-    line-height: 1.65;
+    line-height: 1.7;
     color: var(--muted);
+    max-width: 38ch;
   }
   .hero__cta {
     margin-top: var(--space-5);
@@ -219,16 +135,103 @@ import { collage, cutouts } from '../content/photos';
   .hero__work {
     position: relative;
     z-index: 1;
-    color: var(--bone);
-    border-color: rgb(142 214 216 / 0.36);
-    /* frosted ocean glass, so the roses never clash with the words */
-    background: rgb(7 24 34 / 0.78);
-    backdrop-filter: blur(10px);
   }
-  .hero__work:hover,
-  .hero__work:focus-visible {
-    border-color: var(--blood-lit);
-    background: rgb(14 48 66 / 0.88);
+
+  /* ---- right folio: gallery-mounted 35mm sea plate + pressed sea-fan ---- */
+  .hero__folio {
+    position: relative;
+    justify-self: end;
+    width: min(100%, 34rem);
+    padding-bottom: var(--space-4);
+  }
+  .hero__plate {
+    position: relative;
+    margin: 0;
+    padding: clamp(0.85rem, 2vw, 1.35rem);
+    background: var(--card);
+    border: 1px solid rgb(18 35 48 / 0.14);
+    box-shadow: 0 22px 46px -24px rgb(18 35 48 / 0.22);
+  }
+  .hero__plate-frame {
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .hero__plate-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .hero__plate-cap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55em;
+    margin-top: 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  /* stays painted for LCP; settles quietly on entrance */
+  :global(html.js.at-hero:not(.hero-entered)) .hero__newspaper,
+  :global(html.js.intro-pending) .hero__newspaper {
+    transform: translateY(26px) scale(0.985);
+  }
+
+  .hero__hand-wrap {
+    position: absolute;
+    left: -13%;
+    bottom: -5%;
+    width: clamp(135px, 16vw, 225px);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero__hand {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+    transform-origin: 45% 95%;
+    animation: specimen-sway 11s var(--ease-ink) infinite;
+  }
+  @keyframes specimen-sway {
+    0%,
+    100% {
+      rotate: -4deg;
+      translate: 0 0;
+    }
+    50% {
+      rotate: -1.8deg;
+      translate: 3px -4px;
+    }
+  }
+
+  .hero :global(.hero__note) {
+    position: absolute;
+    right: 0;
+    bottom: -1.1rem;
+    z-index: 3;
+    margin: 0;
+    white-space: nowrap;
+  }
+  @media (max-width: 959px) {
+    .hero__folio {
+      justify-self: start;
+      width: min(100%, 32rem);
+    }
+    .hero__hand-wrap {
+      left: auto;
+      right: -4%;
+      bottom: -8%;
+      width: clamp(115px, 28vw, 175px);
+    }
+    .hero :global(.hero__note) {
+      display: none;
+    }
   }
 
   /* hidden until hero-entrance animates them in; fail-safe shows them after 8 s regardless */
@@ -243,33 +246,31 @@ import { collage, cutouts } from '../content/photos';
     }
   }
 
-  /* ---- "keeps me awake": luminous aqua italic, underlined in iridescent luciférine & celesta gold ---- */
+  /* ---- "keeps me awake": crisp ao-midori ink underline (solid pigment, zero gradient slop) ---- */
   .inked {
-    font-weight: 700;
+    font-style: italic;
+    font-weight: 600;
     color: var(--olive-dk);
-    background: linear-gradient(90deg, var(--olive), var(--gold), var(--sage-pale)) 0 100% / 0% 2px no-repeat;
+    background: linear-gradient(90deg, var(--olive), var(--olive)) 0 100% / 0% 1.5px no-repeat;
     padding-bottom: 2px;
-    transition: background-size 1.1s var(--ease-ink) 0.6s;
+    transition: background-size 1.05s var(--ease-ink) 0.55s;
   }
   :global(html.hero-entered) .inked,
   :global(html:not(.js)) .inked {
-    background-size: 100% 2px;
+    background-size: 100% 1.5px;
   }
   @media (prefers-reduced-motion: reduce) {
     .inked {
       transition: none;
     }
-    .hero__wave {
+    .hero__hand {
       animation: none;
     }
   }
 
   @media (max-width: 899px) {
-    .hero__newspaper {
-      width: 56vw;
-    }
     .hero__title {
-      font-size: clamp(5rem, 26vw, 8rem);
+      font-size: clamp(4.6rem, 22vw, 7.6rem);
     }
   }
 </style>

@@ -115,10 +115,10 @@ const span = (job: Job) =>
 </section>
 
 <style>
-  /* ---- the bioluminescent current thread ---- */
+  /* ---- the ao-midori archival timeline rule ---- */
   .trail {
     --thread-x: 1.25rem;
-    --pin: 14px;
+    --pin: 11px;
     position: relative;
   }
   .trail__thread {
@@ -126,16 +126,15 @@ const span = (job: Job) =>
     top: 0;
     bottom: 0;
     left: var(--thread-x);
-    width: 2px;
+    width: 1.5px;
     translate: -50% 0;
-    background: rgb(142 214 216 / 0.14);
+    background: rgb(18 35 48 / 0.14);
   }
   .trail__fill {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, var(--olive), #2d8fa1, var(--gold));
+    background: var(--olive);
     transform-origin: 50% 0;
-    box-shadow: 0 0 12px rgb(126 236 226 / 0.45);
   }
   .trail__list {
     position: relative;
@@ -151,7 +150,6 @@ const span = (job: Job) =>
     position: relative;
     padding-left: calc(var(--thread-x) + var(--space-5));
   }
-  /* the big year, a ghost behind the card */
   .job__year::before {
     content: attr(data-year);
   }
@@ -162,14 +160,14 @@ const span = (job: Job) =>
     right: 0;
     margin: 0;
     font-family: var(--font-display);
+    font-weight: 300;
     font-size: clamp(5rem, 3rem + 9vw, 11rem);
     line-height: 1;
-    color: var(--blood);
-    opacity: 0.08;
+    color: var(--ink);
+    opacity: 0.055;
     pointer-events: none;
     user-select: none;
   }
-  /* the pearl pin on the current, and the silver-aqua thread out to the card */
   .job__pin {
     position: absolute;
     top: calc(var(--space-4) + 0.35rem);
@@ -178,30 +176,27 @@ const span = (job: Job) =>
     height: var(--pin);
     translate: -50% -50%;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #f4fbfa, #7eece2 58%, #216878 100%);
-    box-shadow: 0 0 0 3px var(--void), 0 0 14px rgb(126 236 226 / 0.6);
+    background: var(--olive-dk);
+    box-shadow: 0 0 0 3px var(--parchment);
     z-index: 1;
   }
   .job__pin::after {
-    /* the string from the pin to the card */
     content: '';
     position: absolute;
     top: 50%;
     left: 100%;
     width: calc(var(--space-5) - var(--pin) / 2);
     height: 1px;
-    background: var(--blood-lit);
+    background: rgb(22 90 107 / 0.45);
     transform-origin: 0 50%;
   }
 
   .job__card {
     position: relative;
     padding: var(--space-4) var(--space-4) var(--space-3);
-    background: linear-gradient(160deg, rgb(14 43 60 / 0.88), rgb(9 29 42 / 0.94));
-    box-shadow:
-      0 1px 0 rgb(180 245 240 / 0.1) inset,
-      0 18px 34px rgb(2 10 17 / 0.48);
-    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 14px 28px -22px rgb(18 35 48 / 0.24);
+    border: 1px solid rgb(18 35 48 / 0.14);
     transition:
       border-color var(--dur-base) var(--ease-out),
       translate var(--dur-base) var(--ease-out),
@@ -209,11 +204,9 @@ const span = (job: Job) =>
   }
   .job:hover .job__card,
   .job:focus-within .job__card {
-    border-color: rgb(126 236 226 / 0.52);
-    box-shadow:
-      0 1px 0 rgb(180 245 240 / 0.16) inset,
-      0 22px 42px rgb(2 10 17 / 0.56);
-    translate: 0 -3px;
+    border-color: rgb(22 90 107 / 0.48);
+    box-shadow: 0 18px 34px -22px rgb(18 35 48 / 0.3);
+    translate: 0 -2px;
   }
   .job__when {
     display: flex;
@@ -230,18 +223,19 @@ const span = (job: Job) =>
     padding: 2px var(--space-1);
     margin-right: var(--space-half);
     background: var(--olive-dk);
-    color: var(--void);
+    color: var(--parchment);
   }
   .job__role {
     margin-top: var(--space-2);
     font-size: var(--step-3);
-    line-height: 1;
-    color: var(--bone);
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--ink);
   }
   .job__org {
     margin-top: var(--space-2);
     font-weight: 700;
-    color: var(--bone);
+    color: var(--ink);
   }
   .job__meta {
     font-size: var(--text-small);
@@ -251,7 +245,7 @@ const span = (job: Job) =>
     margin-top: var(--space-3);
     max-width: 52ch;
     color: var(--text-body);
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   /* ---- the file inside ---- */
@@ -271,7 +265,7 @@ const span = (job: Job) =>
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--blood-lit);
+    color: var(--olive-dk);
   }
   .job__file summary::-webkit-details-marker {
     display: none;
@@ -279,7 +273,7 @@ const span = (job: Job) =>
   .job__file summary:hover .job__toggle-open,
   .job__file summary:hover .job__toggle-close {
     text-decoration: underline;
-    text-decoration-color: var(--blood-lit);
+    text-decoration-color: var(--olive);
     text-underline-offset: 4px;
   }
   .job__toggle-close,
@@ -311,17 +305,17 @@ const span = (job: Job) =>
     padding-left: 1.1em;
     margin: 0;
     color: var(--text-body);
-    line-height: 1.6;
+    line-height: 1.65;
   }
   .job__points li::marker {
-    color: var(--blood-lit);
+    color: var(--olive);
   }
   .job__milestone {
     margin-top: var(--space-3);
     padding: var(--space-2);
     border-left: 2px solid var(--gold);
-    background: rgb(126 236 226 / 0.08);
-    color: var(--bone);
+    background: var(--blush);
+    color: var(--ink);
   }
   .job__milestone-when {
     display: block;
@@ -344,7 +338,7 @@ const span = (job: Job) =>
   }
   .job__projects dt {
     font-weight: 700;
-    color: var(--bone);
+    color: var(--ink);
   }
   .job__project-when {
     font-weight: 400;
@@ -366,82 +360,45 @@ const span = (job: Job) =>
   }
   .job__skills li {
     padding: var(--space-half) var(--space-1);
-    border: 1px solid var(--line);
-    background: rgb(7 24 34 / 0.55);
+    border: 1px solid rgb(18 35 48 / 0.16);
+    background: var(--parchment);
     font-size: var(--text-small);
-    color: var(--bone);
+    color: var(--ink);
   }
 
-  /* ---- the current job: the pin breathes ---- */
+  /* ---- the current job: subtle pulse ring ---- */
   .job--current .job__pin::before {
     content: '';
     position: absolute;
-    inset: -6px;
+    inset: -5px;
     border-radius: 50%;
-    border: 1px solid var(--blood-lit);
-    animation: pin-breathe 2.8s var(--ease-ink) infinite;
+    border: 1px solid var(--olive);
+    animation: pin-breathe 3.2s var(--ease-ink) infinite;
   }
   @keyframes pin-breathe {
     0% {
-      scale: 0.7;
-      opacity: 0.9;
+      scale: 0.75;
+      opacity: 0.7;
     }
     100% {
-      scale: 1.9;
+      scale: 1.85;
       opacity: 0;
     }
   }
 
-  /* ---- lighting up as the thread arrives (only once the effect is running) ---- */
+  /* ---- settling in as the thread arrives ---- */
   :global(.trail.is-armed) .job:not(.is-lit) .job__pin {
-    background: #1b4456;
-    box-shadow: 0 0 0 3px var(--void);
+    background: #b5c3c5;
+    box-shadow: 0 0 0 3px var(--parchment);
   }
   :global(.trail.is-armed) .job:not(.is-lit) .job__pin::after {
     scale: 0 1;
   }
   :global(.trail.is-armed) .job:not(.is-lit) .job__card {
-    border-color: rgb(142 214 216 / 0.08);
-  }
-  .job.is-lit .job__pin {
-    animation: pin-flicker 0.7s steps(1, end);
+    border-color: rgb(18 35 48 / 0.08);
   }
   .job.is-lit .job__pin::after {
     transition: scale 0.45s var(--ease-out) 0.15s;
-  }
-  .job.is-lit .job__card {
-    animation: card-flicker 0.7s steps(1, end);
-  }
-  /* bioluminescent ignition: two quick pulses, then steady glow */
-  @keyframes pin-flicker {
-    0% {
-      filter: brightness(0.35);
-    }
-    20% {
-      filter: brightness(1.5);
-    }
-    35% {
-      filter: brightness(0.5);
-    }
-    60%,
-    100% {
-      filter: none;
-    }
-  }
-  @keyframes card-flicker {
-    0% {
-      border-color: rgb(142 214 216 / 0.08);
-    }
-    20% {
-      border-color: rgb(126 236 226 / 0.85);
-    }
-    35% {
-      border-color: rgb(142 214 216 / 0.12);
-    }
-    60%,
-    100% {
-      border-color: var(--line);
-    }
   }
 
   /* ---- wide screens: the thread down the middle, cards alternating ---- */

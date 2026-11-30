@@ -22,8 +22,8 @@ import { gutter } from '../../lib/gutter';
  * button with a label, and the frame's caption says what happened.
  * Reduced motion: it stays pinned. Nothing is offered that would only work by moving.
  */
-const KEY = 'site:butterfly-free';
-const RATIO = 632 / 986; // the cut-out's height / width
+const KEY = 'site:jelly-free';
+const RATIO = 748 / 519; // moon-jelly.png height / width
 
 type Opts = { src?: string; release?: string; recall?: string; pinned?: string; freed?: string };
 type Point = { x: number; y: number };
@@ -44,7 +44,7 @@ const wanderer: EffectFactory = () => {
   let opts: Opts = {};
   let state: State = 'pinned';
   let perch: Perch | undefined;
-  let W = 60;
+  let W = 58;
   const pos = { x: 0, y: 0, r: 0, s: 1, o: 1 };
   let flight: gsap.core.Tween | undefined;
   let beat: gsap.core.Tween | undefined;
@@ -105,10 +105,10 @@ const wanderer: EffectFactory = () => {
     const r = (moth ?? host!).getBoundingClientRect();
     return { x: r.left + r.width / 2 + window.scrollX, y: r.top + r.height / 2 + window.scrollY };
   };
-  /** How big the pinned butterfly is drawn, as a scale of the loose one. */
+  /** How big the framed jellyfish is drawn, as a scale of the loose one. */
   const homeScale = () => (moth ? moth.getBoundingClientRect().width / W : 1) || 1;
 
-  /* ---------- wings ---------- */
+  /* ---------- bell pulse ---------- */
   const stopWings = () => {
     beat?.kill();
     idle?.kill();
@@ -116,21 +116,36 @@ const wanderer: EffectFactory = () => {
   };
   const beatFast = () => {
     stopWings();
-    if (wings) beat = gsap.fromTo(wings, { scaleX: 1 }, { scaleX: 0.16, duration: 0.085, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    if (wings) {
+      beat = gsap.fromTo(
+        wings,
+        { scaleX: 1, scaleY: 1 },
+        { scaleX: 0.89, scaleY: 1.09, duration: 0.48, ease: 'sine.inOut', yoyo: true, repeat: -1 },
+      );
+    }
   };
-  /** At rest: every few seconds the wings close and open again, slowly. */
+  /** At rest: a calm underwater bell contraction every few seconds. */
   const breathe = () => {
     stopWings();
     if (!wings) return;
-    gsap.set(wings, { scaleX: 1 });
+    gsap.set(wings, { scaleX: 1, scaleY: 1 });
     const again = () => {
       if (!wings || state !== 'perched') return;
-      idle = gsap.to(wings, { scaleX: rand(0.3, 0.6), duration: rand(0.35, 0.6), ease: 'sine.inOut', yoyo: true, repeat: Math.random() < 0.35 ? 3 : 1, delay: rand(2.2, 6.5), onComplete: again });
+      idle = gsap.to(wings, {
+        scaleX: rand(0.92, 0.96),
+        scaleY: rand(1.04, 1.07),
+        duration: rand(0.85, 1.3),
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: 1,
+        delay: rand(1.8, 4.5),
+        onComplete: again,
+      });
     };
     again();
   };
 
-  /* ---------- flight ---------- */
+  /* ---------- drift ---------- */
   type FlightOpts = { from?: Point; fromScale?: number; toScale?: number; fade?: 'in' | 'out'; rest?: number; onLand?: () => void };
   const flyTo = (to: Point, o: FlightOpts = {}) => {
     if (!fly) return;
@@ -141,46 +156,44 @@ const wanderer: EffectFactory = () => {
     const dx = to.x - a.x;
     const dy = to.y - a.y;
     const dist = Math.hypot(dx, dy) || 1;
-    // a loose S-curve: two control points pushed off the straight line, and a little lift
+    // a gentle underwater current arc
     const nx = -dy / dist;
     const ny = dx / dist;
     const side = Math.random() < 0.5 ? -1 : 1;
-    const bow = clamp(dist * rand(0.22, 0.4), 40, 240) * side;
-    const lift = clamp(dist * 0.18, 30, 120);
-    const c1 = { x: a.x + dx * 0.3 + nx * bow, y: a.y + dy * 0.3 + ny * bow - lift };
-    const c2 = { x: a.x + dx * 0.72 - nx * bow * 0.55, y: a.y + dy * 0.72 - ny * bow * 0.55 - lift * 0.6 };
+    const bow = clamp(dist * rand(0.18, 0.34), 32, 190) * side;
+    const lift = clamp(dist * 0.14, 22, 95);
+    const c1 = { x: a.x + dx * 0.32 + nx * bow, y: a.y + dy * 0.32 + ny * bow - lift };
+    const c2 = { x: a.x + dx * 0.7 - nx * bow * 0.5, y: a.y + dy * 0.7 - ny * bow * 0.5 - lift * 0.5 };
     const s0 = o.fromScale ?? pos.s;
     const s1 = o.toScale ?? 1;
-    const rest = o.rest ?? rand(-16, 16);
-    const flutters = Math.max(3, Math.round(dist / 90));
+    const rest = o.rest ?? rand(-10, 10);
+    const pulses = Math.max(2, Math.round(dist / 130));
     const drive = { t: 0 };
     let heading = pos.r;
     beatFast();
     flight = gsap.to(drive, {
       t: 1,
-      duration: clamp(dist / 430, 0.75, 2.4),
+      duration: clamp(dist / 320, 1.05, 2.8),
       ease: 'sine.inOut',
       onUpdate: () => {
         const t = drive.t;
         const u = 1 - t;
-        // cubic Bézier, and its tangent for the heading
         const bx = u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * to.x;
         const by = u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * to.y;
         const tx = 3 * u * u * (c1.x - a.x) + 6 * u * t * (c2.x - c1.x) + 3 * t * t * (to.x - c2.x);
         const ty = 3 * u * u * (c1.y - a.y) + 6 * u * t * (c2.y - c1.y) + 3 * t * t * (to.y - c2.y);
-        // butterflies do not fly straight: a small bob across the path, dying away at both ends
-        const bob = Math.sin(t * Math.PI * flutters) * 7 * Math.sin(t * Math.PI);
+        const bob = Math.sin(t * Math.PI * pulses) * 5 * Math.sin(t * Math.PI);
         pos.x = bx + nx * bob;
         pos.y = by + ny * bob;
         let want = (Math.atan2(ty, tx) * 180) / Math.PI + 90;
-        // never fly upside down: lean into the turn instead
-        want = clamp(((want + 540) % 360) - 180, -75, 75);
-        const settle = t > 0.8 ? (t - 0.8) / 0.2 : 0;
+        // jellyfish lean softly into the current rather than turning sideways
+        want = clamp(((want + 540) % 360) - 180, -32, 32);
+        const settle = t > 0.78 ? (t - 0.78) / 0.22 : 0;
         want = want * (1 - settle) + rest * settle;
-        heading += (want - heading) * 0.2;
+        heading += (want - heading) * 0.14;
         pos.r = heading;
-        const height = Math.sin(t * Math.PI); // 0 on the ground, 1 mid-air
-        pos.s = (s0 + (s1 - s0) * t) * (1 + 0.22 * height);
+        const height = Math.sin(t * Math.PI);
+        pos.s = (s0 + (s1 - s0) * t) * (1 + 0.14 * height);
         pos.o = o.fade === 'in' ? clamp(t / 0.25, 0, 1) : o.fade === 'out' ? clamp((1 - t) / 0.25, 0, 1) : 1;
         fly!.style.setProperty('--lift', height.toFixed(2));
         render();
@@ -201,21 +214,24 @@ const wanderer: EffectFactory = () => {
     perch = p;
     state = 'perched';
     busyUntil = performance.now() + 900;
-    // landed: two slower beats, then still
     stopWings();
-    if (wings) beat = gsap.fromTo(wings, { scaleX: 1 }, { scaleX: 0.4, duration: 0.2, ease: 'sine.inOut', yoyo: true, repeat: 3, onComplete: breathe });
+    if (wings) {
+      beat = gsap.fromTo(
+        wings,
+        { scaleX: 0.94, scaleY: 1.05 },
+        { scaleX: 1, scaleY: 1, duration: 0.55, ease: 'sine.out', onComplete: breathe },
+      );
+    }
   };
 
   /** Pick somewhere to go: a perch on screen, not the one it is on, not right under the pointer. */
   const choose = (avoid?: Point, allowOffscreen = false, leaving = false): Perch | undefined => {
-    // when it first pulls free it wants out of the frame; later the frame is as good a perch as any
     const frame = host?.closest('figure');
     const all = perches().filter((p) => p.el !== perch?.el && !(leaving && frame?.contains(p.el)));
     const scored = all.map((p) => ({ p, at: spotOf(p) }));
     const near = scored.filter(({ at }) => inView(at) && (!avoid || Math.hypot(at.x - avoid.x, at.y - avoid.y) > 220));
     if (near.length) return near[Math.floor(Math.random() * near.length)]!.p;
     if (!allowOffscreen || !scored.length) return undefined;
-    // nothing on screen: the nearest one anywhere on the page
     const mid = window.scrollY + window.innerHeight / 2;
     return scored.sort((m, n) => Math.abs(m.at.y - mid) - Math.abs(n.at.y - mid))[0]!.p;
   };
@@ -225,10 +241,9 @@ const wanderer: EffectFactory = () => {
     if (state !== 'perched' || performance.now() < busyUntil) return;
     const next = choose(from);
     if (next) return flyTo(spotOf(next), { onLand: () => settleOn(next) });
-    // nowhere else to go: up off its perch, a turn in the air, and back down where it was
     const here = perch;
     if (!here) return;
-    const up = keepIn({ x: pos.x + rand(-170, 170), y: pos.y - rand(120, 180) });
+    const up = keepIn({ x: pos.x + rand(-140, 140), y: pos.y - rand(90, 150) });
     flyTo(up, { rest: pos.r, onLand: () => flyTo(spotOf(here), { onLand: () => settleOn(here) }) });
   };
 
@@ -240,10 +255,9 @@ const wanderer: EffectFactory = () => {
     const next = choose();
     if (!next) return;
     const to = spotOf(next);
-    // it comes in from the edge of the screen it was last seen beyond
     const above = pos.y < window.scrollY + window.innerHeight / 2;
-    const from = keepIn({ x: clamp(to.x + rand(-260, 260), 40, docW() - 40), y: above ? window.scrollY + 40 : window.scrollY + window.innerHeight - 40 });
-    flyTo(to, { from, fade: 'in', fromScale: 0.6, onLand: () => settleOn(next) });
+    const from = keepIn({ x: clamp(to.x + rand(-240, 240), 40, docW() - 40), y: above ? window.scrollY + 40 : window.scrollY + window.innerHeight - 40 });
+    flyTo(to, { from, fade: 'in', fromScale: 0.7, onLand: () => settleOn(next) });
   };
 
   /* ---------- the frame ---------- */
@@ -264,7 +278,7 @@ const wanderer: EffectFactory = () => {
     state = 'flying';
     const at = home();
     const s0 = homeScale();
-    // it struggles against the pin first
+    // a gentle buoyant pulse out of the specimen frame
     gsap
       .timeline({
         onComplete: () => {
@@ -274,13 +288,12 @@ const wanderer: EffectFactory = () => {
           setFrame(true);
           gutter();
           const next = choose(undefined, true, true);
-          const to = next ? spotOf(next) : keepIn({ x: at.x + 220, y: at.y - 260 });
+          const to = next ? spotOf(next) : keepIn({ x: at.x + 190, y: at.y - 220 });
           flyTo(to, { fromScale: s0, onLand: () => (next ? settleOn(next) : (state = 'perched')) });
         },
       })
-      .to(moth, { scaleX: 0.7, duration: 0.07, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 0)
-      .to(moth, { x: 3, rotate: 3, duration: 0.06, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 0.05)
-      .to(moth, { scaleX: 0.3, y: -6, duration: 0.12, ease: 'power2.in' }, 0.5);
+      .to(moth, { scaleX: 0.88, scaleY: 1.09, y: -8, duration: 0.34, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0)
+      .to(moth, { y: -18, duration: 0.22, ease: 'power2.in' }, 0.56);
   };
 
   const recall = () => {
@@ -358,8 +371,8 @@ const wanderer: EffectFactory = () => {
       img.src = opts.src;
       img.alt = '';
       img.decoding = 'async';
-      img.width = 986; // the cut-out's own proportions, so the browser can reserve its box
-      img.height = 632;
+      img.width = 519; // moon-jelly.png own proportions
+      img.height = 748;
       img.className = 'wanderer__wings';
       wings = img;
       fly.append(img);
