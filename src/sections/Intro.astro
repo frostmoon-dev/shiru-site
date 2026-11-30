@@ -1,23 +1,23 @@
 ---
 import { getImage } from 'astro:assets';
 import { intro } from '../content/site';
-import { collage, cutouts } from '../content/photos';
+import { coloratura } from '../content/photos';
 
 // Small, fixed renditions: the intro is the first thing painted, so it must be light.
-const butterfly = await getImage({ src: collage.moth, width: 520, format: 'webp', quality: 78 });
-const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', quality: 76 });
+const jelly = await getImage({ src: coloratura.moonJelly, width: 380, format: 'webp', quality: 84 });
+const seaFan = await getImage({ src: coloratura.seaFan, width: 520, format: 'webp', quality: 82 });
 ---
 
 <!--
-  The intro: roses open in two corners of the page, a butterfly flutters in along a curve,
-  settles in the middle with a few slow beats of its wings, then lifts away as the page opens.
+  The intro: pressed sea-fans rest in opposite corners on sunlit cotton paper while a translucent
+  moon jellyfish rises gently across the centre before the monograph opens onto the hero.
 -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Intro" data-effect="intro" data-effect-eager data-effect-priority="high">
   <div class="intro__rings" aria-hidden="true"></div>
-  <img class="intro__roses intro__roses--a" src={roses.src} alt="" width="640" height="357" decoding="async" fetchpriority="high" />
-  <img class="intro__roses intro__roses--b" src={roses.src} alt="" width="640" height="357" decoding="async" fetchpriority="high" />
+  <img class="intro__roses intro__roses--a" src={seaFan.src} alt="" width="520" height="609" decoding="async" fetchpriority="high" />
+  <img class="intro__roses intro__roses--b" src={seaFan.src} alt="" width="520" height="609" decoding="async" fetchpriority="high" />
   <div class="intro__fly" aria-hidden="true">
-    <img class="intro__wings" src={butterfly.src} alt="" width="520" height="333" decoding="async" fetchpriority="high" />
+    <img class="intro__wings" src={jelly.src} alt="" width="380" height="548" decoding="async" fetchpriority="high" />
   </div>
   <p class="intro__status label" aria-live="polite"><span>{intro.label}</span></p>
   <button class="btn intro__skip" type="button" data-intro-skip>{intro.skip}</button>
@@ -31,11 +31,8 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
     display: none;
     place-items: center;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse 68% 58% at 50% 0%, rgb(38 142 162 / 0.36), transparent 68%),
-      radial-gradient(ellipse 50% 45% at 50% 46%, rgb(126 236 226 / 0.14), transparent 62%),
-      linear-gradient(180deg, #0b2636 0%, #071822 65%, #041018 100%);
-    color: var(--bone);
+    background: var(--parchment);
+    color: var(--ink);
   }
   :global(html.intro-pending) .intro {
     display: grid;
@@ -47,83 +44,69 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
     position: absolute;
     inset: -20%;
     pointer-events: none;
-    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 58px, rgb(126 236 226 / 0.08) 58px 59.5px);
-    mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 62%);
-    animation: intro-tide 6s ease-in-out infinite alternate;
-  }
-  @keyframes intro-tide {
-    from {
-      scale: 0.96;
-      opacity: 0.65;
-    }
-    to {
-      scale: 1.05;
-      opacity: 1;
-    }
+    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 64px, rgb(18 35 48 / 0.045) 64px 65px);
+    mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 58%);
   }
   .intro__roses {
     position: absolute;
-    width: clamp(220px, 34vw, 480px);
+    width: clamp(200px, 26vw, 390px);
     height: auto;
-    filter:
-      saturate(0.88)
-      brightness(0.88)
-      drop-shadow(0 0 28px rgb(126 236 226 / 0.18))
-      drop-shadow(0 12px 20px rgb(2 10 17 / 0.5));
+    opacity: 0.78;
+    mix-blend-mode: multiply;
     pointer-events: none;
   }
   .intro__roses--a {
-    left: -4%;
+    left: -3%;
     bottom: -6%;
-    transform-origin: 30% 80%;
+    transform-origin: 25% 85%;
   }
   .intro__roses--b {
-    right: -4%;
+    right: -3%;
     top: -6%;
-    /* turned upside down around its own centre, so it stays tucked into the corner */
     rotate: 180deg;
     transform-origin: 50% 50%;
   }
   .intro__fly {
-    width: clamp(160px, 30vmin, 300px);
-    /* lit from above by sunlit water, trailing soft bioluminescence */
-    filter:
-      drop-shadow(0 0 22px rgb(126 236 226 / 0.42))
-      drop-shadow(0 18px 20px rgb(2 10 17 / 0.5));
+    width: clamp(135px, 24vmin, 230px);
+    filter: drop-shadow(0 16px 26px rgb(18 35 48 / 0.14));
     will-change: transform;
   }
   .intro__wings {
     display: block;
     width: 100%;
     height: auto;
-    transform-origin: 50% 50%;
+    transform-origin: 50% 38%;
     will-change: transform;
   }
-  /* top left: the one corner without roses */
   .intro__status {
     position: absolute;
     left: var(--gutter);
     top: var(--space-4);
-    color: var(--blood-lit);
+    color: var(--olive-dk);
   }
   .intro__skip {
     position: absolute;
     right: var(--gutter);
     bottom: var(--space-3);
-    color: var(--bone);
-    border-color: rgb(142 214 216 / 0.4);
-    background: rgb(7 24 34 / 0.65);
-    backdrop-filter: blur(8px);
+    color: var(--ink);
+    border-color: rgb(18 35 48 / 0.34);
+    background: var(--card);
+  }
+  .intro__skip:hover,
+  .intro__skip:focus-visible {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--parchment);
   }
   @media (max-width: 719px) {
     .intro__roses {
-      width: 52vw;
+      width: 48vw;
     }
     .intro__roses--b {
-      right: -12%;
+      right: -10%;
     }
     .intro__status {
-      max-width: 15ch;
+      max-width: 16ch;
     }
   }
 </style>

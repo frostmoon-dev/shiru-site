@@ -105,8 +105,8 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     align-items: center;
     padding: var(--space-2) var(--gutter);
     pointer-events: none;
-    color: var(--bone);
-    background: linear-gradient(to bottom, rgb(7 24 34 / 0.92), rgb(7 24 34 / 0.45) 60%, rgb(7 24 34 / 0));
+    color: var(--ink);
+    background: linear-gradient(to bottom, rgb(242 241 235 / 0.96), rgb(242 241 235 / 0.72) 68%, rgb(242 241 235 / 0));
     transition: background var(--dur-base);
   }
   :global(html.at-hero) .site-nav {
@@ -136,20 +136,19 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--bone);
+    color: var(--ink);
     text-decoration: none;
   }
   .chapter-index__home {
     padding-inline: var(--space-1);
   }
   .chapter-index__link[aria-current='true'] {
-    color: var(--blood-lit);
+    color: var(--olive-dk);
     text-decoration: underline;
-    text-decoration-color: var(--blood);
-    text-decoration-thickness: 2px;
+    text-decoration-color: var(--olive);
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 0.5em;
   }
-  /* the way into the work page (personal page only) */
   .chapter-index__work {
     white-space: nowrap;
     display: inline-flex;
@@ -157,25 +156,28 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     gap: var(--space-half);
     min-height: var(--touch);
     padding: 0 var(--space-2);
-    border: 1px solid var(--line);
+    border: 1px solid rgb(18 35 48 / 0.24);
     font-weight: 700;
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--bone);
+    color: var(--ink);
     text-decoration: none;
-    background: rgb(11 35 49 / 0.72);
-    backdrop-filter: blur(10px);
+    background: var(--card);
+    transition:
+      border-color var(--dur-quick) var(--ease-out),
+      background var(--dur-quick) var(--ease-out),
+      color var(--dur-quick) var(--ease-out);
   }
   .chapter-index__work:hover,
   .chapter-index__work:focus-visible {
-    border-color: var(--blood-lit);
-    background: rgb(16 52 72 / 0.85);
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--parchment);
   }
   .dock__work {
     border-top: 1px solid var(--line);
   }
-  /* tablets: the chapter name and the work link don't both fit */
   @media (max-width: 1099px) {
     .site-nav[data-page='home'] .chapter-index__now {
       display: none;
@@ -189,29 +191,25 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     color: var(--muted);
   }
   .sound-toggle {
-    color: var(--bone);
+    color: var(--ink);
     transition:
       opacity var(--dur-base),
       visibility var(--dur-base),
       border-color var(--dur-quick),
-      box-shadow var(--dur-base);
+      color var(--dur-quick);
   }
   .sound-toggle[aria-pressed='true'] {
-    color: var(--blood-lit);
-    filter: drop-shadow(0 0 10px rgb(126 236 226 / 0.5));
+    color: var(--olive-dk);
   }
-  /* on tablets the newspaper reaches under the "now reading" label on the hero */
   @media (max-width: 1099px) {
     :global(html.at-hero) .chapter-index__now {
       visibility: hidden;
     }
   }
-  /* on the hero it sits over the newspaper, so it gets a frosted abyssal disc to stay readable */
   :global(html.at-hero) .sound-toggle {
-    background: rgb(7 24 34 / 0.88);
-    border: 1px solid var(--line);
+    background: var(--card);
+    border: 1px solid rgb(18 35 48 / 0.18);
     border-radius: 50%;
-    backdrop-filter: blur(8px);
   }
   .sound-toggle__off {
     display: contents;
@@ -230,10 +228,9 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     display: none;
   }
 
-  /* ---- the eye dock ---- */
-  /* sits in the empty right margin, centred in it, so it never covers the column's content */
+  /* ---- the navigation dock ---- */
   .dock {
-    --dock-w: 4.75rem;
+    --dock-w: 4.5rem;
     position: fixed;
     z-index: var(--z-nav);
     right: max(var(--space-2), calc(((100vw - var(--container)) / 2 - var(--dock-w)) / 2));
@@ -262,7 +259,6 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     white-space: nowrap;
     padding-bottom: 4px;
   }
-  /* away from the hero the label only appears on hover, focus or while open */
   :global(html:not(.at-hero)) .dock__btn:not(:hover):not(:focus-visible):not([aria-expanded='true']) .dock__label {
     position: absolute;
     width: 1px;
@@ -275,10 +271,10 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     right: calc(100% + var(--space-1));
     bottom: 40%;
     padding: var(--space-1) var(--space-2);
-    background: rgb(10 32 46 / 0.94);
-    border: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    color: var(--bone);
+    background: var(--card);
+    border: 1px solid rgb(18 35 48 / 0.22);
+    box-shadow: 0 8px 20px -12px rgb(18 35 48 / 0.2);
+    color: var(--ink);
   }
   .dock__label::after {
     content: '';
@@ -287,7 +283,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     right: 0;
     bottom: 0;
     height: 1px;
-    background: var(--blood);
+    background: var(--olive);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--dur-base) var(--ease-out);
@@ -295,14 +291,13 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   .dock__btn:hover,
   .dock__btn:focus-visible,
   .dock__btn[aria-expanded='true'] {
-    color: var(--bone);
+    color: var(--ink);
   }
   .dock__btn:hover .dock__label::after,
   .dock__btn:focus-visible .dock__label::after,
   .dock__btn[aria-expanded='true'] .dock__label::after {
     transform: scaleX(1);
   }
-  /* the quail: it hops now and then, turns to face the pointer, and perks up when you reach for it */
   .dock__eye {
     position: relative;
     display: block;
@@ -317,10 +312,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     display: block;
     width: 100%;
     height: auto;
-    filter:
-      brightness(1.06)
-      drop-shadow(0 0 12px rgb(126 236 226 / 0.24))
-      drop-shadow(0 8px 14px rgb(2 10 17 / 0.55));
+    filter: drop-shadow(0 8px 12px rgb(18 35 48 / 0.16));
   }
   .dock__eye.is-blinking {
     animation: quail-hop 0.42s var(--ease-out);
@@ -343,12 +335,9 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   .dock__panel {
     min-width: 18rem;
     padding: var(--space-3);
-    background: linear-gradient(160deg, rgb(14 44 61 / 0.95), rgb(8 27 39 / 0.97));
-    border: 1px solid rgb(126 236 226 / 0.26);
-    box-shadow:
-      0 1px 0 rgb(180 245 240 / 0.12) inset,
-      0 22px 48px rgb(2 10 17 / 0.65);
-    backdrop-filter: blur(16px);
+    background: var(--card);
+    border: 1px solid rgb(18 35 48 / 0.2);
+    box-shadow: 0 22px 42px -20px rgb(18 35 48 / 0.24);
   }
   .dock__panel[hidden] {
     display: none;
@@ -368,7 +357,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     min-height: var(--touch);
     padding-block: var(--space-1);
     border-bottom: 1px solid var(--line);
-    color: var(--bone);
+    color: var(--ink);
     text-decoration: none;
   }
   .dock__list li:last-child a {
@@ -382,15 +371,16 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   }
   .dock__name {
     font-family: var(--font-display);
-    font-size: 1.6rem;
+    font-size: 1.55rem;
+    font-weight: 400;
     line-height: 1.1;
   }
   .dock__list a:hover .dock__name,
   .dock__list a:focus-visible .dock__name {
-    color: var(--blood-lit);
+    color: var(--olive-dk);
   }
   .dock__list a[aria-current='true'] .dock__num {
-    color: var(--blood-lit);
+    color: var(--olive-dk);
   }
 
   @media (max-width: 719px) {

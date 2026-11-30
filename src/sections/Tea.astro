@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import { chapters, haunt, site, tea, ui, work, workContact } from '../content/site';
 import MarginNote from '../components/MarginNote.astro';
-import { collage, design } from '../content/photos';
+import { collage } from '../content/photos';
 import Icon from '../components/Icon.astro';
 import TeaIcon from '../components/TeaIcon.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -20,10 +20,9 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT?.trim() || '';
 const mode = endpoint ? 'endpoint' : 'mailto';
 const action = endpoint || `mailto:${email}`;
 const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', quality: 72 });
-const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp', quality: 60 });
 ---
 
-<section id={ch.id} class="section tea" data-tone="void" aria-labelledby="tea-title" style={`--gingham:url(${gingham.src})`}>
+<section id={ch.id} class="section tea" data-tone="void" aria-labelledby="tea-title">
   <div class="container">
     <SectionHead id="tea-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={copy.title} lead={copy.intro} />
 
@@ -114,22 +113,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   .tea {
     overflow-x: clip;
     isolation: auto;
-    background:
-      radial-gradient(ellipse 60% 55% at 72% 52%, rgb(34 128 148 / 0.18), transparent 70%),
-      linear-gradient(180deg, var(--void) 0%, #06141d 100%);
-  }
-  /* subtle water-weave veil over the midnight sea */
-  .tea::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--gingham) center / 34rem auto repeat;
-    filter: grayscale(1) invert(1);
-    opacity: 0.04;
-    mix-blend-mode: screen;
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 60%, #000, transparent 75%);
-    mask-image: radial-gradient(ellipse 70% 60% at 70% 60%, #000, transparent 75%);
-    pointer-events: none;
+    background: var(--parchment);
   }
   .tea .container {
     position: relative;
@@ -156,14 +140,14 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     align-items: center;
     padding-block: var(--space-3);
     border-bottom: 1px solid var(--line);
-    color: var(--bone);
+    color: var(--ink);
     text-decoration: none;
   }
   .contact a :global(svg) {
     grid-row: 1 / span 2;
     width: 2.5rem;
     height: 2.5rem;
-    color: var(--blood-lit);
+    color: var(--olive);
     transition: transform var(--dur-quick) var(--ease-out);
   }
   .contact__label {
@@ -174,7 +158,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     color: var(--muted);
   }
   .contact__detail {
-    color: var(--bone);
+    color: var(--ink);
   }
   .contact a:hover :global(svg),
   .contact a:focus-visible :global(svg) {
@@ -182,7 +166,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   }
   .contact a:hover .contact__detail {
     text-decoration: underline;
-    text-decoration-color: var(--blood);
+    text-decoration-color: var(--olive);
     text-underline-offset: 0.25em;
   }
 
@@ -191,7 +175,6 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     display: grid;
     justify-items: center;
     align-items: start;
-    /* the letter measures itself against this */
     container-type: inline-size;
   }
   .stage > * {
@@ -209,11 +192,8 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     height: 100%;
     object-fit: contain;
     rotate: -3deg;
-    filter:
-      drop-shadow(0 0 28px rgb(126 236 226 / 0.16))
-      drop-shadow(0 20px 32px rgb(2 10 17 / 0.55));
+    filter: drop-shadow(0 20px 28px rgb(18 35 48 / 0.18));
   }
-  /* the wax heart has a pulse: slow at rest, quicker when you reach for it */
   .envelope__pulse {
     position: absolute;
     inset: 0;
@@ -233,7 +213,6 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   .envelope.is-opened .envelope__pulse {
     animation: none;
   }
-  /* lub, dub, and a long rest */
   @keyframes heartbeat {
     0%,
     100% {
@@ -276,14 +255,14 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   }
   .envelope__seal:hover {
     transform: scale(1.06) rotate(-4deg);
-    box-shadow: 0 0 0 2px rgb(126 236 226 / 0.55), 0 0 36px 8px rgb(240 179 164 / 0.35);
+    box-shadow: 0 0 0 2px rgb(22 90 107 / 0.55);
   }
   .envelope__seal:active {
     transform: scale(0.96);
   }
   .envelope__seal:focus-visible {
-    outline-color: var(--blood-lit);
-    box-shadow: 0 0 0 6px var(--void);
+    outline-color: var(--olive-dk);
+    box-shadow: 0 0 0 5px var(--parchment);
   }
   .envelope.is-opened .envelope__seal {
     pointer-events: none;
@@ -298,7 +277,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--blood-lit);
+    color: var(--olive-dk);
     animation: hint-sway 2.4s var(--ease-ink) infinite;
   }
   @keyframes hint-sway {
@@ -327,9 +306,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     border-image-repeat: stretch;
     padding: clamp(1.25rem, calc(var(--w) * 0.05), 2rem) calc(var(--w) * 0.075) clamp(1.25rem, calc(var(--w) * 0.045), 1.75rem)
       calc(var(--w) * 0.07);
-    filter:
-      drop-shadow(0 0 32px rgb(126 236 226 / 0.14))
-      drop-shadow(0 22px 34px rgb(2 10 17 / 0.55));
+    filter: drop-shadow(0 18px 28px rgb(18 35 48 / 0.16));
   }
   :global(html.js) .stage:not(.is-opening):not(.is-open) .letter {
     display: none;

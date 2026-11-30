@@ -79,10 +79,9 @@ const ch = chapters.find((c) => c.id === 'record')!;
     width: min(100%, 26rem);
     padding: var(--space-1);
     background: var(--card);
-    rotate: -2deg;
-    box-shadow:
-      0 0 36px rgb(126 236 226 / 0.14),
-      0 24px 48px rgb(2 10 17 / 0.58);
+    border: 1px solid rgb(18 35 48 / 0.14);
+    rotate: -1.5deg;
+    box-shadow: 0 22px 42px -22px rgb(18 35 48 / 0.24);
     transition:
       rotate var(--dur-base) var(--ease-out),
       translate var(--dur-base) var(--ease-out),
@@ -91,26 +90,17 @@ const ch = chapters.find((c) => c.id === 'record')!;
   .record__sheet:hover,
   .record__sheet:focus-visible {
     rotate: 0deg;
-    translate: 0 -6px;
-    box-shadow:
-      0 0 44px rgb(126 236 226 / 0.24),
-      0 28px 54px rgb(2 10 17 / 0.65);
+    translate: 0 -4px;
+    box-shadow: 0 28px 48px -22px rgb(18 35 48 / 0.3);
   }
   .record__sheet:focus-visible {
-    outline: 2px solid var(--blood-lit);
+    outline: 2px solid var(--olive-dk);
     outline-offset: 6px;
   }
   .record__page {
     display: block;
     width: 100%;
     height: auto;
-    /* softly cooled under pelagic moonlight so a white page rests gently in the ocean depths */
-    filter: brightness(0.95) contrast(1.02) saturate(0.92);
-    transition: filter var(--dur-slow) var(--ease-out);
-  }
-  .record__sheet:hover .record__page,
-  .record__sheet:focus-visible .record__page {
-    filter: none;
   }
   .record__clip {
     position: absolute;
@@ -133,10 +123,10 @@ const ch = chapters.find((c) => c.id === 'record')!;
   }
   .record__skills li {
     padding: var(--space-half) var(--space-1);
-    border: 1px solid var(--line);
-    background: rgb(12 37 53 / 0.7);
+    border: 1px solid rgb(18 35 48 / 0.16);
+    background: var(--card);
     font-size: var(--text-small);
-    color: var(--bone);
+    color: var(--ink);
   }
   .record__actions {
     margin-top: var(--space-6);
@@ -155,7 +145,7 @@ const ch = chapters.find((c) => c.id === 'record')!;
     color: var(--muted);
   }
   .record__links a {
-    color: var(--bone);
+    color: var(--ink);
   }
 
   @media (min-width: 960px) {

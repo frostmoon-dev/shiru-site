@@ -13,7 +13,7 @@ const name = asWork ? work.name : site.name;
 const year = new Date().getFullYear();
 ---
 
-<footer class="section footer" data-tone="void">
+<footer class="section footer" data-tone="sepia">
   <div class="container">
     <p class="kicker">Case closed · for now</p>
     <p class="footer__line display-face" data-effect="typewriter" data-effect-options={JSON.stringify({ typo: footer.typo })}>{footer.line}</p>
@@ -30,26 +30,25 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
-    /* leaves room for the eye dock at the bottom right */
+    /* leaves room for the navigation dock at the bottom right */
     padding-bottom: calc(var(--space-7) + var(--space-4));
-    background:
-      radial-gradient(ellipse 65% 45% at 24% 100%, rgb(34 128 148 / 0.18), transparent 72%),
-      linear-gradient(180deg, #06141d 0%, #040e16 100%);
+    background: var(--blush);
+    border-top: 1px solid var(--line);
   }
   .footer__line {
     margin-top: var(--space-3);
     font-size: var(--display-2);
-    line-height: 1;
-    color: var(--bone);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--ink);
     min-height: 1em;
-    text-shadow: 0 0 36px rgb(126 236 226 / 0.18);
   }
   .footer__mail {
     margin-top: var(--space-4);
     font-size: var(--lead);
   }
   .footer__mail a {
-    color: var(--bone);
+    color: var(--ink);
   }
   .footer__base {
     margin-top: var(--space-7);
@@ -70,6 +69,6 @@ const year = new Date().getFullYear();
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--bone);
+    color: var(--ink);
   }
 </style>

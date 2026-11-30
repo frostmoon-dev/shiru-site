@@ -73,31 +73,30 @@ const introEffect: EffectFactory = () => {
       const h = window.innerHeight;
 
       tl = gsap.timeline({ onComplete: finish });
-      // the roses open in their corners
-      tl.from(roses, { scale: 0.35, rotate: '-=18', opacity: 0, filter: 'blur(6px)', duration: 0.9 * s, ease: 'back.out(1.4)', stagger: 0.18 * s }, 0);
-      // wings beat fast while it flies (scaleX folds them shut and open again, seen from above)
-      const beat = gsap.to(wings, { scaleX: 0.18, duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-      tl.add(() => beat.kill(), 1.25 * s);
-      // in from the lower left along a loose, wandering curve, banking into each turn
+      // sea-fan botanical specimens drift quietly into the corners
+      tl.from(roses, { scale: 0.72, rotate: '-=8', opacity: 0, duration: 1.0 * s, ease: 'power2.out', stagger: 0.16 * s }, 0);
+      // calm jellyfish bell contraction while rising on a current
+      const pulse = gsap.to(wings, { scaleX: 0.9, scaleY: 1.08, duration: 0.55, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      tl.add(() => pulse.kill(), 1.35 * s);
+      // drifts upward from the lower left, pauses mid-water, then ascends out of frame
       tl.fromTo(
         fly,
-        { x: -0.62 * w, y: 0.42 * h, rotate: -28, scale: 0.55, opacity: 0 },
+        { x: -0.32 * w, y: 0.42 * h, rotate: -10, scale: 0.72, opacity: 0 },
         {
           keyframes: [
-            { x: -0.34 * w, y: 0.08 * h, rotate: -12, scale: 0.75, opacity: 1, duration: 0.45 * s, ease: 'sine.out' },
-            { x: -0.12 * w, y: 0.16 * h, rotate: 14, scale: 0.88, duration: 0.4 * s, ease: 'sine.inOut' },
-            { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.4 * s, ease: 'power2.out' },
+            { x: -0.14 * w, y: 0.16 * h, rotate: -5, scale: 0.88, opacity: 1, duration: 0.55 * s, ease: 'sine.out' },
+            { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.65 * s, ease: 'power2.out' },
           ],
         },
-        0.1 * s,
+        0.08 * s,
       )
-        // settled: two slow beats, the way they do when they land
-        .fromTo(wings, { scaleX: 1 }, { scaleX: 0.35, duration: 0.2 * s, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 1.25 * s)
-        // and away, up past the far roses, as the page opens
+        // quiet suspension at center with one soft bell breath
+        .fromTo(wings, { scaleX: 1, scaleY: 1 }, { scaleX: 0.93, scaleY: 1.05, duration: 0.42 * s, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1.28 * s)
+        // buoyant ascent as the folio opens onto the hero
         .add(() => {
-          gsap.to(wings, { scaleX: 0.18, duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-        }, 2.05 * s)
-        .to(fly, { x: 0.5 * w, y: -0.55 * h, rotate: 24, scale: 0.6, duration: 0.5 * s, ease: 'power2.in' }, 2.05 * s);
+          gsap.to(wings, { scaleX: 0.88, scaleY: 1.09, duration: 0.42, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        }, 1.98 * s)
+        .to(fly, { x: 0.24 * w, y: -0.52 * h, rotate: 9, scale: 0.76, opacity: 0, duration: 0.62 * s, ease: 'power2.in' }, 1.98 * s);
     },
     unmount() {
       tl?.kill();

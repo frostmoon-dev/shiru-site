@@ -29,10 +29,9 @@ const { href, label, flag } = Astro.props;
     gap: var(--space-1);
     min-height: var(--touch);
     padding: 0 var(--space-2);
-    background: rgb(10 31 45 / 0.85);
-    backdrop-filter: blur(10px);
-    color: var(--bone);
-    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid rgb(18 35 48 / 0.24);
     font-weight: 700;
     font-size: var(--text-label);
     letter-spacing: 0.16em;
@@ -40,8 +39,9 @@ const { href, label, flag } = Astro.props;
     text-decoration: none;
   }
   .close-file:hover {
-    color: var(--blood-lit);
-    border-color: currentColor;
+    color: var(--parchment);
+    background: var(--ink);
+    border-color: var(--ink);
   }
   @media (max-width: 719px) {
     /* the nav lives at the bottom on phones, so the close control takes the top corner */

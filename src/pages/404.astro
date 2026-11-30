@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import { design } from '../content/photos';
+import { coloratura } from '../content/photos';
 import { notFound } from '../content/site';
 ---
 
@@ -12,9 +12,9 @@ import { notFound } from '../content/site';
         <p class="kicker">Case No. ? · Missing</p>
         <h1 id="lost-title" class="display-2" data-effect="ghost-title">{notFound.title}</h1>
         <p class="lead">{notFound.body}</p>
-        <p><a class="btn" href="/">{notFound.back}</a></p>
+        <p><a class="btn btn--solid" href="/">{notFound.back}</a></p>
       </header>
-      <div class="lost__watch" aria-hidden="true"><Image src={design.pocketWatch} alt="" width={320} loading="eager" decoding="async" /></div>
+      <div class="lost__watch" aria-hidden="true"><Image src={coloratura.seaGlass} alt="" width={340} loading="eager" decoding="async" /></div>
     </div>
   </section>
 </Base>
@@ -24,9 +24,7 @@ import { notFound } from '../content/site';
     min-height: 100svh;
     display: grid;
     align-items: center;
-    background:
-      radial-gradient(ellipse 68% 55% at 65% 40%, rgb(34 128 148 / 0.2), transparent 70%),
-      linear-gradient(180deg, #0b2636 0%, var(--void) 100%);
+    background: var(--parchment);
   }
   .lost__grid {
     display: grid;
@@ -37,26 +35,12 @@ import { notFound } from '../content/site';
   }
   .lost__watch {
     justify-self: center;
-    width: clamp(120px, 16vw, 220px);
-    transform-origin: 62% 0;
-    animation: watch-swing 4.8s var(--ease-ink) infinite;
+    width: clamp(180px, 24vw, 310px);
   }
   .lost__watch :global(img) {
     width: 100%;
     height: auto;
-    filter:
-      drop-shadow(0 0 24px rgb(126 236 226 / 0.22))
-      drop-shadow(0 16px 24px rgb(2 10 17 / 0.5));
-  }
-  /* the watch hangs from its chain and swings, slowly */
-  @keyframes watch-swing {
-    0%,
-    100% {
-      rotate: -7deg;
-    }
-    50% {
-      rotate: 6deg;
-    }
+    mix-blend-mode: multiply;
   }
   @media (min-width: 960px) {
     .lost__grid {

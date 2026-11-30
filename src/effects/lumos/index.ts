@@ -1,17 +1,17 @@
 import type { EffectEnv, EffectFactory } from '../types';
 
 /**
- * Luciférine (lumos): the cursor carries a bioluminescent ocean light. A pale aqua-pearl tip
- * sits on the pointer, an ethereal water-light halo trails it, opalescent plankton sparks drift
- * off its wake, and clicking sends a gentle concentric sonar ripple across the water.
+ * Still water (lumos): a restrained pointer companion for sunlit cotton paper.
+ * A tiny ao-midori ink point tracks the pointer, whisper-subtle mineral specks drift off fast moves,
+ * and clicking draws a single crisp hairline tide ring.
  *
  * Mouse/trackpad only. The system cursor stays visible: people who enlarge it still need it.
- * Reduced motion: the light follows the pointer exactly, with no motes, ripples or flare.
+ * Reduced motion: the point follows the pointer cleanly, with no motes or ripples.
  */
 type Mote = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; rgb: string };
 type Ripple = { x: number; y: number; life: number; max: number; maxR: number };
 
-const MOTE_COLORS = ['126, 236, 226', '214, 250, 246', '223, 201, 142', '240, 179, 164'] as const;
+const MOTE_COLORS = ['22, 90, 107', '72, 96, 109', '141, 110, 73'] as const;
 
 const lumos: EffectFactory = () => {
   let host: HTMLElement | undefined;
@@ -38,13 +38,13 @@ const lumos: EffectFactory = () => {
   const loop = (now: number) => {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    h.x += (p.x - h.x) * (calm ? 1 : 0.18);
-    h.y += (p.y - h.y) * (calm ? 1 : 0.18);
+    h.x += (p.x - h.x) * (calm ? 1 : 0.16);
+    h.y += (p.y - h.y) * (calm ? 1 : 0.16);
     if (halo) place(halo, h.x, h.y);
     let busy = Math.abs(p.x - h.x) + Math.abs(p.y - h.y) > 0.3;
     if (ctx && canvas) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      // expanding concentric sonar ripples on click
+      // single crisp hairline water ripple on click
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i]!;
         rp.life += dt;
@@ -54,24 +54,15 @@ const lumos: EffectFactory = () => {
         }
         const progress = rp.life / rp.max;
         const ease = 1 - Math.pow(1 - progress, 3);
-        const radius = 6 + ease * rp.maxR;
-        const alpha = (1 - progress) * 0.42;
-        ctx.strokeStyle = `rgba(126, 236, 226, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.2 * (1 - progress * 0.5);
+        const radius = 5 + ease * rp.maxR;
+        const alpha = (1 - progress) * 0.25;
+        ctx.strokeStyle = `rgba(22, 90, 107, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 0.9;
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
         ctx.stroke();
-        if (progress > 0.16) {
-          const p2 = (progress - 0.16) / 0.84;
-          const r2 = 4 + (1 - Math.pow(1 - p2, 3)) * (rp.maxR * 0.68);
-          ctx.strokeStyle = `rgba(223, 201, 142, ${((1 - p2) * 0.24).toFixed(3)})`;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, r2, 0, Math.PI * 2);
-          ctx.stroke();
-        }
       }
-      // bioluminescent wake sparks
+      // quiet mineral-ink wake specks
       for (let i = motes.length - 1; i >= 0; i--) {
         const m = motes[i]!;
         m.life += dt;
@@ -82,9 +73,9 @@ const lumos: EffectFactory = () => {
         m.x += m.vx * dt;
         m.y += m.vy * dt;
         const k = 1 - m.life / m.max;
-        ctx.fillStyle = `rgba(${m.rgb}, ${(0.62 * k).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${m.rgb}, ${(0.24 * k).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r * (0.45 + k * 0.55), 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, m.r * (0.5 + k * 0.5), 0, Math.PI * 2);
         ctx.fill();
       }
       busy ||= motes.length > 0 || ripples.length > 0;
@@ -107,15 +98,15 @@ const lumos: EffectFactory = () => {
       h.y = p.y;
     }
     if (core) place(core, p.x, p.y);
-    if (motesOn && Math.random() < 0.38 && motes.length < 44) {
+    if (motesOn && Math.random() < 0.2 && motes.length < 22) {
       motes.push({
         x: p.x,
         y: p.y,
-        vx: (Math.random() - 0.5) * 32,
-        vy: -12 - Math.random() * 28,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -6 - Math.random() * 14,
         life: 0,
-        max: 0.55 + Math.random() * 0.75,
-        r: 0.7 + Math.random() * 1.4,
+        max: 0.45 + Math.random() * 0.55,
+        r: 0.55 + Math.random() * 0.9,
         rgb: MOTE_COLORS[Math.floor(Math.random() * MOTE_COLORS.length)]!,
       });
     }
@@ -127,8 +118,8 @@ const lumos: EffectFactory = () => {
     halo.classList.remove('is-flaring');
     void halo.offsetWidth;
     halo.classList.add('is-flaring');
-    if (motesOn && ripples.length < 6) {
-      ripples.push({ x: e.clientX, y: e.clientY, life: 0, max: 0.95, maxR: 72 });
+    if (motesOn && ripples.length < 4) {
+      ripples.push({ x: e.clientX, y: e.clientY, life: 0, max: 0.85, maxR: 54 });
       wake();
     }
   };

@@ -36,11 +36,15 @@ const ch = chapters.find((c) => c.id === 'stack')!;
 </section>
 
 <style>
+  .stack {
+    background: var(--blush);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
   .cabinet {
     display: grid;
     list-style: none;
     padding: 0;
-    /* top margin comes from .section-head + * (the shared rhythm) */
     margin-inline: 0;
     margin-bottom: 0;
     border-top: 1px solid var(--line);
@@ -50,9 +54,7 @@ const ch = chapters.find((c) => c.id === 'stack')!;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     padding-block: var(--space-4);
-    /* the pelagic shelf tide-line */
-    border-bottom: 1px solid rgb(126 236 226 / 0.24);
-    box-shadow: 0 12px 22px -18px rgb(2 10 17 / 0.85);
+    border-bottom: 1px solid var(--line);
   }
   .shelf__label {
     display: flex;
@@ -63,25 +65,25 @@ const ch = chapters.find((c) => c.id === 'stack')!;
     flex: none;
     display: grid;
     place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
+    width: 3.1rem;
+    height: 3.1rem;
     font-family: var(--font-display);
+    font-weight: 400;
     font-size: var(--step-2);
     line-height: 1;
-    color: var(--blood-lit);
-    background: rgb(13 42 59 / 0.65);
-    border: 1px solid rgb(126 236 226 / 0.45);
-    outline: 1px solid rgb(223 201 142 / 0.25);
-    outline-offset: -5px;
+    color: var(--olive-dk);
+    background: var(--card);
+    border: 1px solid rgb(18 35 48 / 0.18);
     transition:
       color var(--dur-base) var(--ease-out),
       border-color var(--dur-base) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out);
+      background var(--dur-base) var(--ease-out);
   }
   .shelf__name {
     font-size: var(--step-2);
-    line-height: 1;
-    color: var(--bone);
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--ink);
   }
   .shelf__note {
     margin-top: var(--space-half);
@@ -100,25 +102,22 @@ const ch = chapters.find((c) => c.id === 'stack')!;
   }
   .shelf__items li {
     padding: var(--space-1) var(--space-2);
-    border: 1px solid rgb(142 214 216 / 0.22);
-    background: linear-gradient(155deg, rgb(16 50 68 / 0.85), rgb(10 32 46 / 0.9));
-    color: var(--bone);
+    border: 1px solid rgb(18 35 48 / 0.16);
+    background: var(--card);
+    color: var(--ink);
     font-size: var(--text-small);
     transition:
-      translate var(--dur-base) var(--ease-out) calc(var(--n) * 30ms),
-      border-color var(--dur-base) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out);
+      translate var(--dur-base) var(--ease-out) calc(var(--n) * 28ms),
+      border-color var(--dur-base) var(--ease-out);
   }
-  /* pointing at a shelf lights its label and buoys its items, one after another */
   .shelf:hover .shelf__mark {
-    color: var(--gold-dk);
-    border-color: var(--blood-lit);
-    box-shadow: 0 0 20px -6px rgb(126 236 226 / 0.45);
+    color: var(--parchment);
+    background: var(--olive-dk);
+    border-color: var(--olive-dk);
   }
   .shelf:hover .shelf__items li {
-    translate: 0 -4px;
-    border-color: rgb(126 236 226 / 0.52);
-    box-shadow: 0 8px 18px -8px rgb(2 10 17 / 0.65);
+    translate: 0 -2px;
+    border-color: rgb(22 90 107 / 0.42);
   }
   @media (min-width: 960px) {
     .shelf {

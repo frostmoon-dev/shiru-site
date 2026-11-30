@@ -2,12 +2,12 @@
 import { Image } from 'astro:assets';
 import { chapters, curiosities, haunt, ui, type Curiosity } from '../content/site';
 import MarginNote from '../components/MarginNote.astro';
-import { cutouts } from '../content/photos';
+import { coloratura, cutouts } from '../content/photos';
 import SectionHead from '../components/SectionHead.astro';
 
 const ch = chapters.find((c) => c.id === 'curiosities')!;
 
-// Line drawings for the card faces (64 × 64, stroked in bone).
+// Line drawings for the card faces (64 × 64, stroked in ao-midori ink).
 const GLYPHS: Record<string, string> = {
   cat: 'M16 52c-2-14 4-26 16-26s18 12 16 26z M18 33 14 15l11 9 M46 33l4-18-11 9 M29 44h6l-3 3z M22 46l-8 1 M42 46l8 1',
   cup: 'M19 18h26l-3 38H22z M36 18l7-11 M23 28h18 M26 33h6v6h-6z M33 40h6v6h-6z',
@@ -22,17 +22,16 @@ const GLYPHS: Record<string, string> = {
 ---
 
 <!--
-  The herbarium: the hobbies are specimen cards, each one mounted with two strips of tape and a
-  numbered label, laid out on graph paper with roses in the corners. Turn one over to read it.
+  The marine herbarium: hobbies mounted as archival specimen cards on tide-stone rag paper,
+  flanked by pressed sea-fan and bleached Ryūkyū coral. Turn one over to read it.
 -->
-<section id={ch.id} class="section deck herbarium" data-tone="void" aria-labelledby="curiosities-title">
+<section id={ch.id} class="section deck herbarium" data-tone="sepia" aria-labelledby="curiosities-title">
   <div class="herbarium__scene" aria-hidden="true">
-    {/* each spray dries out while it is watched and comes back under the cursor's light (effects/wilt) */}
     <span class="herbarium__roses herbarium__roses--left" data-effect="wilt" data-effect-options='{"grace":6000}' data-perch="0.45 0.62">
-      <Image src={cutouts.roses} alt="" widths={[320, 640]} sizes="22vw" loading="lazy" decoding="async" />
+      <Image src={coloratura.seaFan} alt="" widths={[280, 520]} sizes="18vw" loading="lazy" decoding="async" />
     </span>
     <span class="herbarium__roses herbarium__roses--right" data-effect="wilt" data-effect-options='{"grace":11000}'>
-      <Image src={cutouts.roses} alt="" widths={[320, 640]} sizes="22vw" loading="lazy" decoding="async" />
+      <Image src={coloratura.coral} alt="" widths={[280, 520]} sizes="18vw" loading="lazy" decoding="async" />
     </span>
   </div>
   <div class="container">
@@ -40,67 +39,70 @@ const GLYPHS: Record<string, string> = {
 
     <ul class="deck__cards" data-effect="deal">
       {
-        (curiosities.cards as Curiosity[]).map((c, i) => (
-          <li class="tarot" data-tarot data-perch={i % 3 === 1 ? '0.86 0.02' : undefined} data-perch-min="720">
-            <div class="tarot__inner">
-              {/* the face: numeral, a drawing, the name. The whole face is the button that turns it. */}
-              <div class="tarot__face tarot__front" data-front>
-                <span class="tarot__label" aria-hidden="true">
-                  Specimen <span class="tarot__no">No. {c.numeral}</span>
-                </span>
-                {c.image ? (
-                  <span class="tarot__mount">
-                    <Image class="tarot__art" src={cutouts[c.image]} alt="" widths={[240, 480]} sizes="(max-width: 599px) 50vw, 16rem" loading="lazy" decoding="async" />
-                    <span class="tarot__tape tarot__tape--a" aria-hidden="true" />
-                    <span class="tarot__tape tarot__tape--b" aria-hidden="true" />
+        (curiosities.cards as Curiosity[]).map((c, i) => {
+          const cardSrc = c.image === 'driedRose' ? coloratura.coral : c.image ? cutouts[c.image] : undefined;
+          return (
+            <li class="tarot" data-tarot data-perch={i % 3 === 1 ? '0.86 0.02' : undefined} data-perch-min="720">
+              <div class="tarot__inner">
+                {/* the face: numeral, mounted specimen, serif title. The whole face turns the card. */}
+                <div class="tarot__face tarot__front" data-front>
+                  <span class="tarot__label" aria-hidden="true">
+                    Specimen <span class="tarot__no">No. {c.numeral}</span>
                   </span>
-                ) : (
-                  <svg class="tarot__glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                    <path d={GLYPHS[c.glyph]} />
-                  </svg>
-                )}
-                <h3 class="tarot__title">{c.title}</h3>
-                <button class="tarot__turn" type="button" aria-expanded="false" aria-controls={`card-${c.id}`} data-turn>
-                  <span class="visually-hidden">
-                    {curiosities.turn}: {c.title}
-                  </span>
-                </button>
-              </div>
-              {/* the back: what it's about */}
-              <div class="tarot__face tarot__back" id={`card-${c.id}`} data-back>
-                <p class="tarot__back-title" aria-hidden="true">
-                  No. {c.numeral} · {c.title}
-                </p>
-                <p class="tarot__body">{c.body}</p>
-                {c.items && (
-                  <ul class="tarot__items">
-                    {c.items.map((i) => (
-                      <li>{i}</li>
-                    ))}
-                  </ul>
-                )}
-                {c.links && (
-                  <p class="tarot__links">
-                    {c.links.map((l) => (
-                      <a href={l.href} rel="me noopener" target="_blank">
-                        {l.label} <span aria-hidden="true">↗</span>
-                        <span class="visually-hidden"> (opens in a new tab)</span>
-                      </a>
-                    ))}
-                  </p>
-                )}
-                {c.playsMusic && (
-                  <button class="btn tarot__music" type="button" data-music aria-pressed="false" data-play={curiosities.play} data-pause={curiosities.pause}>
-                    <span data-music-label>{curiosities.play}</span>
+                  {cardSrc ? (
+                    <span class="tarot__mount">
+                      <Image class="tarot__art" src={cardSrc} alt="" widths={[240, 480]} sizes="(max-width: 599px) 50vw, 16rem" loading="lazy" decoding="async" />
+                      <span class="tarot__tape tarot__tape--a" aria-hidden="true" />
+                      <span class="tarot__tape tarot__tape--b" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <svg class="tarot__glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                      <path d={GLYPHS[c.glyph]} />
+                    </svg>
+                  )}
+                  <h3 class="tarot__title">{c.title}</h3>
+                  <button class="tarot__turn" type="button" aria-expanded="false" aria-controls={`card-${c.id}`} data-turn>
+                    <span class="visually-hidden">
+                      {curiosities.turn}: {c.title}
+                    </span>
                   </button>
-                )}
-                <button class="tarot__back-btn" type="button" data-turn-back>
-                  {curiosities.turnBack} <span aria-hidden="true">↺</span>
-                </button>
+                </div>
+                {/* the back: matte deep ao-midori linen with sea-salt ink */}
+                <div class="tarot__face tarot__back" id={`card-${c.id}`} data-back>
+                  <p class="tarot__back-title" aria-hidden="true">
+                    No. {c.numeral} · {c.title}
+                  </p>
+                  <p class="tarot__body">{c.body}</p>
+                  {c.items && (
+                    <ul class="tarot__items">
+                      {c.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {c.links && (
+                    <p class="tarot__links">
+                      {c.links.map((l) => (
+                        <a href={l.href} rel="me noopener" target="_blank">
+                          {l.label} <span aria-hidden="true">↗</span>
+                          <span class="visually-hidden"> (opens in a new tab)</span>
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                  {c.playsMusic && (
+                    <button class="btn tarot__music" type="button" data-music aria-pressed="false" data-play={curiosities.play} data-pause={curiosities.pause}>
+                      <span data-music-label>{curiosities.play}</span>
+                    </button>
+                  )}
+                  <button class="tarot__back-btn" type="button" data-turn-back>
+                    {curiosities.turnBack} <span aria-hidden="true">↺</span>
+                  </button>
+                </div>
               </div>
-            </div>
-          </li>
-        ))
+            </li>
+          );
+        })
       }
     </ul>
     <MarginNote text={haunt.notes.hobbies} tilt={-3} align="right" class="herbarium__note" />
@@ -108,15 +110,13 @@ const GLYPHS: Record<string, string> = {
 </section>
 
 <style>
-  /* ================= the pelagic herbarium ================= */
+  /* ================= the marine herbarium ================= */
   .herbarium {
     isolation: isolate;
     overflow: hidden;
-    /* deep marine hydrographic depth, softly lit from above */
-    background:
-      radial-gradient(ellipse 80% 45% at 50% 0%, rgb(34 128 148 / 0.2), transparent 68%),
-      radial-gradient(ellipse 55% 45% at 85% 80%, rgb(126 236 226 / 0.07), transparent 65%),
-      linear-gradient(180deg, #071924 0%, #0b2636 48%, #071822 100%);
+    background: var(--blush);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .herbarium > .container {
     position: relative;
@@ -130,32 +130,30 @@ const GLYPHS: Record<string, string> = {
   }
   .herbarium__roses {
     position: absolute;
-    top: 3%;
-    width: clamp(150px, 20vw, 320px);
-    opacity: 0.85;
-    animation: roses-sway 9s ease-in-out infinite alternate;
+    top: 2.5%;
+    width: clamp(130px, 16vw, 250px);
+    opacity: 0.52;
+    animation: specimen-drift 10s ease-in-out infinite alternate;
   }
   .herbarium__roses :global(img) {
     display: block;
     width: 100%;
     height: auto;
-    filter:
-      drop-shadow(0 0 24px rgb(126 236 226 / 0.14))
-      drop-shadow(0 12px 18px rgb(2 10 17 / 0.48));
+    mix-blend-mode: multiply;
   }
   .herbarium__roses--left {
-    left: -3%;
-    rotate: -8deg;
+    left: -2.5%;
+    rotate: -6deg;
   }
   .herbarium__roses--right {
-    right: -3%;
-    scale: -1 1;
+    right: -2%;
+    top: 4%;
     rotate: 8deg;
     animation-delay: -4s;
   }
-  @keyframes roses-sway {
+  @keyframes specimen-drift {
     to {
-      translate: 0 7px;
+      translate: 0 6px;
     }
   }
 
@@ -166,16 +164,13 @@ const GLYPHS: Record<string, string> = {
     gap: var(--space-5);
     list-style: none;
     padding: 0;
-    /* top margin comes from .section-head + * (the shared rhythm) */
     margin-inline: 0;
     margin-bottom: 0;
   }
   .tarot {
     perspective: 1400px;
-    /* the card's own width, so the words on its back can size themselves to it */
     container-type: inline-size;
   }
-  /* every card is exactly 5:7, whatever is mounted on it: the faces are laid over the card */
   .tarot__inner {
     position: relative;
     display: block;
@@ -196,13 +191,11 @@ const GLYPHS: Record<string, string> = {
     display: flex;
     flex-direction: column;
     backface-visibility: hidden;
-    border-radius: 5px;
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.72) inset,
-      0 20px 38px rgb(2 10 17 / 0.48);
+    border-radius: var(--radius-1);
+    box-shadow: 0 12px 26px -16px rgb(18 35 48 / 0.22);
   }
 
-  /* the face: opalescent mother-of-pearl specimen card inside a marine double rule */
+  /* the face: crisp archival cotton rag stock with double hairline frame */
   .tarot__front {
     align-items: center;
     justify-content: space-between;
@@ -211,36 +204,13 @@ const GLYPHS: Record<string, string> = {
     text-align: center;
     color: var(--ink);
     overflow: hidden;
-    background:
-      radial-gradient(ellipse 85% 65% at 22% 14%, rgb(172 240 234 / 0.28), transparent 62%),
-      radial-gradient(ellipse 70% 55% at 82% 88%, rgb(240 198 186 / 0.22), transparent 60%),
-      linear-gradient(155deg, #f3f9f7 0%, #e7f1ef 55%, #eaf0f2 100%);
-    border: 1px solid rgb(126 236 226 / 0.45);
-    outline: 1px solid rgb(24 100 117 / 0.28);
+    background: var(--card);
+    border: 1px solid rgb(18 35 48 / 0.16);
+    outline: 1px solid rgb(18 35 48 / 0.08);
     outline-offset: -8px;
     transition:
       border-color var(--dur-base) var(--ease-out),
       box-shadow var(--dur-base) var(--ease-out);
-  }
-  /* iridescent nacre water-sheen that glides across the pearl stock as you tilt the card */
-  .tarot__front::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: 5px;
-    opacity: 0;
-    background: radial-gradient(
-      circle 68% at var(--sheen-x, 50%) var(--sheen-y, 50%),
-      rgb(126 236 226 / 0.26) 0%,
-      rgb(240 198 186 / 0.16) 36%,
-      rgb(223 201 142 / 0.12) 56%,
-      transparent 76%
-    );
-    transition: opacity var(--dur-base) var(--ease-out);
-  }
-  .tarot.is-tilting .tarot__front::after {
-    opacity: 1;
   }
   .tarot__label {
     font-weight: 700;
@@ -250,9 +220,8 @@ const GLYPHS: Record<string, string> = {
     color: var(--ink-muted);
   }
   .tarot__no {
-    color: var(--oxblood);
+    color: var(--olive-dk);
   }
-  /* the specimen, held on by two strips of translucent sea-glass tape */
   .tarot__mount {
     position: relative;
     display: grid;
@@ -261,21 +230,19 @@ const GLYPHS: Record<string, string> = {
     flex: 1;
     min-height: 0;
   }
-  /* fills the mount and is fitted inside it, so a tall specimen (the dried rose) can't spill out of its card */
   .tarot__front :global(.tarot__art) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter: drop-shadow(0 5px 8px rgb(11 34 48 / 0.22));
+    filter: drop-shadow(0 6px 10px rgb(18 35 48 / 0.14));
   }
   .tarot__tape {
     position: absolute;
     width: 34%;
     height: 11%;
-    background: rgb(110 212 208 / 0.42);
-    box-shadow: 0 1px 2px rgb(11 34 48 / 0.1);
+    background: rgb(22 90 107 / 0.18);
     mix-blend-mode: multiply;
   }
   .tarot__tape--a {
@@ -291,85 +258,61 @@ const GLYPHS: Record<string, string> = {
   .tarot__glyph {
     width: 44%;
     fill: none;
-    stroke: var(--oxblood);
-    stroke-width: 1.5;
+    stroke: var(--olive-dk);
+    stroke-width: 1.4;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .tarot__title {
     font-size: var(--step-2);
+    font-weight: 400;
     line-height: 1.05;
     color: var(--ink);
     text-wrap: balance;
   }
-  /* the whole face turns the card */
   .tarot__turn {
     position: absolute;
     inset: 0;
     width: 100%;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-1);
     background: transparent;
     cursor: pointer;
   }
   .tarot__turn:focus-visible {
-    outline: 2px solid var(--blood-lit);
+    outline: 2px solid var(--olive-dk);
     outline-offset: 4px;
     box-shadow: none;
   }
   .tarot:not(.is-turned):hover .tarot__front {
-    border-color: var(--blood-lit);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.85) inset,
-      0 22px 44px rgb(2 10 17 / 0.58),
-      0 0 28px -8px rgb(126 236 226 / 0.35);
+    border-color: var(--olive);
+    box-shadow: 0 18px 34px -18px rgb(18 35 48 / 0.28);
   }
 
-  /* the back: deep bioluminescent ocean-glass with celesta-gold double frame and seafoam pearl ink */
+  /* the back: deep matte Japanese ao-midori book-linen with crisp sea-salt typography */
   .tarot__back {
     transform: rotateY(180deg);
     gap: 0.6em;
     padding: 16% 13% 14%;
     overflow: hidden;
-    color: var(--bone);
-    background:
-      radial-gradient(ellipse 90% 60% at 50% 0%, rgb(46 158 174 / 0.22), transparent 65%),
-      linear-gradient(165deg, #103549 0%, #0a2333 65%, #071925 100%);
-    border: 1px solid rgb(223 201 142 / 0.55);
-    outline: 1px solid rgb(126 236 226 / 0.35);
+    color: #f2f1eb;
+    background: var(--sage);
+    border: 1px solid rgb(242 241 235 / 0.24);
+    outline: 1px solid rgb(242 241 235 / 0.14);
     outline-offset: -9px;
-    box-shadow:
-      0 1px 0 rgb(180 245 240 / 0.14) inset,
-      0 20px 40px rgb(2 10 17 / 0.6);
+    box-shadow: 0 18px 34px -16px rgb(18 35 48 / 0.34);
     font-size: clamp(0.78rem, 4.6cqi, 1rem);
-  }
-  /* a little celesta-gold star flourish in each corner */
-  .tarot__back::before,
-  .tarot__back::after {
-    content: '✦';
-    position: absolute;
-    font-size: 0.82em;
-    line-height: 1;
-    color: var(--gold);
-  }
-  .tarot__back::before {
-    top: 16px;
-    left: 16px;
-  }
-  .tarot__back::after {
-    right: 16px;
-    bottom: 16px;
   }
   .tarot__back-title {
     font-weight: 700;
     font-size: 0.72em;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--blood-lit);
+    color: #bfd6d9;
   }
   .tarot__body {
-    color: var(--bone);
-    line-height: 1.55;
+    color: #f2f1eb;
+    line-height: 1.58;
   }
   .tarot__items {
     display: flex;
@@ -380,26 +323,34 @@ const GLYPHS: Record<string, string> = {
     margin: 0;
   }
   .tarot__items li {
-    padding: 0.2em 0.5em;
-    border: 1px solid rgb(126 236 226 / 0.32);
-    background: rgb(7 24 34 / 0.4);
+    padding: 0.2em 0.55em;
+    border: 1px solid rgb(242 241 235 / 0.24);
+    background: rgb(255 255 255 / 0.05);
     font-size: 0.82em;
-    color: var(--bone);
+    color: #f2f1eb;
   }
   .tarot__links a {
-    color: var(--blood-lit);
+    color: #d6eaec;
+    text-decoration-color: rgb(214 234 236 / 0.5);
   }
   .tarot__music {
     align-self: flex-start;
     padding: 0.5em 1em;
     font-size: 0.72em;
-    color: var(--bone);
-    border-color: rgb(126 236 226 / 0.55);
+    color: #f2f1eb;
+    border-color: rgb(242 241 235 / 0.45);
+    background: transparent;
+  }
+  .tarot__music:hover,
+  .tarot__music:focus-visible {
+    background: rgb(242 241 235 / 0.12);
+    border-color: #f2f1eb;
+    color: #f2f1eb;
   }
   .tarot__music[aria-pressed='true'] {
-    color: var(--void);
-    background: var(--blood-lit);
-    border-color: var(--blood-lit);
+    color: var(--sage);
+    background: #f2f1eb;
+    border-color: #f2f1eb;
   }
   .tarot__back-btn {
     margin-top: auto;
@@ -412,18 +363,18 @@ const GLYPHS: Record<string, string> = {
     font-size: 0.72em;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--gold-dk);
+    color: #d6eaec;
     cursor: pointer;
   }
   .tarot__back-btn:hover {
-    color: var(--bone);
+    color: #ffffff;
     text-decoration: underline;
   }
   .tarot__back-btn:focus-visible {
-    outline: 2px solid var(--blood-lit);
+    outline: 2px solid #f2f1eb;
+    outline-offset: 2px;
   }
 
-  /* very small cards (the smallest phones): a little less air, so the longest words still fit */
   @container (max-width: 250px) {
     .tarot__back {
       padding: 15% 12% 13%;
@@ -435,7 +386,6 @@ const GLYPHS: Record<string, string> = {
     }
   }
 
-  /* without JS every card shows its words, and nothing pretends to turn */
   :global(html:not(.js)) .tarot__inner {
     transform: none;
     aspect-ratio: auto;
@@ -457,7 +407,6 @@ const GLYPHS: Record<string, string> = {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  /* phones: a hand of cards to swipe through */
   @media (max-width: 599px) {
     .deck__cards {
       display: flex;
@@ -474,7 +423,7 @@ const GLYPHS: Record<string, string> = {
       scroll-snap-align: center;
     }
     .herbarium__roses {
-      width: 34vw;
+      width: 30vw;
       top: 1%;
     }
   }
