@@ -59,7 +59,7 @@
 
   /* ---- Typography ---- */
   /* --font-display  Cormorant Garamond: light editorial serif (300/400/500 + italic)
-     --font-body     Atkinson Hyperlegible Next: clear humanist reading text & tabular labels */
+     --font-body     Jost: Futura-proportioned gallery sans for body copy & museum labels */
   --font-label: var(--font-body);
   --step-0: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);      /* 17 → 19px body */
   --step-1: calc(var(--step-0) * 1.25);

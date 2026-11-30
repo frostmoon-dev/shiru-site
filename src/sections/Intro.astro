@@ -13,7 +13,6 @@ const seaFan = await getImage({ src: coloratura.seaFan, width: 520, format: 'web
   moon jellyfish rises gently across the centre before the monograph opens onto the hero.
 -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Intro" data-effect="intro" data-effect-eager data-effect-priority="high">
-  <div class="intro__rings" aria-hidden="true"></div>
   <img class="intro__roses intro__roses--a" src={seaFan.src} alt="" width="520" height="609" decoding="async" fetchpriority="high" />
   <img class="intro__roses intro__roses--b" src={seaFan.src} alt="" width="520" height="609" decoding="async" fetchpriority="high" />
   <div class="intro__fly" aria-hidden="true">
@@ -40,13 +39,6 @@ const seaFan = await getImage({ src: coloratura.seaFan, width: 520, format: 'web
   :global(html.intro-pending) {
     overflow: hidden;
   }
-  .intro__rings {
-    position: absolute;
-    inset: -20%;
-    pointer-events: none;
-    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 64px, rgb(18 35 48 / 0.045) 64px 65px);
-    mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 58%);
-  }
   .intro__roses {
     position: absolute;
     width: clamp(200px, 26vw, 390px);
@@ -67,16 +59,19 @@ const seaFan = await getImage({ src: coloratura.seaFan, width: 520, format: 'web
     transform-origin: 50% 50%;
   }
   .intro__fly {
-    width: clamp(135px, 24vmin, 230px);
-    filter: drop-shadow(0 16px 26px rgb(18 35 48 / 0.14));
-    will-change: transform;
+    width: clamp(140px, 24vmin, 230px);
+    will-change: transform, opacity;
   }
   .intro__wings {
     display: block;
     width: 100%;
     height: auto;
-    transform-origin: 50% 38%;
-    will-change: transform;
+    filter: url(#jelly-drift) drop-shadow(0 16px 26px rgb(18 35 48 / 0.14));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro__wings {
+      filter: drop-shadow(0 16px 26px rgb(18 35 48 / 0.14));
+    }
   }
   .intro__status {
     position: absolute;

@@ -66,37 +66,19 @@ const introEffect: EffectFactory = () => {
       const full = start(target, !env.saveData);
       if (!document.documentElement.classList.contains('intro-pending')) return;
       const fly = target.querySelector<HTMLElement>('.intro__fly');
-      const wings = target.querySelector<HTMLElement>('.intro__wings');
       const roses = target.querySelectorAll<HTMLElement>('.intro__roses');
-      const s = full ? 1 : 0.6; // arrived late: the same flight, quicker
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const s = full ? 1 : 0.6;
 
       tl = gsap.timeline({ onComplete: finish });
-      // sea-fan botanical specimens drift quietly into the corners
-      tl.from(roses, { scale: 0.72, rotate: '-=8', opacity: 0, duration: 1.0 * s, ease: 'power2.out', stagger: 0.16 * s }, 0);
-      // calm jellyfish bell contraction while rising on a current
-      const pulse = gsap.to(wings, { scaleX: 0.9, scaleY: 1.08, duration: 0.55, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-      tl.add(() => pulse.kill(), 1.35 * s);
-      // drifts upward from the lower left, pauses mid-water, then ascends out of frame
+      // sea-fan botanical specimens settle quietly into the corners
+      tl.from(roses, { scale: 0.9, opacity: 0, duration: 1.1 * s, ease: 'power2.out', stagger: 0.16 * s }, 0);
+      // weightless continuous ascent through still water (SVG #jelly-drift handles organic undulation)
       tl.fromTo(
         fly,
-        { x: -0.32 * w, y: 0.42 * h, rotate: -10, scale: 0.72, opacity: 0 },
-        {
-          keyframes: [
-            { x: -0.14 * w, y: 0.16 * h, rotate: -5, scale: 0.88, opacity: 1, duration: 0.55 * s, ease: 'sine.out' },
-            { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.65 * s, ease: 'power2.out' },
-          ],
-        },
-        0.08 * s,
-      )
-        // quiet suspension at center with one soft bell breath
-        .fromTo(wings, { scaleX: 1, scaleY: 1 }, { scaleX: 0.93, scaleY: 1.05, duration: 0.42 * s, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1.28 * s)
-        // buoyant ascent as the folio opens onto the hero
-        .add(() => {
-          gsap.to(wings, { scaleX: 0.88, scaleY: 1.09, duration: 0.42, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-        }, 1.98 * s)
-        .to(fly, { x: 0.24 * w, y: -0.52 * h, rotate: 9, scale: 0.76, opacity: 0, duration: 0.62 * s, ease: 'power2.in' }, 1.98 * s);
+        { y: 56, opacity: 0, scale: 0.94 },
+        { y: 0, opacity: 1, scale: 1, duration: 1.35 * s, ease: 'sine.out' },
+        0.05 * s,
+      ).to(fly, { y: -44, opacity: 0, duration: 0.9 * s, ease: 'sine.inOut' }, 1.65 * s);
     },
     unmount() {
       tl?.kill();

@@ -333,51 +333,6 @@ a:active {
   content: attr(data-text);
 }
 
-/* ---------- Quiet water-refraction pointer (effects/lumos — understated, zero neon) ---------- */
-.lumos__motes {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.lumos__core,
-.lumos__halo {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-base) var(--ease-out);
-  will-change: transform;
-}
-.lumos.is-lit .lumos__core,
-.lumos.is-lit .lumos__halo {
-  opacity: 1;
-}
-.lumos__core {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  background: rgb(22 90 107 / 0.55);
-}
-.lumos__halo {
-  width: 340px;
-  height: 340px;
-  margin: -170px 0 0 -170px;
-  /* whisper-soft cool daylight tint over the cotton paper */
-  background: radial-gradient(circle, rgb(22 90 107 / 0.065) 0, rgb(22 90 107 / 0.02) 38%, transparent 68%);
-  mix-blend-mode: multiply;
-}
-.lumos__halo.is-flaring {
-  animation: lumos-flare 500ms var(--ease-out);
-}
-@keyframes lumos-flare {
-  30% {
-    scale: 1.2;
-  }
-}
-
 /* ---------- Handwriting in the margins (effects/marginalia) ---------- */
 .margin-note {
   --mx: -9999px;
@@ -436,35 +391,6 @@ a:active {
 }
 .wilts.is-fresh {
   transition: none;
-}
-
-/* ---------- The drifting moon jellyfish (effects/wanderer) ---------- */
-.wanderer {
-  --w: 62px;
-  --lift: 0;
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 30;
-  width: var(--w);
-  pointer-events: none;
-  visibility: hidden;
-  will-change: transform;
-  filter: drop-shadow(0 calc(4px + var(--lift) * 14px) calc(6px + var(--lift) * 10px) rgb(18 35 48 / calc(0.16 - var(--lift) * 0.05)));
-}
-.wanderer.is-out {
-  visibility: visible;
-}
-.wanderer__wings {
-  display: block;
-  width: 100%;
-  height: auto;
-  will-change: transform;
-}
-@media print {
-  .wanderer {
-    display: none;
-  }
 }
 
 /* ---------- Passing cloud shadow over daylight (lib/gutter) ---------- */
