@@ -67,8 +67,8 @@ p {
   text-wrap: pretty;
 }
 ::selection {
-  background: var(--sage);
-  color: var(--cocoa);
+  background: #1d6f7e;
+  color: #f2fbfa;
 }
 
 /* ---------- Tone surfaces ---------- */
@@ -76,12 +76,14 @@ p {
   background-color: var(--bg);
   color: var(--fg);
 }
-/* Paper fibre: low-contrast turbulence, multiplied so ink stays crisp. */
-[data-tone='bone'],
-[data-tone='sepia'] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(108 110 81 / 0.1));
+/* Sea-bleached vellum fibre on light paper surfaces (the letter) */
+[data-tone='bone'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .32 0 0 0 0 .36 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(24 100 117 / 0.08));
   color-scheme: light;
+}
+[data-tone='sepia'] {
+  background-image: radial-gradient(ellipse at 50% 0%, rgb(41 132 150 / 0.14), transparent 68%);
 }
 
 /* ---------- Type roles ---------- */
@@ -112,21 +114,22 @@ p {
   margin-top: var(--space-3);
 }
 
-/* ---------- Links (one behaviour everywhere: the ink underline thickens and blots) ---------- */
+/* ---------- Links (bioluminescent water-light underline that blooms on hover) ---------- */
 a {
   color: var(--link);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in oklch, var(--link) 45%, transparent);
+  text-underline-offset: 0.24em;
+  text-decoration-color: color-mix(in oklch, var(--accent-text) 52%, transparent);
   transition:
+    color var(--dur-quick) var(--ease-out),
     text-decoration-color var(--dur-quick) var(--ease-out),
     text-shadow var(--dur-base) var(--ease-out);
 }
 a:hover {
   text-decoration-color: var(--accent-text);
   text-decoration-thickness: 2px;
-  text-shadow: 0 0 0.6px currentColor, 0 0.04em 0.35em color-mix(in oklch, var(--blood) 45%, transparent);
+  text-shadow: 0 0 14px color-mix(in oklch, var(--blood) 45%, transparent);
 }
 a:active {
   color: var(--accent-text);
@@ -146,7 +149,7 @@ a:active {
 /* ---------- Buttons (shared states) ---------- */
 .btn {
   --btn-fg: var(--fg);
-  --btn-line: currentColor;
+  --btn-line: color-mix(in oklch, var(--fg) 42%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,15 +168,19 @@ a:active {
   text-decoration: none;
   transition:
     background-color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
     color var(--dur-quick) var(--ease-out),
     transform var(--dur-quick) var(--ease-out);
 }
 .btn:hover {
-  background: color-mix(in oklch, var(--fg) 10%, transparent);
+  background: color-mix(in oklch, var(--blood) 14%, transparent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 24px -8px color-mix(in oklch, var(--blood) 40%, transparent);
 }
 .btn:active {
-  transform: translateY(1px) rotate(-0.4deg);
-  background: color-mix(in oklch, var(--fg) 18%, transparent);
+  transform: translateY(1px);
+  background: color-mix(in oklch, var(--blood) 22%, transparent);
 }
 .btn:disabled,
 .btn[aria-disabled='true'] {
@@ -199,7 +206,9 @@ a:active {
   border-color: var(--fg);
 }
 .btn--solid:hover {
-  background: color-mix(in oklch, var(--fg) 86%, var(--bg));
+  background: color-mix(in oklch, var(--fg) 88%, var(--blood));
+  border-color: color-mix(in oklch, var(--fg) 88%, var(--blood));
+  color: var(--bg);
 }
 .icon-btn {
   display: inline-grid;
@@ -236,7 +245,7 @@ a:active {
   z-index: var(--z-skip);
   padding: var(--space-1) var(--space-2);
   background: var(--bone);
-  color: var(--ink);
+  color: var(--void);
   font-family: var(--font-label);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
@@ -251,32 +260,48 @@ a:active {
   outline-offset: 2px;
 }
 
-/* ---------- Atmosphere (static; film-grain effect animates it) ---------- */
+/* ---------- Atmosphere (pelagic caustics, underwater film grain, bioluminescent plankton) ---------- */
 .atmosphere {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: var(--z-grain);
 }
+/* sunlit caustics layer behind the grain, softly illuminating the ocean depths */
+.atmosphere__caustics {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  opacity: 0.78;
+  filter: blur(22px);
+  mix-blend-mode: screen;
+}
 .atmosphere__grain {
   position: absolute;
   inset: -50%;
-  opacity: 0.09;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .3 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.055;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .78 0 0 0 0 .82 0 0 0 1.2 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .atmosphere__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 60%, rgb(124 109 103 / 0.18) 100%);
+  background:
+    radial-gradient(ellipse 95% 45% at 50% -5%, rgb(46 158 174 / 0.14), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgb(2 10 17 / 0.56) 100%);
 }
 @media (max-width: 640px) {
   .atmosphere__grain {
-    opacity: 0.05;
+    opacity: 0.035;
+  }
+  .atmosphere__caustics {
+    opacity: 0.55;
   }
 }
 .atmosphere__grain,
-.atmosphere__vignette {
+.atmosphere__vignette,
+.atmosphere__caustics {
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 
@@ -324,18 +349,18 @@ a:active {
   display: block;
   opacity: 0;
   pointer-events: none;
-  color: inherit;
-  mix-blend-mode: multiply;
+  color: var(--blood);
+  mix-blend-mode: screen;
 }
 .ghost-title__echo::before {
   content: attr(data-text);
 }
-[data-tone='bone'] .ghost-title__echo,
-[data-tone='sepia'] .ghost-title__echo {
+[data-tone='bone'] .ghost-title__echo {
+  color: var(--oxblood);
   mix-blend-mode: multiply;
 }
 
-/* ---------- Lumos cursor (effects/lumos) ---------- */
+/* ---------- Luciférine cursor (effects/lumos) ---------- */
 .lumos__motes {
   position: absolute;
   inset: 0;
@@ -361,26 +386,32 @@ a:active {
   width: 8px;
   height: 8px;
   margin: -4px 0 0 -4px;
-  background: #d9bd7a;
+  background: #c8fff8;
   box-shadow:
-    0 0 6px 2px rgb(217 189 122 / 0.75),
-    0 0 22px 8px rgb(168 138 74 / 0.25);
+    0 0 8px 2px rgb(126 236 226 / 0.85),
+    0 0 24px 8px rgb(74 198 206 / 0.32);
 }
 .lumos__halo {
-  width: 520px;
-  height: 520px;
-  margin: -260px 0 0 -260px;
-  /* a lantern carried over the page: warm, faint, multiplied onto the paper */
-  background: radial-gradient(circle, rgb(232 205 140 / 0.3) 0, rgb(232 205 140 / 0.12) 28%, transparent 62%);
-  mix-blend-mode: multiply;
+  width: 540px;
+  height: 540px;
+  margin: -270px 0 0 -270px;
+  /* bioluminescent luciférine light carried through the deep ocean */
+  background: radial-gradient(
+    circle,
+    rgb(126 236 226 / 0.16) 0,
+    rgb(56 176 190 / 0.08) 28%,
+    rgb(223 201 142 / 0.03) 48%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
 }
 .lumos__halo.is-flaring {
-  animation: lumos-flare 520ms var(--ease-out);
+  animation: lumos-flare 580ms var(--ease-out);
 }
 @keyframes lumos-flare {
   30% {
     scale: 1.45;
-    filter: brightness(1.8);
+    filter: brightness(1.75);
   }
 }
 
@@ -395,7 +426,9 @@ a:active {
   font-family: var(--font-hand), cursive;
   font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.75rem);
   line-height: 1.25;
-  color: #4a4c35; /* a shade under olive-dk: pencil pressed a little harder */
+  /* phosphorescent seafoam ink: hidden in the deep water until the cursor's light passes over */
+  color: #9bf3ea;
+  text-shadow: 0 0 14px rgb(107 227 216 / 0.45);
   rotate: var(--tilt, -3deg);
   transform-origin: 0 50%;
   pointer-events: none;
@@ -411,15 +444,15 @@ a:active {
 .margin-note::before {
   content: attr(data-note);
 }
-/* mouse: legible only inside the cursor's light */
+/* mouse: legible only inside the cursor's bioluminescent light */
 .margin-note.is-lightsensitive {
   opacity: 1;
-  mask-image: radial-gradient(circle 13rem at var(--mx) var(--my), #000 0, #000 32%, rgb(0 0 0 / 0.55) 62%, transparent 100%);
+  mask-image: radial-gradient(circle 14rem at var(--mx) var(--my), #000 0, #000 32%, rgb(0 0 0 / 0.55) 62%, transparent 100%);
 }
 /* touch: it surfaces as you pass, then sinks back */
 .margin-note.is-surfacing,
 .margin-note.is-faint {
-  opacity: 0.62;
+  opacity: 0.68;
 }
 .margin-note:not(.is-lightsensitive) {
   transition: opacity 2.6s var(--ease-out);
@@ -428,26 +461,26 @@ a:active {
   transition-duration: 1.4s;
 }
 .margin-note.is-faint {
-  opacity: 0.4;
+  opacity: 0.42;
 }
 
-/* ---------- Flowers that wilt while watched (effects/wilt) ---------- */
+/* ---------- Sea-roses that sink into shadow while watched (effects/wilt) ---------- */
 /* both states list the same functions in the same order, so the browser can blend between them */
 .wilts {
-  filter: saturate(1) sepia(0) brightness(1) contrast(1);
-  /* revived by the cursor's light: back in a breath */
+  filter: saturate(0.95) hue-rotate(-6deg) brightness(0.94) contrast(1.04);
+  /* revived by the cursor's bioluminescent light: blooming back in a breath */
   transition: filter 1.5s var(--ease-out);
 }
 .wilts.is-wilting {
-  filter: saturate(0.22) sepia(0.6) brightness(0.8) contrast(0.92);
-  /* dying takes most of a minute */
+  filter: saturate(0.32) hue-rotate(155deg) brightness(0.46) contrast(0.96);
+  /* sinking into the twilight trench takes most of a minute */
   transition: filter 46s linear;
 }
 .wilts.is-fresh {
   transition: none;
 }
 
-/* ---------- The loose butterfly (effects/wanderer) ---------- */
+/* ---------- The loose pelagic moth / butterfly (effects/wanderer) ---------- */
 .wanderer {
   --w: 60px;
   --lift: 0;
@@ -460,8 +493,10 @@ a:active {
   pointer-events: none;
   visibility: hidden;
   will-change: transform;
-  /* the higher it flies, the further and softer its shadow falls */
-  filter: drop-shadow(0 calc(3px + var(--lift) * 16px) calc(3px + var(--lift) * 9px) rgb(57 49 47 / calc(0.3 - var(--lift) * 0.12)));
+  /* softly bioluminescent wings floating above the abyss */
+  filter:
+    drop-shadow(0 0 calc(6px + var(--lift) * 14px) rgb(126 236 226 / calc(0.42 - var(--lift) * 0.1)))
+    drop-shadow(0 calc(4px + var(--lift) * 16px) calc(4px + var(--lift) * 10px) rgb(2 12 20 / 0.55));
 }
 .wanderer.is-out {
   visibility: visible;
@@ -478,34 +513,34 @@ a:active {
   }
 }
 
-/* ---------- The light gutters (lib/gutter) ---------- */
+/* ---------- The tide-light dips (lib/gutter) ---------- */
 .atmosphere::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--cocoa);
+  background: #020b12;
   opacity: 0;
 }
 .atmosphere.is-guttering::after {
   animation: gutter 640ms linear;
 }
-/* two shallow dips, like a bulb when something else in the house draws power. It only darkens. */
+/* two shallow dips, like a cloud passing over the sunlit ocean surface */
 @keyframes gutter {
   0%,
   100% {
     opacity: 0;
   }
   12% {
-    opacity: 0.1;
+    opacity: 0.22;
   }
   24% {
-    opacity: 0.02;
+    opacity: 0.05;
   }
   42% {
-    opacity: 0.075;
+    opacity: 0.16;
   }
   70% {
-    opacity: 0.015;
+    opacity: 0.03;
   }
 }
 
@@ -514,6 +549,7 @@ a:active {
   color: var(--blood-lit);
   margin-left: 0.1em;
   font-style: normal;
+  text-shadow: 0 0 10px rgb(126 236 226 / 0.7);
   animation: caret 1s steps(1) infinite;
 }
 @keyframes caret {
@@ -523,14 +559,14 @@ a:active {
 }
 
 /* =====================================================================
-   Layout + type system (Nov 2026 overhaul): one column, one rhythm.
+   Layout + type system: one column, one rhythm.
    Every section: kicker → 24px → title → 24px → lead → 64px → content.
    ===================================================================== */
 :root {
   --container: 75rem; /* 1200px */
   --section-pad: clamp(6rem, 4rem + 7vw, 10rem);
-  --line: rgb(57 49 47 / 0.16);
-  --text-body: #4a403b; /* 8.52:1 on parchment */
+  --line: rgb(142 214 216 / 0.2);
+  --text-body: #bdd7d5; /* 10.7:1 on #071822 */
   --display-1: clamp(3.4rem, 1.2rem + 7.6vw, 8.75rem);
   --display-2: clamp(2.6rem, 1.6rem + 3.4vw, 4.5rem);
   --lead: clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem);
@@ -545,12 +581,12 @@ a:active {
   background-color: var(--bg, var(--void));
   color: var(--fg, var(--bone));
 }
-/* each case opens with a hairline across the column */
+/* each chapter opens with a luminous sea-horizon hairline across the column */
 .section > .container::before {
   content: '';
   display: block;
   height: 1px;
-  background: var(--line);
+  background: linear-gradient(90deg, rgb(126 236 226 / 0.45), var(--line) 45%, transparent 100%);
   margin-bottom: var(--space-6);
 }
 
@@ -565,21 +601,23 @@ h3,
   font-weight: 400;
   text-transform: none;
   font-variant-ligatures: none;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.02em;
 }
 .display-1 {
   font-size: var(--display-1);
   line-height: 0.9;
+  text-shadow: 0 0 48px rgb(107 227 216 / 0.16);
 }
 .display-2 {
   font-size: var(--display-2);
   line-height: 0.95;
+  text-shadow: 0 0 32px rgb(107 227 216 / 0.12);
 }
 .kicker {
   font-family: var(--font-body);
   font-weight: 700;
   font-size: var(--text-label);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   line-height: 1.4;
   color: var(--accent-text, var(--muted));
@@ -636,11 +674,11 @@ h3,
   }
 }
 
-/* ---------- Film dust over the whole site (effects/film-dust) ---------- */
+/* ---------- Bioluminescent plankton & rising bubbles over the whole site (effects/film-dust) ---------- */
 .atmosphere__dust {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  mix-blend-mode: multiply;
+  mix-blend-mode: screen;
 }

@@ -24,6 +24,9 @@ import { notFound } from '../content/site';
     min-height: 100svh;
     display: grid;
     align-items: center;
+    background:
+      radial-gradient(ellipse 68% 55% at 65% 40%, rgb(34 128 148 / 0.2), transparent 70%),
+      linear-gradient(180deg, #0b2636 0%, var(--void) 100%);
   }
   .lost__grid {
     display: grid;
@@ -41,6 +44,9 @@ import { notFound } from '../content/site';
   .lost__watch :global(img) {
     width: 100%;
     height: auto;
+    filter:
+      drop-shadow(0 0 24px rgb(126 236 226 / 0.22))
+      drop-shadow(0 16px 24px rgb(2 10 17 / 0.5));
   }
   /* the watch hangs from its chain and swings, slowly */
   @keyframes watch-swing {

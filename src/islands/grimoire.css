@@ -84,7 +84,7 @@
   outline: 2px solid var(--ink);
 }
 .book__date {
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .book__excerpt {
   font-size: var(--step-0);
@@ -107,7 +107,7 @@
   left: 0;
   right: 0;
   text-align: center;
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 
 /* ---- controls ---- */
@@ -129,7 +129,8 @@
   color: var(--fg);
 }
 .book__arrow:hover:not(:disabled) {
-  border-color: currentColor;
+  border-color: var(--blood-lit);
+  color: var(--blood-lit);
 }
 .book__arrow:disabled {
   opacity: 0.35;
@@ -152,30 +153,32 @@
   transform-style: preserve-3d;
 }
 .book2d::before {
-  /* the page block */
+  /* the sea-vellum page block */
   content: '';
   position: absolute;
   inset: 1.5% 1% 1.5% 3%;
   background:
-    repeating-linear-gradient(0deg, #efe4d6 0 2px, #d4bfa9 2px 3px) right / 10px 100% no-repeat,
-    radial-gradient(ellipse at 50% 45%, #faf5ee, #e1cfbd);
-  box-shadow: 10px 14px 24px rgb(57 49 47 / 0.22);
+    repeating-linear-gradient(0deg, #eef6f4 0 2px, #cfe2df 2px 3px) right / 10px 100% no-repeat,
+    radial-gradient(ellipse at 50% 45%, #f3faf8, #dcebe8);
+  box-shadow: 10px 14px 28px rgb(2 10 17 / 0.55);
 }
 .book2d__cover {
   position: absolute;
   inset: 0;
-  /* olive book cloth with a gold-foil double frame */
+  /* deep pelagic ao-midori book cloth with celesta-gold & aqua-pearl double frame */
   background:
-    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(42 42 31 / 0.4)),
-    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.03) 0 2px, transparent 2px 5px),
-    #4f5240;
-  border: 2px solid #3a3a2c;
-  outline: 1px solid rgb(214 184 112 / 0.8);
+    radial-gradient(ellipse at 35% 25%, rgb(48 158 174 / 0.25), transparent 58%),
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgb(3 14 22 / 0.52)),
+    repeating-linear-gradient(115deg, rgb(126 236 226 / 0.04) 0 2px, transparent 2px 5px),
+    #0d3042;
+  border: 2px solid #08202e;
+  outline: 1px solid rgb(223 201 142 / 0.82);
   outline-offset: -14px;
   box-shadow:
-    inset 0 0 0 19px #4f5240,
-    inset 0 0 0 20px rgb(214 184 112 / 0.5),
-    10px 14px 24px rgb(57 49 47 / 0.3);
+    inset 0 0 0 19px #0d3042,
+    inset 0 0 0 20px rgb(126 236 226 / 0.48),
+    0 0 36px rgb(126 236 226 / 0.14),
+    12px 18px 34px rgb(2 10 17 / 0.65);
   transform-origin: 0 50%;
   transition: transform 900ms var(--ease-ink);
   backface-visibility: hidden;
@@ -197,22 +200,23 @@
 .book2d__emblem {
   width: 46%;
   fill: none;
-  stroke: rgb(214 184 112 / 0.8);
+  stroke: rgb(223 201 142 / 0.85);
   stroke-width: 1.4;
 }
 .book2d__ring--thin {
-  stroke-width: 0.8;
+  stroke: rgb(126 236 226 / 0.65);
+  stroke-width: 0.9;
 }
 .book2d__keyhole {
-  fill: rgb(214 184 112 / 0.92);
+  fill: rgb(223 201 142 / 0.92);
   stroke: none;
 }
 .book2d__corner {
   position: absolute;
   width: 34px;
   height: 34px;
-  /* old gold */
-  background: linear-gradient(135deg, #d9bd7a, #7d6630);
+  /* moonlit celesta gold */
+  background: linear-gradient(135deg, #efe0b4, #9c8652);
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 .book2d__corner--tl {
@@ -237,8 +241,8 @@
 .book--2d .book__page--single {
   inset: 1.5% 1% 1.5% 3%;
   transform-origin: 0 50%;
-  /* the paper travels with the page, so the ink always has its paper behind it */
-  background: radial-gradient(ellipse at 50% 45%, #faf5ee, #e1cfbd) left / calc(100% - 10px) 100% no-repeat;
+  /* the sea-vellum paper travels with the page, so the marine ink always has its paper behind it */
+  background: radial-gradient(ellipse at 50% 45%, #f3faf8, #dcebe8) left / calc(100% - 10px) 100% no-repeat;
 }
 .book--2d.is-turning .book__page--single {
   animation: page-flip-out 300ms var(--ease-ink) both;

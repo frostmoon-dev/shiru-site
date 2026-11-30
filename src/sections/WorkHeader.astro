@@ -35,6 +35,9 @@ import TeaIcon from '../components/TeaIcon.astro';
     display: flex;
     align-items: center;
     padding-top: calc(var(--section-pad) + var(--space-5));
+    background:
+      radial-gradient(ellipse 72% 55% at 30% -6%, rgb(38 145 166 / 0.3), transparent 72%),
+      linear-gradient(180deg, #0b2636 0%, var(--void) 100%);
   }
   /* the first section has no hairline above it */
   .work-head > .container::before {
@@ -44,6 +47,7 @@ import TeaIcon from '../components/TeaIcon.astro';
     margin-top: var(--space-4);
     font-size: clamp(3.4rem, 1rem + 9vw, 9.5rem);
     color: var(--bone);
+    text-shadow: 0 0 48px rgb(126 236 226 / 0.2);
   }
   .work-head__full {
     margin-top: var(--space-2);
@@ -66,13 +70,15 @@ import TeaIcon from '../components/TeaIcon.astro';
   .work-head__btn {
     color: var(--bone);
     border-color: var(--line);
+    background: rgb(11 35 49 / 0.55);
   }
   .work-head__btn:hover,
   .work-head__btn:focus-visible {
-    border-color: var(--bone);
+    border-color: var(--blood-lit);
   }
   .work-head__btn :global(svg) {
     width: 20px;
     height: 20px;
+    color: var(--blood-lit);
   }
 </style>

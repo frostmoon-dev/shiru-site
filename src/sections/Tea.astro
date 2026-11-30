@@ -114,16 +114,19 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   .tea {
     overflow-x: clip;
     isolation: auto;
+    background:
+      radial-gradient(ellipse 60% 55% at 72% 52%, rgb(34 128 148 / 0.18), transparent 70%),
+      linear-gradient(180deg, var(--void) 0%, #06141d 100%);
   }
-  /* the tablecloth: gingham, drained of colour and nearly lost in the dark */
+  /* subtle water-weave veil over the midnight sea */
   .tea::after {
     content: '';
     position: absolute;
     inset: 0;
     background: var(--gingham) center / 34rem auto repeat;
-    filter: grayscale(1);
-    opacity: 0.06;
-    mix-blend-mode: multiply;
+    filter: grayscale(1) invert(1);
+    opacity: 0.04;
+    mix-blend-mode: screen;
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 60%, #000, transparent 75%);
     mask-image: radial-gradient(ellipse 70% 60% at 70% 60%, #000, transparent 75%);
     pointer-events: none;
@@ -160,6 +163,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     grid-row: 1 / span 2;
     width: 2.5rem;
     height: 2.5rem;
+    color: var(--blood-lit);
     transition: transform var(--dur-quick) var(--ease-out);
   }
   .contact__label {
@@ -205,7 +209,9 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     height: 100%;
     object-fit: contain;
     rotate: -3deg;
-    filter: drop-shadow(0 18px 24px rgb(57 49 47 / 0.22));
+    filter:
+      drop-shadow(0 0 28px rgb(126 236 226 / 0.16))
+      drop-shadow(0 20px 32px rgb(2 10 17 / 0.55));
   }
   /* the wax heart has a pulse: slow at rest, quicker when you reach for it */
   .envelope__pulse {
@@ -270,13 +276,13 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   }
   .envelope__seal:hover {
     transform: scale(1.06) rotate(-4deg);
-    box-shadow: 0 0 0 2px rgb(108 110 81 / 0.45), 0 0 32px 6px rgb(168 138 74 / 0.35);
+    box-shadow: 0 0 0 2px rgb(126 236 226 / 0.55), 0 0 36px 8px rgb(240 179 164 / 0.35);
   }
   .envelope__seal:active {
     transform: scale(0.96);
   }
   .envelope__seal:focus-visible {
-    outline-color: var(--bone);
+    outline-color: var(--blood-lit);
     box-shadow: 0 0 0 6px var(--void);
   }
   .envelope.is-opened .envelope__seal {
@@ -292,7 +298,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--blood-lit);
     animation: hint-sway 2.4s var(--ease-ink) infinite;
   }
   @keyframes hint-sway {
@@ -309,15 +315,10 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   .letter {
     position: relative;
     z-index: 1;
-    /*
-      The torn paper is laid on as a 9-slice: its torn top (with the second sheet and that
-      sheet's tear line, the top 23% of the picture), its torn bottom and its ragged sides keep
-      their natural proportions at any size; only the plain middle stretches with the form.
-      The border widths are those slices at the letter's own scale, so the writing always starts
-      on the main sheet, below the tear, with even room on every side.
-    */
     --w: min(100cqi, 36rem);
     width: var(--w);
+    background-color: transparent;
+    background-image: none;
     border-style: solid;
     border-color: transparent;
     border-width: calc(var(--w) * 0.21) calc(var(--w) * 0.045) calc(var(--w) * 0.073) calc(var(--w) * 0.07);
@@ -326,7 +327,9 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     border-image-repeat: stretch;
     padding: clamp(1.25rem, calc(var(--w) * 0.05), 2rem) calc(var(--w) * 0.075) clamp(1.25rem, calc(var(--w) * 0.045), 1.75rem)
       calc(var(--w) * 0.07);
-    filter: drop-shadow(0 18px 24px rgb(57 49 47 / 0.22));
+    filter:
+      drop-shadow(0 0 32px rgb(126 236 226 / 0.14))
+      drop-shadow(0 22px 34px rgb(2 10 17 / 0.55));
   }
   :global(html.js) .stage:not(.is-opening):not(.is-open) .letter {
     display: none;
@@ -362,7 +365,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     padding: var(--space-1);
     border: 0;
     border-bottom: 1px solid var(--ink);
-    background: rgb(255 250 235 / 0.4);
+    background: rgb(255 253 248 / 0.48);
     color: var(--ink);
     font-family: var(--font-body);
     font-size: var(--step-0);
@@ -374,11 +377,11 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
   }
   .field input:hover,
   .field textarea:hover {
-    background-color: rgb(255 250 235 / 0.6);
+    background-color: rgb(255 253 248 / 0.7);
   }
   .field input:focus-visible,
   .field textarea:focus-visible {
-    outline: 2px solid var(--blood);
+    outline: 2px solid var(--oxblood);
     outline-offset: 2px;
     box-shadow: none;
   }
@@ -392,7 +395,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     transition: background-color 9999s;
   }
   .field input:autofill {
-    background-color: rgb(255 250 235 / 0.6);
+    background-color: rgb(255 253 248 / 0.7);
   }
   .field [aria-invalid='true'] {
     border-bottom: 2px solid var(--error);
@@ -433,7 +436,7 @@ const gingham = await getImage({ src: design.gingham, width: 1600, format: 'webp
     margin-top: calc(-1 * var(--space-1));
     font-size: var(--text-small);
     font-style: italic;
-    color: #4a3828;
+    color: var(--ink-muted);
   }
   :global(html:not(.js)) .letter__fold {
     display: none;

@@ -106,7 +106,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     padding: var(--space-2) var(--gutter);
     pointer-events: none;
     color: var(--bone);
-    background: linear-gradient(to bottom, rgb(243 235 226 / 0.94), rgb(243 235 226 / 0));
+    background: linear-gradient(to bottom, rgb(7 24 34 / 0.92), rgb(7 24 34 / 0.45) 60%, rgb(7 24 34 / 0));
     transition: background var(--dur-base);
   }
   :global(html.at-hero) .site-nav {
@@ -143,6 +143,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     padding-inline: var(--space-1);
   }
   .chapter-index__link[aria-current='true'] {
+    color: var(--blood-lit);
     text-decoration: underline;
     text-decoration-color: var(--blood);
     text-decoration-thickness: 2px;
@@ -163,11 +164,13 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     text-transform: uppercase;
     color: var(--bone);
     text-decoration: none;
-    background: rgb(243 235 226 / 0.7);
+    background: rgb(11 35 49 / 0.72);
+    backdrop-filter: blur(10px);
   }
   .chapter-index__work:hover,
   .chapter-index__work:focus-visible {
-    border-color: var(--bone);
+    border-color: var(--blood-lit);
+    background: rgb(16 52 72 / 0.85);
   }
   .dock__work {
     border-top: 1px solid var(--line);
@@ -189,7 +192,13 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     color: var(--bone);
     transition:
       opacity var(--dur-base),
-      visibility var(--dur-base);
+      visibility var(--dur-base),
+      border-color var(--dur-quick),
+      box-shadow var(--dur-base);
+  }
+  .sound-toggle[aria-pressed='true'] {
+    color: var(--blood-lit);
+    filter: drop-shadow(0 0 10px rgb(126 236 226 / 0.5));
   }
   /* on tablets the newspaper reaches under the "now reading" label on the hero */
   @media (max-width: 1099px) {
@@ -197,11 +206,12 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
       visibility: hidden;
     }
   }
-  /* on the hero it sits over the newspaper, so it gets a paper disc to stay readable */
+  /* on the hero it sits over the newspaper, so it gets a frosted abyssal disc to stay readable */
   :global(html.at-hero) .sound-toggle {
-    background: rgb(243 235 226 / 0.9);
+    background: rgb(7 24 34 / 0.88);
     border: 1px solid var(--line);
     border-radius: 50%;
+    backdrop-filter: blur(8px);
   }
   .sound-toggle__off {
     display: contents;
@@ -265,8 +275,10 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     right: calc(100% + var(--space-1));
     bottom: 40%;
     padding: var(--space-1) var(--space-2);
-    background: rgb(250 245 238 / 0.96);
+    background: rgb(10 32 46 / 0.94);
     border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    color: var(--bone);
   }
   .dock__label::after {
     content: '';
@@ -275,7 +287,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     right: 0;
     bottom: 0;
     height: 1px;
-    background: currentColor;
+    background: var(--blood);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--dur-base) var(--ease-out);
@@ -305,7 +317,10 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 6px 8px rgb(57 49 47 / 0.25));
+    filter:
+      brightness(1.06)
+      drop-shadow(0 0 12px rgb(126 236 226 / 0.24))
+      drop-shadow(0 8px 14px rgb(2 10 17 / 0.55));
   }
   .dock__eye.is-blinking {
     animation: quail-hop 0.42s var(--ease-out);
@@ -328,9 +343,12 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   .dock__panel {
     min-width: 18rem;
     padding: var(--space-3);
-    background: rgb(250 245 238 / 0.97);
-    border: 1px solid var(--line);
-    box-shadow: 0 18px 40px rgb(57 49 47 / 0.18);
+    background: linear-gradient(160deg, rgb(14 44 61 / 0.95), rgb(8 27 39 / 0.97));
+    border: 1px solid rgb(126 236 226 / 0.26);
+    box-shadow:
+      0 1px 0 rgb(180 245 240 / 0.12) inset,
+      0 22px 48px rgb(2 10 17 / 0.65);
+    backdrop-filter: blur(16px);
   }
   .dock__panel[hidden] {
     display: none;

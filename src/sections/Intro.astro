@@ -13,6 +13,7 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
   settles in the middle with a few slow beats of its wings, then lifts away as the page opens.
 -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Intro" data-effect="intro" data-effect-eager data-effect-priority="high">
+  <div class="intro__rings" aria-hidden="true"></div>
   <img class="intro__roses intro__roses--a" src={roses.src} alt="" width="640" height="357" decoding="async" fetchpriority="high" />
   <img class="intro__roses intro__roses--b" src={roses.src} alt="" width="640" height="357" decoding="async" fetchpriority="high" />
   <div class="intro__fly" aria-hidden="true">
@@ -31,9 +32,10 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
     place-items: center;
     overflow: hidden;
     background:
-      radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 0.55), transparent 60%),
-      var(--parchment);
-    color: var(--cocoa);
+      radial-gradient(ellipse 68% 58% at 50% 0%, rgb(38 142 162 / 0.36), transparent 68%),
+      radial-gradient(ellipse 50% 45% at 50% 46%, rgb(126 236 226 / 0.14), transparent 62%),
+      linear-gradient(180deg, #0b2636 0%, #071822 65%, #041018 100%);
+    color: var(--bone);
   }
   :global(html.intro-pending) .intro {
     display: grid;
@@ -41,11 +43,33 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
   :global(html.intro-pending) {
     overflow: hidden;
   }
+  .intro__rings {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 58px, rgb(126 236 226 / 0.08) 58px 59.5px);
+    mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 62%);
+    animation: intro-tide 6s ease-in-out infinite alternate;
+  }
+  @keyframes intro-tide {
+    from {
+      scale: 0.96;
+      opacity: 0.65;
+    }
+    to {
+      scale: 1.05;
+      opacity: 1;
+    }
+  }
   .intro__roses {
     position: absolute;
     width: clamp(220px, 34vw, 480px);
     height: auto;
-    filter: drop-shadow(0 10px 14px rgb(57 49 47 / 0.18));
+    filter:
+      saturate(0.88)
+      brightness(0.88)
+      drop-shadow(0 0 28px rgb(126 236 226 / 0.18))
+      drop-shadow(0 12px 20px rgb(2 10 17 / 0.5));
     pointer-events: none;
   }
   .intro__roses--a {
@@ -62,8 +86,10 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
   }
   .intro__fly {
     width: clamp(160px, 30vmin, 300px);
-    /* lit from above, like something pinned in a case that has just remembered it can fly */
-    filter: drop-shadow(0 18px 16px rgb(57 49 47 / 0.22));
+    /* lit from above by sunlit water, trailing soft bioluminescence */
+    filter:
+      drop-shadow(0 0 22px rgb(126 236 226 / 0.42))
+      drop-shadow(0 18px 20px rgb(2 10 17 / 0.5));
     will-change: transform;
   }
   .intro__wings {
@@ -78,13 +104,16 @@ const roses = await getImage({ src: cutouts.roses, width: 640, format: 'webp', q
     position: absolute;
     left: var(--gutter);
     top: var(--space-4);
-    color: var(--muted);
+    color: var(--blood-lit);
   }
   .intro__skip {
     position: absolute;
     right: var(--gutter);
     bottom: var(--space-3);
-    color: var(--cocoa);
+    color: var(--bone);
+    border-color: rgb(142 214 216 / 0.4);
+    background: rgb(7 24 34 / 0.65);
+    backdrop-filter: blur(8px);
   }
   @media (max-width: 719px) {
     .intro__roses {
