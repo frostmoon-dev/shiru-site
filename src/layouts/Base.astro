@@ -46,7 +46,7 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#f3ebe2" />
+    <meta name="theme-color" content="#071822" />
     <meta name="color-scheme" content="dark" />
 
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -88,6 +88,7 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <slot name="footer" />
 
     <div class="atmosphere" aria-hidden="true" data-effect="film-grain" data-effect-eager transition:persist="atmosphere">
+      <canvas class="atmosphere__caustics" data-effect="caustics" data-effect-eager></canvas>
       <div class="atmosphere__grain"></div>
       <canvas class="atmosphere__dust" data-effect="film-dust" data-effect-eager></canvas>
       <div class="atmosphere__vignette"></div>

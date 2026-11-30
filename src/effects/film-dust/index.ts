@@ -1,17 +1,26 @@
 import type { EffectEnv, EffectFactory } from '../types';
 
 /**
- * Dust motes in greenhouse light: soft gold flecks drifting slowly up and sideways across the
- * page, glinting now and then. Mounted on a <canvas>, multiplied onto the parchment.
- * Reduced motion: one still frame of faint dust. Low power: fewer marks, 8 fps.
+ * Bioluminescent plankton & rising micro-bubbles (Coloratura / Luminescent Creatures):
+ * luminous specks in aqua-cyan, moonlit pearl, celesta gold and rare coral glints drifting
+ * softly upward on an ocean current, with occasional tiny translucent bubbles.
+ * Reduced motion: one still frame of calm bioluminescence. Low power: fewer motes, 8 fps.
  */
+const PALETTE = [
+  '126, 236, 226', // luciférine aqua
+  '126, 236, 226',
+  '226, 245, 242', // moonlit sea-pearl
+  '223, 201, 142', // celesta gold
+  '240, 179, 164', // deep-sea coral spark
+] as const;
+
 const filmDust: EffectFactory = () => {
   let canvas: HTMLCanvasElement | undefined;
   let ctx: CanvasRenderingContext2D | null = null;
   let raf = 0;
   let last = 0;
   let fpsMs = 33;
-  let specks = 60;
+  let specks = 68;
   let ro: ResizeObserver | undefined;
 
   const size = () => {
@@ -22,19 +31,23 @@ const filmDust: EffectFactory = () => {
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
-  // dust motes in greenhouse light: persistent flecks that drift slowly upward and sideways
-  type Mote = { x: number; y: number; r: number; vx: number; vy: number; a: number; tw: number };
+  type Mote = { x: number; y: number; r: number; vx: number; vy: number; a: number; tw: number; rgb: string; bubble: boolean };
   let motes: Mote[] = [];
   const seed = (w: number, h: number) => {
-    motes = Array.from({ length: Math.round(specks * 0.6) }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 0.6 + Math.random() * 1.8,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: -(0.05 + Math.random() * 0.22),
-      a: 0.12 + Math.random() * 0.28,
-      tw: Math.random() * Math.PI * 2,
-    }));
+    motes = Array.from({ length: Math.round(specks * 0.65) }, () => {
+      const bubble = Math.random() < 0.16;
+      return {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: bubble ? 1.8 + Math.random() * 2.6 : 0.7 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: bubble ? -(0.22 + Math.random() * 0.35) : -(0.06 + Math.random() * 0.22),
+        a: bubble ? 0.16 + Math.random() * 0.22 : 0.16 + Math.random() * 0.38,
+        tw: Math.random() * Math.PI * 2,
+        rgb: PALETTE[Math.floor(Math.random() * PALETTE.length)]!,
+        bubble,
+      };
+    });
   };
   const frame = (still = false) => {
     if (!ctx || !canvas) return;
@@ -44,21 +57,42 @@ const filmDust: EffectFactory = () => {
     ctx.clearRect(0, 0, w, h);
     for (const m of motes) {
       if (!still) {
-        m.tw += 0.05;
-        m.x += m.vx + Math.sin(m.tw) * 0.08;
+        m.tw += 0.04;
+        m.x += m.vx + Math.sin(m.tw) * 0.16;
         m.y += m.vy;
-        if (m.y < -4) {
-          m.y = h + 4;
+        if (m.y < -8) {
+          m.y = h + 8;
           m.x = Math.random() * w;
         }
-        if (m.x < -4) m.x = w + 4;
-        if (m.x > w + 4) m.x = -4;
+        if (m.x < -8) m.x = w + 8;
+        if (m.x > w + 8) m.x = -8;
       }
-      const glint = still ? 1 : 0.75 + Math.sin(m.tw * 1.7) * 0.25;
-      ctx.fillStyle = `rgba(168, 138, 74, ${(m.a * glint).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-      ctx.fill();
+      const glint = still ? 0.9 : 0.55 + Math.sin(m.tw * 1.45) * 0.45;
+      const alpha = m.a * glint;
+      if (m.bubble) {
+        ctx.strokeStyle = `rgba(210, 246, 244, ${(alpha * 0.9).toFixed(3)})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.stroke();
+        // tiny sunlit crescent glint on upper-left of each bubble
+        ctx.fillStyle = `rgba(235, 252, 250, ${(alpha * 0.8).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x - m.r * 0.32, m.y - m.r * 0.32, Math.max(0.5, m.r * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // soft bioluminescent halo around brighter plankton
+        if (m.r > 1.55) {
+          ctx.fillStyle = `rgba(${m.rgb}, ${(alpha * 0.22).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(${m.rgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   };
 
@@ -75,7 +109,7 @@ const filmDust: EffectFactory = () => {
     ctx = el.getContext('2d');
     if (env.lowPower || env.small) {
       fpsMs = 125;
-      specks = 30;
+      specks = 32;
     }
     size();
     ro = new ResizeObserver(() => size());
