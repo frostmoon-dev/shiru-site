@@ -612,7 +612,7 @@ export const footer = {
   privacy:
     'No cookies, no trackers, no analytics. Your browser remembers only whether you’ve seen the intro this session and which hints you’ve used. Nothing leaves your device unless you send me a letter.',
   copyright: (year: number, name: string) => `© ${year} ${name}. Text and photos all rights reserved.`,
-  fontsCredit: 'Headings in Cormorant Garamond by Catharsis Fonts (SIL OFL). Text in Atkinson Hyperlegible Next by the Braille Institute (SIL OFL).',
+  fontsCredit: 'Headings in Cormorant Garamond by Catharsis Fonts (SIL OFL). Text in Jost by Indestructible Type (SIL OFL).',
 };
 
 export const notFound = {

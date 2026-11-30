@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { hero, homeChapters, ui, work, workChapters } from '../content/site';
-import { cutouts } from '../content/photos';
+import { coloratura } from '../content/photos';
 import { workPath } from '../lib/mode';
 import Icon from './Icon.astro';
 
@@ -49,8 +49,8 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
 </header>
 
 <!--
-  The quail is the navigation: same place on every page (bottom right). It hops now and then,
-  turns to face the pointer, and opens the chapter list right above it. Its label says where you are.
+  The seahorse is the navigation: same place on every page (bottom right). It bobs gently on
+  the current, turns to face the pointer, and opens the chapter list right above it.
 -->
 <div class="dock" data-dock>
   <nav class="dock__panel" id="dock-menu" aria-label={ui.menuTitle} hidden data-dock-panel>
@@ -87,7 +87,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     <span class="dock__label" data-dock-label data-resting={home ? hero.navigate : 'Navigate.'}>{home ? hero.navigate : 'Navigate.'}</span>
     <span class="visually-hidden"> {ui.menuOpen}</span>
     <span class="dock__eye" data-eye>
-      <Image class="dock__eyeball" src={cutouts.quail} alt="" widths={[96, 192]} sizes="96px" loading="eager" decoding="async" />
+      <Image class="dock__eyeball" src={coloratura.seahorse} alt="" widths={[96, 192]} sizes="64px" loading="eager" decoding="async" />
       <span class="dock__lid dock__lid--top" aria-hidden="true"></span>
       <span class="dock__lid dock__lid--bottom" aria-hidden="true"></span>
     </span>
@@ -230,7 +230,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
 
   /* ---- the navigation dock ---- */
   .dock {
-    --dock-w: 4.5rem;
+    --dock-w: 3.15rem;
     position: fixed;
     z-index: var(--z-nav);
     right: max(var(--space-2), calc(((100vw - var(--container)) / 2 - var(--dock-w)) / 2));
@@ -249,7 +249,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     border: 0;
     background: transparent;
     color: var(--muted);
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -302,7 +302,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     position: relative;
     display: block;
     width: var(--dock-w);
-    transform-origin: 50% 100%;
+    transform-origin: 50% 60%;
     scale: var(--face, 1) 1;
     transition:
       scale var(--dur-base) var(--ease-out),
@@ -315,12 +315,17 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     filter: drop-shadow(0 8px 12px rgb(18 35 48 / 0.16));
   }
   .dock__eye.is-blinking {
-    animation: quail-hop 0.42s var(--ease-out);
+    animation: seahorse-bob 1.2s ease-in-out;
   }
-  @keyframes quail-hop {
-    40% {
-      translate: 0 -10px;
-      rotate: -6deg;
+  @keyframes seahorse-bob {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    45% {
+      translate: 0 -7px;
+      rotate: 3deg;
     }
   }
   .dock__btn:hover .dock__eye,
@@ -364,7 +369,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     border-bottom: 0;
   }
   .dock__num {
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--text-label);
     letter-spacing: 0.16em;
     color: var(--muted);
@@ -398,7 +403,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
       display: none;
     }
     .dock {
-      --dock-w: 3.5rem;
+      --dock-w: 2.45rem;
       right: var(--space-2);
       bottom: max(var(--space-3), env(safe-area-inset-bottom));
     }
@@ -531,10 +536,10 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
 
   function blink(eye: HTMLElement) {
     eye.classList.add('is-blinking');
-    window.setTimeout(() => eye.classList.remove('is-blinking'), 440);
+    window.setTimeout(() => eye.classList.remove('is-blinking'), 1250);
   }
 
-  // The quail hops at uneven intervals and turns to face the pointer (mouse only). Still under reduced motion.
+  // The seahorse bobs gently on the current and turns to face the pointer (mouse only). Still under reduced motion.
   let eyeTimer = 0;
   let eyeTracking = false;
   function setupEye() {
@@ -545,11 +550,9 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
         const eye = document.querySelector<HTMLElement>('[data-eye]');
         if (eye && !document.hidden) {
           blink(eye);
-          // now and then, a double blink
-          if (Math.random() < 0.25) window.setTimeout(() => blink(eye), 260);
         }
         schedule();
-      }, 2500 + Math.random() * 6000);
+      }, 3200 + Math.random() * 6500);
     };
     schedule();
     if (eyeTracking || !window.matchMedia('(pointer: fine)').matches) return;

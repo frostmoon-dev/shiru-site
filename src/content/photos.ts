@@ -41,6 +41,7 @@ import coral from '../assets/coloratura/coral.png';
 import moonJelly from '../assets/coloratura/moon-jelly.png';
 import seaFan from '../assets/coloratura/sea-fan.png';
 import seaGlass from '../assets/coloratura/sea-glass.png';
+import seahorse from '../assets/coloratura/seahorse.png';
 
 export const introPhotos = { 'intro-1': intro1, 'intro-2': intro2, 'intro-3': intro3, 'intro-4': intro4, 'intro-5': intro5 } as const;
 
@@ -55,4 +56,4 @@ export type CutoutName = keyof typeof cutouts;
 export const design = { lace, gingham, pocketWatch } as const;
 
 /** Bespoke Coloratura (Ichiko Aoba / Luminescent Creatures) editorial photography & marine specimens. */
-export const coloratura = { seaPlate, waterDepth, coral, moonJelly, seaFan, seaGlass } as const;
+export const coloratura = { seaPlate, waterDepth, coral, moonJelly, seaFan, seaGlass, seahorse } as const;

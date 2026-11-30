@@ -35,15 +35,16 @@ export default defineConfig({
   prefetch: false,
   fonts: [
     {
-      // Everything else (reading text AND labels): Atkinson Hyperlegible Next (Braille Institute,
-      // 2025, SIL OFL 1.1). Built for legibility; plain enough to sit quietly under the storybook headings.
+      // Body text & museum index labels: Jost (Owen Earl / Indestructible Type, SIL OFL 1.1).
+      // Futura-proportioned geometric clarity that mirrors Japanese gallery monographs and pairs
+      // effortlessly with high-contrast Cormorant Garamond headings.
       provider: fontProviders.google(),
-      name: 'Atkinson Hyperlegible Next',
+      name: 'Jost',
       cssVariable: '--font-body',
-      weights: [400, 700],
+      weights: [400, 500, 600],
       styles: ['normal', 'italic'],
       subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Arial', 'sans-serif'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
     },
     {
       // The handwriting in the margins (personal page only): La Belle Aurore by Kimberly Geswein,
