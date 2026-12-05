@@ -5,7 +5,6 @@ import MarginNote from '../components/MarginNote.astro';
 import { ahs, collage } from '../content/photos';
 import Icon from '../components/Icon.astro';
 import TeaIcon from '../components/TeaIcon.astro';
-import SectionHead from '../components/SectionHead.astro';
 
 interface Props {
   /** "work": the work page's contact chapter (professional addresses only). */
@@ -24,12 +23,21 @@ const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', q
 
 <!--
   Season V · Hotel (Hotel Cortez, Room 64):
-  Obsidian espresso surface (#131110), tarnished Art Deco brass rules (#c9a66b),
-  Room 64 diamond brass key fob, and the wax-sealed front-desk dispatch.
+  Split two-column header, obsidian espresso ground (#131110), tarnished Art Deco brass rules (#c9a66b),
+  and an obsidian front-desk dispatch folio unlocked by turning the Room 64 brass key fob.
 -->
 <section id={ch.id} class="section tea" data-tone="hotel" aria-labelledby="tea-title">
   <div class="container">
-    <SectionHead id="tea-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={copy.title} lead={copy.intro} />
+    <header class="hotel-head">
+      <div class="hotel-head__main">
+        <p class="kicker">{ui.caseNo(ch.numeral, ch.label)}</p>
+        <h2 id="tea-title" class="display-2" data-effect="ghost-title" data-perch="end">{copy.title}</h2>
+      </div>
+      <div class="hotel-head__aside">
+        <p class="lead" data-effect="reveal">{copy.intro}</p>
+        <p class="hotel-head__meta">Front desk · Check-in open 24h</p>
+      </div>
+    </header>
 
     <div class="tea__grid">
       <div class="tea__side">
@@ -47,22 +55,36 @@ const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', q
             ))
           }
         </ul>
-        <div class="tea__key-row" aria-hidden="true">
-          <Image class="tea__key" src={ahs.hotelKey64} alt="" widths={[180, 320]} sizes="clamp(96px, 11vw, 148px)" loading="lazy" decoding="async" />
-          <p class="tea__key-cap">Room 64 · Front Desk Ledger</p>
-        </div>
         {!isWork && <MarginNote text={haunt.notes.tea} tilt={-4} class="tea__note" />}
       </div>
 
       <div class="stage" data-stage>
-        <div class="envelope" data-envelope data-mode={mode} data-effect="reveal" data-effect-options='{"type":"settle"}' data-perch="0.12 0.2">
-          <Image class="envelope__img" src={collage.envelope} alt="" widths={[480, 720, 1100]} sizes="(max-width: 959px) 90vw, 36rem" loading="lazy" decoding="async" />
-          {/* the same picture again, cut down to the wax seal: this copy is what beats */}
-          <Image class="envelope__pulse" src={collage.envelope} alt="" widths={[480, 720, 1100]} sizes="(max-width: 959px) 90vw, 36rem" loading="lazy" decoding="async" aria-hidden="true" data-pulse />
-          <button class="envelope__seal" type="button" data-seal aria-expanded="false" aria-controls="letter">
-            <span class="visually-hidden">{tea.sealLabel}</span>
-          </button>
-          <p class="envelope__hint" data-hint="seal"><span aria-hidden="true">↑ </span>{tea.sealHint}</p>
+        <div class="envelope folio-dispatch" data-envelope data-mode={mode} data-effect="reveal" data-effect-options='{"type":"settle"}' data-perch="0.12 0.2">
+          <div class="folio-dispatch__card">
+            <span class="folio-dispatch__corner folio-dispatch__corner--tl" aria-hidden="true"></span>
+            <span class="folio-dispatch__corner folio-dispatch__corner--tr" aria-hidden="true"></span>
+            <span class="folio-dispatch__corner folio-dispatch__corner--bl" aria-hidden="true"></span>
+            <span class="folio-dispatch__corner folio-dispatch__corner--br" aria-hidden="true"></span>
+            <p class="folio-dispatch__header" aria-hidden="true">
+              <span>HOTEL CORTEZ</span>
+              <span>ROOM 64</span>
+            </p>
+            <button class="envelope__seal folio-dispatch__trigger" type="button" data-seal aria-expanded="false" aria-controls="letter">
+              <Image
+                class="envelope__img folio-dispatch__key"
+                src={ahs.hotelKey64}
+                alt=""
+                widths={[240, 420]}
+                sizes="(max-width: 959px) 52vw, 14rem"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="visually-hidden">{tea.sealLabel}</span>
+            </button>
+            <p class="envelope__hint folio-dispatch__hint" data-hint="seal">
+              <span>{tea.sealHint}</span> <span aria-hidden="true">→</span>
+            </p>
+          </div>
         </div>
 
         <div class="letter" id="letter" data-tone="bone" data-letter style={`--paper:url(${paper.src})`}>
@@ -129,6 +151,40 @@ const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', q
     position: relative;
     z-index: var(--z-content);
   }
+
+  /* ---- split two-column Hotel concierge header (breaks single-column SectionHead repetition) ---- */
+  .hotel-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-bottom: var(--space-7);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .hotel-head__main {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .hotel-head__aside {
+    display: grid;
+    gap: var(--space-2);
+    align-content: end;
+  }
+  .hotel-head__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+  @media (min-width: 960px) {
+    .hotel-head {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+      gap: var(--space-6);
+    }
+  }
+
   .tea__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -182,30 +238,7 @@ const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', q
     text-underline-offset: 0.25em;
   }
 
-  /* ---- Room 64 antique brass hotel key ---- */
-  .tea__key-row {
-    margin-top: var(--space-5);
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding-top: var(--space-4);
-    border-top: 1px solid rgb(201 166 107 / 0.16);
-  }
-  .tea__key {
-    width: clamp(86px, 9.5vw, 128px);
-    height: auto;
-    rotate: -8deg;
-    filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.65));
-  }
-  .tea__key-cap {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--brass);
-  }
-
-  /* ---- the stage: envelope and letter share one spot ---- */
+  /* ---- the stage: obsidian Room 64 folio and torn archival stationery share one spot ---- */
   .stage {
     display: grid;
     justify-items: center;
@@ -215,111 +248,107 @@ const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', q
   .stage > * {
     grid-area: 1 / 1;
   }
-  .envelope {
+  .folio-dispatch {
     position: relative;
     z-index: 2;
-    width: min(100%, 30rem);
-    aspect-ratio: 766 / 638;
-    margin-bottom: var(--space-7);
+    width: min(100%, 31rem);
   }
-  .envelope__img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    rotate: -3deg;
-    filter: drop-shadow(0 24px 36px rgb(0 0 0 / 0.65));
+  .folio-dispatch__card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    background: #1a1715;
+    border: 1px solid rgb(201 166 107 / 0.34);
+    box-shadow:
+      inset 0 1px 0 rgb(255 248 235 / 0.09),
+      0 32px 60px -28px rgb(0 0 0 / 0.85);
   }
-  .envelope__pulse {
+  .folio-dispatch__corner {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    rotate: -3deg;
-    clip-path: circle(12% at 50.6% 52.6%);
-    transform-origin: 50.6% 52.6%;
+    width: 14px;
+    height: 14px;
+    border-color: var(--brass);
+    border-style: solid;
+    border-width: 0;
     pointer-events: none;
-    animation: heartbeat 2s linear infinite;
   }
-  .envelope:has(.envelope__seal:hover) .envelope__pulse,
-  .envelope:has(.envelope__seal:focus-visible) .envelope__pulse {
-    animation-duration: 1.1s;
+  .folio-dispatch__corner--tl {
+    top: 10px;
+    left: 10px;
+    border-top-width: 1px;
+    border-left-width: 1px;
   }
-  .envelope.is-opened .envelope__pulse {
-    animation: none;
+  .folio-dispatch__corner--tr {
+    top: 10px;
+    right: 10px;
+    border-top-width: 1px;
+    border-right-width: 1px;
   }
-  @keyframes heartbeat {
-    0%,
-    100% {
-      scale: 1;
-    }
-    7% {
-      scale: 1.05;
-    }
-    16% {
-      scale: 1;
-    }
-    24% {
-      scale: 1.032;
-    }
-    36% {
-      scale: 1;
-    }
+  .folio-dispatch__corner--bl {
+    bottom: 10px;
+    left: 10px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .envelope__pulse {
-      animation: none;
-    }
+  .folio-dispatch__corner--br {
+    bottom: 10px;
+    right: 10px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
   }
-  .envelope__seal {
-    position: absolute;
-    z-index: 3;
-    left: 50.6%;
-    top: 52.6%;
-    width: 21%;
-    aspect-ratio: 1;
-    min-width: var(--touch);
-    translate: -50% -50%;
-    padding: 0;
+  .folio-dispatch__header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.2em;
+    color: var(--fg-muted);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid rgb(201 166 107 / 0.18);
+  }
+  .folio-dispatch__trigger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 15rem);
+    padding: var(--space-2);
     border: 0;
-    border-radius: 50%;
     background: transparent;
-    transition:
-      transform var(--dur-quick) var(--ease-out),
-      box-shadow var(--dur-base);
+    cursor: pointer;
+    transition: transform var(--dur-base) var(--ease-out);
   }
-  .envelope__seal:hover {
-    transform: scale(1.06) rotate(-4deg);
-    box-shadow: 0 0 0 2px rgb(201 166 107 / 0.65);
+  .folio-dispatch__key {
+    width: 100%;
+    height: auto;
+    rotate: -6deg;
+    filter: drop-shadow(0 20px 28px rgb(0 0 0 / 0.72));
+    transition: transform var(--dur-base) var(--ease-out);
   }
-  .envelope__seal:active {
-    transform: scale(0.96);
+  .folio-dispatch__trigger:hover .folio-dispatch__key,
+  .folio-dispatch__trigger:focus-visible .folio-dispatch__key {
+    transform: rotate(6deg) scale(1.04);
   }
-  .envelope__seal:focus-visible {
-    outline-color: var(--brass);
-    box-shadow: 0 0 0 5px var(--hotel-bg);
+  .folio-dispatch__trigger:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 6px;
   }
-  .envelope.is-opened .envelope__seal {
+  .envelope.is-opened .folio-dispatch__trigger {
     pointer-events: none;
   }
-  .envelope__hint {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + var(--space-3));
-    translate: -50% 0;
-    white-space: nowrap;
+  .folio-dispatch__hint {
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--brass);
-    animation: hint-sway 2.4s var(--ease-ink) infinite;
-  }
-  @keyframes hint-sway {
-    50% {
-      translate: -50% -4px;
-    }
+    border-top: 1px solid rgb(201 166 107 / 0.18);
+    padding-top: var(--space-3);
+    width: 100%;
+    text-align: center;
   }
   .stage.is-open .envelope {
     visibility: hidden;
@@ -352,11 +381,12 @@ const paper = await getImage({ src: collage.paper, width: 900, format: 'webp', q
     display: none;
   }
   .letter__title {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    line-height: 1.05;
+    font-family: var(--font-body);
+    font-size: clamp(1.55rem, 1.3rem + 0.8vw, 2.05rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    line-height: 1.15;
     margin-bottom: var(--space-4);
     color: var(--fg);
   }

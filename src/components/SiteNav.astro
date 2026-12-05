@@ -93,8 +93,17 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
 </div>
 
 <style>
-  /* ---- top line: solid obsidian anthology index bar (zero glassmorphism, 14.5:1 contrast over every season) ---- */
+  /* ---- top line: season-adaptive anthology index bar (zero glassmorphism, switches seamlessly per season surface) ---- */
   .site-nav {
+    --nav-bg: #11100e;
+    --nav-fg: var(--bone);
+    --nav-muted: var(--muted);
+    --nav-accent: var(--blood-lit);
+    --nav-line: rgb(235 229 216 / 0.14);
+    --nav-btn-bg: #171512;
+    --nav-btn-line: rgb(235 229 216 / 0.28);
+    --nav-btn-hover-bg: var(--bone);
+    --nav-btn-hover-fg: #11100e;
     position: fixed;
     inset: 0 0 auto 0;
     z-index: var(--z-nav);
@@ -103,12 +112,40 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     align-items: center;
     padding: var(--space-1) var(--gutter);
     pointer-events: none;
-    color: var(--bone);
-    background: #11100e;
-    border-bottom: 1px solid rgb(235 229 216 / 0.14);
+    color: var(--nav-fg);
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-line);
     transition:
-      background var(--dur-base),
-      border-color var(--dur-base);
+      background-color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out);
+  }
+  .site-nav[data-nav-surface='asylum'] {
+    --nav-bg: #d8d7ce;
+    --nav-fg: #171816;
+    --nav-muted: #494c45;
+    --nav-accent: var(--oxblood);
+    --nav-line: rgb(23 24 22 / 0.16);
+    --nav-btn-bg: #e5e4dc;
+    --nav-btn-line: rgb(23 24 22 / 0.28);
+    --nav-btn-hover-bg: #171816;
+    --nav-btn-hover-fg: #f1eee6;
+  }
+  .site-nav[data-nav-surface='coven'] {
+    --nav-bg: #f1eee6;
+    --nav-fg: #11100f;
+    --nav-muted: #4b4842;
+    --nav-accent: var(--oxblood);
+    --nav-line: rgb(17 16 15 / 0.15);
+    --nav-btn-bg: #faf8f3;
+    --nav-btn-line: rgb(17 16 15 / 0.28);
+    --nav-btn-hover-bg: #11100f;
+    --nav-btn-hover-fg: #f1eee6;
+  }
+  .site-nav[data-nav-surface='hotel'] {
+    --nav-bg: #131110;
+    --nav-accent: var(--brass);
+    --nav-line: rgb(201 166 107 / 0.22);
   }
   :global(html.at-hero) .site-nav {
     background: transparent;
@@ -139,16 +176,16 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--bone);
+    color: var(--nav-fg);
     text-decoration: none;
   }
   .chapter-index__home {
     padding-inline: var(--space-1);
   }
   .chapter-index__link[aria-current='true'] {
-    color: var(--blood-lit);
+    color: var(--nav-accent);
     text-decoration: underline;
-    text-decoration-color: var(--blood-lit);
+    text-decoration-color: var(--nav-accent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.5em;
   }
@@ -159,25 +196,33 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     gap: var(--space-half);
     min-height: var(--touch);
     padding: 0 var(--space-2);
-    border: 1px solid rgb(235 229 216 / 0.28);
+    border: 1px solid var(--nav-btn-line);
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--bone);
+    color: var(--nav-fg);
     text-decoration: none;
-    background: #171512;
+    background: var(--nav-btn-bg);
     transition:
+      opacity var(--dur-base) var(--ease-out),
+      visibility var(--dur-base) var(--ease-out),
       border-color var(--dur-quick) var(--ease-out),
       background var(--dur-quick) var(--ease-out),
       color var(--dur-quick) var(--ease-out);
   }
+  /* avoid duplicating the hero's primary CTA above the fold */
+  :global(html.at-hero) .site-nav[data-page='home'] .chapter-index__work {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
   .chapter-index__work:hover,
   .chapter-index__work:focus-visible {
-    border-color: var(--bone);
-    background: var(--bone);
-    color: #11100e;
+    border-color: var(--nav-btn-hover-bg);
+    background: var(--nav-btn-hover-bg);
+    color: var(--nav-btn-hover-fg);
   }
   .dock__work {
     border-top: 1px solid rgb(235 229 216 / 0.16);
@@ -193,26 +238,27 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--nav-muted);
   }
   .sound-toggle {
-    color: var(--bone);
-    border: 1px solid rgb(235 229 216 / 0.2);
-    background: #171512;
+    color: var(--nav-fg);
+    border: 1px solid var(--nav-btn-line);
+    background: var(--nav-btn-bg);
     transition:
       opacity var(--dur-base),
       visibility var(--dur-base),
       border-color var(--dur-quick),
-      color var(--dur-quick);
+      color var(--dur-quick),
+      background-color var(--dur-base);
   }
   .sound-toggle:hover,
   .sound-toggle:focus-visible {
-    border-color: var(--brass);
-    color: var(--brass);
+    border-color: var(--nav-accent);
+    color: var(--nav-accent);
   }
   .sound-toggle[aria-pressed='true'] {
-    color: var(--blood-lit);
-    border-color: var(--blood-lit);
+    color: var(--nav-accent);
+    border-color: var(--nav-accent);
   }
   @media (max-width: 1099px) {
     :global(html.at-hero) .chapter-index__now {
@@ -486,12 +532,25 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
 
   function setupHeroState() {
     const update = () => {
-      const isHome = document.querySelector('.site-nav')?.getAttribute('data-home') === 'true';
+      const nav = document.querySelector<HTMLElement>('.site-nav');
+      const isHome = nav?.getAttribute('data-home') === 'true';
       document.documentElement.classList.toggle('at-hero', isHome && window.scrollY < window.innerHeight * 0.4);
+      if (nav) {
+        let surface = 'void';
+        for (const sec of document.querySelectorAll<HTMLElement>('[data-tone]')) {
+          const r = sec.getBoundingClientRect();
+          if (r.top <= 48 && r.bottom > 48) {
+            surface = sec.dataset.tone ?? 'void';
+            break;
+          }
+        }
+        nav.dataset.navSurface = surface;
+      }
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
     document.addEventListener('astro:after-swap', update);
+    document.addEventListener('astro:page-load', update);
 
     // Below ~86rem there is no side margin wide enough for the dock, so it tucks away while you read downwards
     // and comes back the moment you scroll up, stop near the end, or the menu is open.

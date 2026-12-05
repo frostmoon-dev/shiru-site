@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import { chapters, curiosities, haunt, ui, type Curiosity } from '../content/site';
 import MarginNote from '../components/MarginNote.astro';
 import { ahs, cutouts } from '../content/photos';
-import SectionHead from '../components/SectionHead.astro';
 
 const ch = chapters.find((c) => c.id === 'curiosities')!;
 
@@ -23,38 +22,54 @@ const GLYPHS: Record<string, string> = {
 
 <!--
   Season III · Coven (New Orleans Miss Robichaux's Academy):
-  High-contrast editorial gallery ivory (#f1eee6), French Quarter wrought-iron engravings
-  in the upper margins, Death's-head hawkmoth etching, and pitch-black lacquer card backs.
+  Centered editorial gallery opener, stark ivory ground (#f1eee6), single asymmetric lower-left
+  French Quarter ironwork engraving, silver-gelatin darkroom unified specimens, and a 3+2+3+1
+  editorial cadence culminating in the full-width Death's-head hawkmoth collector plate.
 -->
 <section id={ch.id} class="section deck herbarium" data-tone="coven" aria-labelledby="curiosities-title">
   <div class="herbarium__scene" aria-hidden="true">
-    <span class="herbarium__iron herbarium__iron--left" data-effect="wilt" data-effect-options='{"grace":6000}' data-perch="0.45 0.62">
-      <Image src={ahs.covenIronwork} alt="" widths={[280, 480]} sizes="18vw" loading="lazy" decoding="async" />
-    </span>
-    <span class="herbarium__iron herbarium__iron--right" data-effect="wilt" data-effect-options='{"grace":11000}'>
+    <span class="herbarium__iron herbarium__iron--left" data-effect="wilt" data-effect-options='{"grace":8000}' data-perch="0.45 0.62">
       <Image src={ahs.covenIronwork} alt="" widths={[280, 480]} sizes="18vw" loading="lazy" decoding="async" />
     </span>
   </div>
   <div class="container">
-    <SectionHead id="curiosities-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={curiosities.title} lead={curiosities.lead} />
+    <header class="coven-head">
+      <p class="kicker">{ui.caseNo(ch.numeral, ch.label)}</p>
+      <h2 id="curiosities-title" class="display-2" data-effect="ghost-title" data-perch="end">{curiosities.title}</h2>
+      <p class="lead coven-head__lead" data-effect="reveal">{curiosities.lead}</p>
+    </header>
 
     <ul class="deck__cards" data-effect="deal">
       {
         (curiosities.cards as Curiosity[]).map((c, i) => {
-          const cardSrc = c.image === 'driedRose' ? ahs.covenMoth : c.image ? cutouts[c.image] : undefined;
+          const isMoth = c.image === 'driedRose';
+          const cardSrc = isMoth ? ahs.covenMoth : c.image ? cutouts[c.image] : undefined;
+          const spanClass = i === 8 ? 'tarot--feature' : i === 3 || i === 4 ? 'tarot--wide' : '';
           return (
-            <li class="tarot" data-tarot data-perch={i % 3 === 1 ? '0.86 0.02' : undefined} data-perch-min="720">
+            <li class:list={['tarot', spanClass]} data-tarot data-perch={i % 3 === 1 ? '0.86 0.02' : undefined} data-perch-min="720">
               <div class="tarot__inner">
-                {/* the face: archival ivory rag card with pitch-black hairline frame */}
+                {/* the face: archival ivory rag card with top-down gallery paper sheen */}
                 <div class="tarot__face tarot__front" data-front>
                   <span class="tarot__label" aria-hidden="true">
                     Specimen <span class="tarot__no">No. {c.numeral}</span>
                   </span>
                   {cardSrc ? (
                     <span class="tarot__mount">
-                      <Image class="tarot__art" src={cardSrc} alt="" widths={[240, 480]} sizes="(max-width: 599px) 50vw, 16rem" loading="lazy" decoding="async" />
-                      <span class="tarot__tape tarot__tape--a" aria-hidden="true" />
-                      <span class="tarot__tape tarot__tape--b" aria-hidden="true" />
+                      <Image
+                        class:list={['tarot__art', isMoth && 'tarot__art--etching']}
+                        src={cardSrc}
+                        alt=""
+                        widths={[240, 480, 720]}
+                        sizes={i === 8 ? '(max-width: 959px) 85vw, 44rem' : '(max-width: 599px) 50vw, 18rem'}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {!isMoth && (
+                        <>
+                          <span class="tarot__tape tarot__tape--a" aria-hidden="true" />
+                          <span class="tarot__tape tarot__tape--b" aria-hidden="true" />
+                        </>
+                      )}
                     </span>
                   ) : (
                     <svg class="tarot__glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -130,11 +145,13 @@ const GLYPHS: Record<string, string> = {
     z-index: 0;
     pointer-events: none;
   }
+  /* single asymmetric ironwork engraving anchored cleanly to the bottom-left margin (never sliced by the nav) */
   .herbarium__iron {
     position: absolute;
-    top: 1.5%;
-    width: clamp(140px, 16vw, 240px);
-    opacity: 0.16;
+    bottom: 2%;
+    left: -1.5%;
+    width: clamp(160px, 18vw, 270px);
+    opacity: 0.14;
   }
   .herbarium__iron :global(img) {
     display: block;
@@ -142,18 +159,27 @@ const GLYPHS: Record<string, string> = {
     height: auto;
     mix-blend-mode: multiply;
   }
-  .herbarium__iron--left {
-    left: -1.5%;
+
+  /* ---- centered editorial gallery header (breaks left-aligned SectionHead cadence) ---- */
+  .coven-head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    max-width: 46rem;
+    margin-inline: auto;
+    margin-bottom: var(--space-7);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
   }
-  .herbarium__iron--right {
-    right: -1.5%;
-    transform: scaleX(-1);
+  .coven-head__lead {
+    max-width: 46ch;
   }
 
-  /* ================= the specimen cards ================= */
+  /* ================= asymmetric 6-column anthology deck (3 + 2 + 3 + 1 feature plate) ================= */
   .deck__cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-5);
     list-style: none;
     padding: 0;
@@ -161,8 +187,15 @@ const GLYPHS: Record<string, string> = {
     margin-bottom: 0;
   }
   .tarot {
+    grid-column: span 2;
     perspective: 1400px;
     container-type: inline-size;
+  }
+  .tarot--wide {
+    grid-column: span 3;
+  }
+  .tarot--feature {
+    grid-column: 1 / -1;
   }
   .tarot__inner {
     position: relative;
@@ -171,6 +204,13 @@ const GLYPHS: Record<string, string> = {
     transform-style: preserve-3d;
     transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
     transition: transform 0.8s var(--ease-ink);
+  }
+  .tarot--wide .tarot__inner {
+    aspect-ratio: 6 / 5;
+  }
+  .tarot--feature .tarot__inner {
+    aspect-ratio: 16 / 6.2;
+    min-height: 22rem;
   }
   .tarot.is-tilting .tarot__inner {
     transition: transform 0.12s linear;
@@ -185,25 +225,34 @@ const GLYPHS: Record<string, string> = {
     flex-direction: column;
     backface-visibility: hidden;
     border-radius: var(--radius-0);
-    box-shadow: 0 14px 28px -18px rgb(17 16 15 / 0.24);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 16px 32px -20px rgb(17 16 15 / 0.24);
   }
 
-  /* the face: stark gallery ivory stock with crisp black double-hairline frame */
+  /* the face: stark gallery ivory stock with crisp double-hairline frame */
   .tarot__front {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    padding: 12% 10% 11%;
+    padding: 11% 10% 10%;
     text-align: center;
     color: var(--fg);
     overflow: hidden;
     background: var(--card-bg);
-    border: 1px solid rgb(17 16 15 / 0.28);
-    outline: 1px solid rgb(17 16 15 / 0.1);
+    border: 1px solid rgb(17 16 15 / 0.24);
+    outline: 1px solid rgb(17 16 15 / 0.08);
     outline-offset: -8px;
     transition:
       border-color var(--dur-base) var(--ease-out),
       box-shadow var(--dur-base) var(--ease-out);
+  }
+  .tarot--wide .tarot__front {
+    padding: 7% 9% 6.5%;
+  }
+  .tarot--feature .tarot__front {
+    padding: 2.2rem 3rem 2.4rem;
+    gap: var(--space-3);
   }
   .tarot__label {
     font-family: var(--font-mono);
@@ -220,34 +269,46 @@ const GLYPHS: Record<string, string> = {
     position: relative;
     display: grid;
     place-items: center;
-    width: 72%;
+    width: 68%;
     flex: 1;
     min-height: 0;
   }
+  .tarot--wide .tarot__mount {
+    width: 56%;
+  }
+  .tarot--feature .tarot__mount {
+    width: min(100%, 32rem);
+  }
+  /* unify legacy cutouts into monochrome silver-gelatin archival plates */
   .tarot__front :global(.tarot__art) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter: drop-shadow(0 6px 10px rgb(17 16 15 / 0.14));
+    filter: grayscale(1) contrast(1.16) sepia(0.14);
+    mix-blend-mode: multiply;
+  }
+  .tarot__front :global(.tarot__art--etching) {
+    filter: contrast(1.12);
+    mix-blend-mode: multiply;
   }
   .tarot__tape {
     position: absolute;
-    width: 32%;
-    height: 10%;
-    background: rgb(17 16 15 / 0.12);
+    width: 28%;
+    height: 9%;
+    background: rgb(17 16 15 / 0.1);
     mix-blend-mode: multiply;
   }
   .tarot__tape--a {
     top: 6%;
-    left: -2%;
-    rotate: -24deg;
+    left: 0;
+    rotate: -22deg;
   }
   .tarot__tape--b {
     bottom: 6%;
-    right: -2%;
-    rotate: -24deg;
+    right: 0;
+    rotate: -22deg;
   }
   .tarot__glyph {
     width: 44%;
@@ -258,14 +319,17 @@ const GLYPHS: Record<string, string> = {
     stroke-linejoin: round;
   }
   .tarot__title {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    line-height: 1.08;
+    font-family: var(--font-body);
+    font-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.55rem);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    text-transform: none;
+    line-height: 1.18;
     color: var(--fg);
     text-wrap: balance;
+  }
+  .tarot--feature .tarot__title {
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
   }
   .tarot__turn {
     position: absolute;
@@ -283,22 +347,43 @@ const GLYPHS: Record<string, string> = {
   }
   .tarot:not(.is-turned):hover .tarot__front {
     border-color: var(--fg);
-    box-shadow: 0 20px 36px -18px rgb(17 16 15 / 0.32);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 22px 38px -18px rgb(17 16 15 / 0.34);
   }
 
   /* the back: high-fashion jet-black Coven lacquer with crisp bone ink */
   .tarot__back {
     transform: rotateY(180deg);
-    gap: 0.6em;
-    padding: 15% 13% 13%;
+    gap: 0.65em;
+    padding: 14% 12% 12%;
     overflow: hidden;
     color: #f1eee6;
     background: #11100f;
-    border: 1px solid rgb(201 166 107 / 0.34);
+    border: 1px solid rgb(201 166 107 / 0.36);
     outline: 1px solid rgb(241 238 230 / 0.14);
     outline-offset: -9px;
-    box-shadow: 0 20px 38px -16px rgb(0 0 0 / 0.45);
-    font-size: clamp(0.78rem, 4.6cqi, 1rem);
+    box-shadow:
+      inset 0 1px 0 rgb(255 248 235 / 0.08),
+      0 22px 40px -16px rgb(0 0 0 / 0.5);
+    font-size: clamp(0.82rem, 3.8cqi, 1.05rem);
+  }
+  .tarot--wide .tarot__back {
+    padding: 9% 10% 8%;
+  }
+  .tarot--feature .tarot__back {
+    padding: 2.5rem 3.25rem;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .tarot--feature .tarot__body {
+    max-width: 52ch;
+    font-size: var(--step-1);
+  }
+  .tarot--feature .tarot__back-btn {
+    align-self: center;
+    margin-top: var(--space-3);
   }
   .tarot__back-title {
     font-family: var(--font-mono);
@@ -377,9 +462,9 @@ const GLYPHS: Record<string, string> = {
 
   @container (max-width: 250px) {
     .tarot__back {
-      padding: 15% 12% 13%;
+      padding: 14% 11% 12%;
       gap: 0.45em;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
     }
     .tarot__body {
       line-height: 1.45;
@@ -406,6 +491,17 @@ const GLYPHS: Record<string, string> = {
     .deck__cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .tarot,
+    .tarot--wide {
+      grid-column: span 1;
+    }
+    .tarot--wide .tarot__inner {
+      aspect-ratio: 5 / 7;
+    }
+    .tarot--feature .tarot__inner {
+      aspect-ratio: 16 / 9;
+      min-height: 18rem;
+    }
   }
   @media (max-width: 599px) {
     .deck__cards {
@@ -418,13 +514,18 @@ const GLYPHS: Record<string, string> = {
       margin-inline: calc(var(--gutter) * -1);
       scrollbar-width: none;
     }
-    .tarot {
-      flex: 0 0 72vw;
+    .tarot,
+    .tarot--wide,
+    .tarot--feature {
+      flex: 0 0 74vw;
       scroll-snap-align: center;
     }
+    .tarot--feature .tarot__inner {
+      aspect-ratio: 5 / 7;
+      min-height: 0;
+    }
     .herbarium__iron {
-      width: 30vw;
-      top: 1%;
+      width: 34vw;
     }
   }
   @media (prefers-reduced-motion: reduce) {
