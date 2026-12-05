@@ -10,7 +10,7 @@
   margin: 0;
 }
 html {
-  color-scheme: light;
+  color-scheme: dark light;
   background: var(--void);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -67,8 +67,8 @@ p {
   text-wrap: pretty;
 }
 ::selection {
-  background: #c8dde1;
-  color: #122330;
+  background: #8f1f1b;
+  color: #f1eee6;
 }
 
 /* ---------- Tone surfaces ---------- */
@@ -76,17 +76,18 @@ p {
   background-color: var(--bg);
   color: var(--fg);
 }
-/* Subtle archival rag paper fibre on light vellum/linen surfaces */
-[data-tone='bone'],
-[data-tone='sepia'] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .22 0 0 0 0 .28 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  color-scheme: light;
+/* Subtle archival paper fibre on light dossier & gallery seasons (Asylum, Coven, letter) */
+[data-tone='asylum'],
+[data-tone='sepia'],
+[data-tone='coven'],
+[data-tone='bone'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .82' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .11 0 0 0 0 .09 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 /* ---------- Type roles ---------- */
 .label {
-  font-family: var(--font-label);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -94,7 +95,7 @@ p {
   line-height: 1.4;
 }
 .flavour {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-style: italic;
   font-size: var(--step-2);
   line-height: 1.4;
@@ -112,13 +113,13 @@ p {
   margin-top: var(--space-3);
 }
 
-/* ---------- Links (crisp ink underline that deepens into ao-midori — no neon glow) ---------- */
+/* ---------- Links (crisp underline adapting to each season's ink & accent) ---------- */
 a {
   color: var(--link);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
-  text-decoration-color: color-mix(in oklch, var(--link) 32%, transparent);
+  text-decoration-color: color-mix(in oklch, var(--link) 36%, transparent);
   transition:
     color var(--dur-quick) var(--ease-out),
     text-decoration-color var(--dur-quick) var(--ease-out);
@@ -142,10 +143,10 @@ a:active {
   outline: none;
 }
 
-/* ---------- Buttons (crisp print-craft borders, solid tactile fills, zero glow/blur) ---------- */
+/* ---------- Buttons (architectural solid & 1px hairline — zero blur or glow) ---------- */
 .btn {
   --btn-fg: var(--fg);
-  --btn-line: color-mix(in oklch, var(--fg) 35%, transparent);
+  --btn-line: color-mix(in oklch, var(--fg) 38%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -157,8 +158,8 @@ a:active {
   border-radius: var(--radius-0);
   background: transparent;
   color: var(--btn-fg);
-  font-family: var(--font-label);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -170,9 +171,9 @@ a:active {
     transform var(--dur-quick) var(--ease-out);
 }
 .btn:hover {
-  background: var(--cocoa);
-  border-color: var(--cocoa);
-  color: var(--parchment);
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
 }
 .btn:active {
   transform: translateY(1px);
@@ -201,9 +202,9 @@ a:active {
   border-color: var(--fg);
 }
 .btn--solid:hover {
-  background: var(--olive-dk);
-  border-color: var(--olive-dk);
-  color: #f4f6f5;
+  background: #8f1f1b;
+  border-color: #8f1f1b;
+  color: #f1eee6;
 }
 .icon-btn {
   display: inline-grid;
@@ -241,7 +242,7 @@ a:active {
   padding: var(--space-1) var(--space-2);
   background: var(--bone);
   color: var(--void);
-  font-family: var(--font-label);
+  font-family: var(--font-mono);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -255,7 +256,7 @@ a:active {
   outline-offset: 2px;
 }
 
-/* ---------- Atmosphere (quiet 35mm analog film grain & delicate paper edge) ---------- */
+/* ---------- Atmosphere (quiet 35mm cinema grain & soft optical vignette) ---------- */
 .atmosphere {
   position: fixed;
   inset: 0;
@@ -266,13 +267,13 @@ a:active {
   position: absolute;
   inset: -50%;
   opacity: 0.055;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .2 0 0 0 0 .25 0 0 0 1.2 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .44 0 0 0 1.2 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .atmosphere__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 130% 100% at 50% 45%, transparent 68%, rgb(18 35 48 / 0.05) 100%);
+  background: radial-gradient(ellipse 125% 100% at 50% 45%, transparent 64%, rgb(0 0 0 / 0.22) 100%);
 }
 @media (max-width: 640px) {
   .atmosphere__grain {
@@ -296,9 +297,8 @@ a:active {
     visibility 0s var(--dur-slow);
 }
 
-/* ---------- Effect states ---------- */
 [data-effect-state='error'] {
-  /* effects fall back to static; nothing else to style */
+  /* effects fall back to static */
 }
 
 /* ---------- Reduced motion: static everything ---------- */
@@ -326,8 +326,8 @@ a:active {
   display: block;
   opacity: 0;
   pointer-events: none;
-  color: var(--olive);
-  mix-blend-mode: multiply;
+  color: var(--accent-text);
+  opacity: 0;
 }
 .ghost-title__echo::before {
   content: attr(data-text);
@@ -344,8 +344,7 @@ a:active {
   font-family: var(--font-hand), cursive;
   font-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.65rem);
   line-height: 1.25;
-  /* soft sea-indigo pencil note in the margin */
-  color: #295160;
+  color: var(--accent-text);
   rotate: var(--tilt, -2.5deg);
   transform-origin: 0 50%;
   pointer-events: none;
@@ -359,12 +358,10 @@ a:active {
 .margin-note::before {
   content: attr(data-note);
 }
-/* mouse: revealed gently where the pointer passes */
 .margin-note.is-lightsensitive {
-  opacity: 1;
+  opacity: 0.9;
   mask-image: radial-gradient(circle 13rem at var(--mx) var(--my), #000 0, #000 32%, rgb(0 0 0 / 0.55) 62%, transparent 100%);
 }
-/* touch: it surfaces as you pass, then sinks back */
 .margin-note.is-surfacing,
 .margin-note.is-faint {
   opacity: 0.65;
@@ -379,30 +376,29 @@ a:active {
   opacity: 0.42;
 }
 
-/* ---------- Marine botanicals that sun-bleach while watched (effects/wilt) ---------- */
+/* ---------- Archival specimens that age/desaturate while watched (effects/wilt) ---------- */
 .wilts {
   filter: saturate(1) brightness(1) contrast(1);
   transition: filter 1.5s var(--ease-out);
 }
 .wilts.is-wilting {
-  /* slowly sun-bleaches toward chalky coastal bone-white while watched */
-  filter: saturate(0.18) brightness(1.12) contrast(0.86);
+  filter: saturate(0.25) brightness(0.92) contrast(1.06);
   transition: filter 46s linear;
 }
 .wilts.is-fresh {
   transition: none;
 }
 
-/* ---------- Passing cloud shadow over daylight (lib/gutter) ---------- */
+/* ---------- Analog film splice flicker (lib/gutter) ---------- */
 .atmosphere::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--cocoa);
+  background: #000;
   opacity: 0;
 }
 .atmosphere.is-guttering::after {
-  animation: gutter 640ms linear;
+  animation: gutter 520ms linear;
 }
 @keyframes gutter {
   0%,
@@ -410,22 +406,22 @@ a:active {
     opacity: 0;
   }
   12% {
-    opacity: 0.08;
+    opacity: 0.14;
   }
   24% {
-    opacity: 0.02;
+    opacity: 0.03;
   }
   42% {
-    opacity: 0.06;
+    opacity: 0.1;
   }
   70% {
-    opacity: 0.015;
+    opacity: 0.02;
   }
 }
 
 /* ---------- Typewriter caret (effects/typewriter) ---------- */
 .typewriter__caret {
-  color: var(--olive);
+  color: var(--accent-text);
   margin-left: 0.08em;
   font-style: normal;
   animation: caret 1s steps(1) infinite;
@@ -437,17 +433,15 @@ a:active {
 }
 
 /* =====================================================================
-   Editorial layout + type system: Japanese ma (negative space) & crisp print rules.
-   Every chapter: kicker → 24px → title → 24px → lead → 64px → content.
+   Anthology editorial grid: one architectural spine across every season.
+   Every chapter: season stamp (mono) → title (Federo) → lead (Newsreader italic) → content.
    ===================================================================== */
 :root {
   --container: 75rem; /* 1200px */
   --section-pad: clamp(6rem, 4.5rem + 6.5vw, 9.5rem);
-  --line: rgb(18 35 48 / 0.14);
-  --text-body: #253846; /* 10.6:1 on #f2f1eb */
-  --display-1: clamp(4.2rem, 1.8rem + 8vw, 9.25rem);
+  --display-1: clamp(4.4rem, 2rem + 8.5vw, 9.6rem);
   --display-2: clamp(2.8rem, 1.8rem + 3.4vw, 4.75rem);
-  --lead: clamp(1.1875rem, 1.06rem + 0.42vw, 1.5rem);
+  --lead: clamp(1.1875rem, 1.06rem + 0.42vw, 1.48rem);
 }
 .container {
   width: min(100% - 2 * var(--gutter), var(--container));
@@ -456,10 +450,9 @@ a:active {
 .section {
   position: relative;
   padding-block: var(--section-pad);
-  background-color: var(--bg, var(--void));
-  color: var(--fg, var(--bone));
+  background-color: var(--bg);
+  color: var(--fg);
 }
-/* crisp single-pixel archival rule opening each chapter */
 .section > .container::before {
   content: '';
   display: block;
@@ -468,7 +461,7 @@ a:active {
   margin-bottom: var(--space-6);
 }
 
-/* Cormorant Garamond: light editorial display serif, refined negative tracking at huge sizes */
+/* Federo: 1909 Art Nouveau elongated display — crisp uppercase tracking & Mackintosh poise */
 .display-face,
 h1,
 h2,
@@ -477,43 +470,42 @@ h3,
 .display-2 {
   font-family: var(--font-display);
   font-weight: 400;
-  text-transform: none;
-  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg);
 }
 .display-1 {
-  font-weight: 300;
   font-size: var(--display-1);
-  line-height: 0.92;
-  letter-spacing: -0.025em;
+  line-height: 0.94;
+  letter-spacing: 0.08em;
 }
 .display-2 {
-  font-weight: 400;
   font-size: var(--display-2);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  line-height: 1.02;
+  letter-spacing: 0.06em;
 }
 .kicker {
-  font-family: var(--font-body);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: var(--text-label);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
-  color: var(--accent-text, var(--muted));
+  color: var(--accent-text);
 }
 .lead {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: var(--lead);
   font-style: italic;
   font-weight: 400;
-  line-height: 1.5;
-  color: var(--fg, var(--bone));
-  max-width: 44ch;
+  line-height: 1.55;
+  color: var(--fg);
+  max-width: 46ch;
 }
 .body-copy {
   font-size: var(--step-0);
-  line-height: 1.75;
+  line-height: 1.78;
   color: var(--text-body);
   max-width: 60ch;
 }
@@ -527,7 +519,7 @@ h3,
   margin-top: var(--space-7);
 }
 
-/* hairline data list (facts, evidence, contact) */
+/* Hairline dossier ledger (facts, evidence, contact) */
 .facts {
   border-top: 1px solid var(--line);
 }
@@ -540,14 +532,15 @@ h3,
   border-bottom: 1px solid var(--line);
 }
 .facts__row dt {
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: var(--text-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--fg-muted);
 }
 .facts__row dd {
-  color: var(--bone);
+  color: var(--fg);
 }
 @media (max-width: 599px) {
   .facts__row {
@@ -556,11 +549,11 @@ h3,
   }
 }
 
-/* ---------- Quiet suspended dust/salt specks in daylight (effects/film-dust) ---------- */
+/* ---------- Subtle 35mm cinema dust motes (effects/film-dust) ---------- */
 .atmosphere__dust {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  mix-blend-mode: multiply;
+  opacity: 0.7;
 }

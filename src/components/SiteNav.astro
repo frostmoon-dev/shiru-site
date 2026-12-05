@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { hero, homeChapters, ui, work, workChapters } from '../content/site';
-import { coloratura } from '../content/photos';
+import { ahs } from '../content/photos';
 import { workPath } from '../lib/mode';
 import Icon from './Icon.astro';
 
@@ -27,7 +27,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
             <a class="chapter-index__link" href={`${base}#${c.id}`} data-chapter-link={c.id}>
               <span aria-hidden="true">{c.numeral}</span>
               <span class="visually-hidden">
-                Chapter {c.numeral}: {c.title}
+                Season {c.numeral}: {c.title}
               </span>
             </a>
           </li>
@@ -36,7 +36,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     </ol>
     <p class="chapter-index__now" aria-live="polite">
       <span class="visually-hidden">Now reading:</span>
-      <span data-chapter-now-text>{home ? 'Prologue' : ''}</span>
+      <span data-chapter-now-text>{home ? 'Season I · Murder House' : ''}</span>
     </p>
     {page === 'home' && <a class="chapter-index__work" href={workPath}>{work.cta} <span aria-hidden="true">→</span></a>}
   </nav>
@@ -49,8 +49,8 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
 </header>
 
 <!--
-  The seahorse is the navigation: same place on every page (bottom right). It bobs gently on
-  the current, turns to face the pointer, and opens the chapter list right above it.
+  The antique Mackintosh skeleton key is the anthology index dock (bottom right on every page).
+  Crisp obsidian housing ensures 14:1 contrast across both dark and light seasons with zero blur.
 -->
 <div class="dock" data-dock>
   <nav class="dock__panel" id="dock-menu" aria-label={ui.menuTitle} hidden data-dock-panel>
@@ -58,7 +58,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     <ol class="dock__list">
       <li>
         <a href={brand.href} data-dock-link data-chapter="top"
-          ><span class="dock__num">0</span><span class="dock__name">{isWork ? 'Top' : 'Prologue'}</span></a
+          ><span class="dock__num">0</span><span class="dock__name">{isWork ? 'Top' : 'Murder House'}</span></a
         >
       </li>
       {
@@ -84,18 +84,16 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     </ol>
   </nav>
   <button class="dock__btn" type="button" aria-expanded="false" aria-controls="dock-menu" data-menu-btn data-enter>
-    <span class="dock__label" data-dock-label data-resting={home ? hero.navigate : 'Navigate.'}>{home ? hero.navigate : 'Navigate.'}</span>
+    <span class="dock__label" data-dock-label data-resting={home ? hero.navigate : 'Seasons.'}>{home ? hero.navigate : 'Seasons.'}</span>
     <span class="visually-hidden"> {ui.menuOpen}</span>
-    <span class="dock__eye" data-eye>
-      <Image class="dock__eyeball" src={coloratura.seahorse} alt="" widths={[96, 192]} sizes="64px" loading="eager" decoding="async" />
-      <span class="dock__lid dock__lid--top" aria-hidden="true"></span>
-      <span class="dock__lid dock__lid--bottom" aria-hidden="true"></span>
+    <span class="dock__key-badge" data-eye>
+      <Image class="dock__key" src={ahs.skeletonKey} alt="" widths={[72, 144]} sizes="36px" loading="eager" decoding="async" />
     </span>
   </button>
 </div>
 
 <style>
-  /* ---- top line: the plain chapter index (always there, recognition over recall) ---- */
+  /* ---- top line: solid obsidian anthology index bar (zero glassmorphism, 14.5:1 contrast over every season) ---- */
   .site-nav {
     position: fixed;
     inset: 0 0 auto 0;
@@ -103,14 +101,18 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--space-2) var(--gutter);
+    padding: var(--space-1) var(--gutter);
     pointer-events: none;
-    color: var(--ink);
-    background: linear-gradient(to bottom, rgb(242 241 235 / 0.96), rgb(242 241 235 / 0.72) 68%, rgb(242 241 235 / 0));
-    transition: background var(--dur-base);
+    color: var(--bone);
+    background: #11100e;
+    border-bottom: 1px solid rgb(235 229 216 / 0.14);
+    transition:
+      background var(--dur-base),
+      border-color var(--dur-base);
   }
   :global(html.at-hero) .site-nav {
     background: transparent;
+    border-bottom-color: transparent;
   }
   .site-nav > * {
     pointer-events: auto;
@@ -132,20 +134,21 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     place-items: center;
     min-width: var(--touch);
     min-height: var(--touch);
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--bone);
     text-decoration: none;
   }
   .chapter-index__home {
     padding-inline: var(--space-1);
   }
   .chapter-index__link[aria-current='true'] {
-    color: var(--olive-dk);
+    color: var(--blood-lit);
     text-decoration: underline;
-    text-decoration-color: var(--olive);
+    text-decoration-color: var(--blood-lit);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.5em;
   }
@@ -156,14 +159,15 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     gap: var(--space-half);
     min-height: var(--touch);
     padding: 0 var(--space-2);
-    border: 1px solid rgb(18 35 48 / 0.24);
-    font-weight: 700;
+    border: 1px solid rgb(235 229 216 / 0.28);
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--bone);
     text-decoration: none;
-    background: var(--card);
+    background: #171512;
     transition:
       border-color var(--dur-quick) var(--ease-out),
       background var(--dur-quick) var(--ease-out),
@@ -171,12 +175,12 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   }
   .chapter-index__work:hover,
   .chapter-index__work:focus-visible {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--parchment);
+    border-color: var(--bone);
+    background: var(--bone);
+    color: #11100e;
   }
   .dock__work {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgb(235 229 216 / 0.16);
   }
   @media (max-width: 1099px) {
     .site-nav[data-page='home'] .chapter-index__now {
@@ -184,32 +188,36 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     }
   }
   .chapter-index__now {
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--muted);
   }
   .sound-toggle {
-    color: var(--ink);
+    color: var(--bone);
+    border: 1px solid rgb(235 229 216 / 0.2);
+    background: #171512;
     transition:
       opacity var(--dur-base),
       visibility var(--dur-base),
       border-color var(--dur-quick),
       color var(--dur-quick);
   }
+  .sound-toggle:hover,
+  .sound-toggle:focus-visible {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
   .sound-toggle[aria-pressed='true'] {
-    color: var(--olive-dk);
+    color: var(--blood-lit);
+    border-color: var(--blood-lit);
   }
   @media (max-width: 1099px) {
     :global(html.at-hero) .chapter-index__now {
       visibility: hidden;
     }
-  }
-  :global(html.at-hero) .sound-toggle {
-    background: var(--card);
-    border: 1px solid rgb(18 35 48 / 0.18);
-    border-radius: 50%;
   }
   .sound-toggle__off {
     display: contents;
@@ -228,13 +236,13 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     display: none;
   }
 
-  /* ---- the navigation dock ---- */
+  /* ---- the navigation dock: antique Mackintosh skeleton key in solid obsidian housing ---- */
   .dock {
-    --dock-w: 3.15rem;
+    --dock-w: 3.1rem;
     position: fixed;
     z-index: var(--z-nav);
     right: max(var(--space-2), calc(((100vw - var(--container)) / 2 - var(--dock-w)) / 2));
-    bottom: clamp(var(--space-3), 5vh, var(--space-6));
+    bottom: clamp(var(--space-3), 5vh, var(--space-5));
     display: grid;
     justify-items: end;
     gap: var(--space-2);
@@ -242,22 +250,26 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   .dock__btn {
     position: relative;
     display: grid;
-    justify-items: center;
-    gap: var(--space-2);
+    justify-items: end;
+    gap: var(--space-1);
     min-width: var(--touch);
-    padding: var(--space-1);
+    padding: 0;
     border: 0;
     background: transparent;
-    color: var(--muted);
-    font-weight: 600;
+    color: var(--bone);
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
   .dock__label {
     position: relative;
     white-space: nowrap;
-    padding-bottom: 4px;
+    padding: 0.35rem 0.65rem;
+    background: #141210;
+    border: 1px solid rgb(201 166 107 / 0.38);
+    color: var(--bone);
   }
   :global(html:not(.at-hero)) .dock__btn:not(:hover):not(:focus-visible):not([aria-expanded='true']) .dock__label {
     position: absolute;
@@ -269,87 +281,59 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
   :global(html:not(.at-hero)) .dock__btn .dock__label {
     position: absolute;
     right: calc(100% + var(--space-1));
-    bottom: 40%;
+    bottom: 28%;
     padding: var(--space-1) var(--space-2);
-    background: var(--card);
-    border: 1px solid rgb(18 35 48 / 0.22);
-    box-shadow: 0 8px 20px -12px rgb(18 35 48 / 0.2);
-    color: var(--ink);
+    background: #141210;
+    border: 1px solid rgb(201 166 107 / 0.44);
+    box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.6);
+    color: var(--bone);
   }
-  .dock__label::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--olive);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-base) var(--ease-out);
-  }
-  .dock__btn:hover,
-  .dock__btn:focus-visible,
-  .dock__btn[aria-expanded='true'] {
-    color: var(--ink);
-  }
-  .dock__btn:hover .dock__label::after,
-  .dock__btn:focus-visible .dock__label::after,
-  .dock__btn[aria-expanded='true'] .dock__label::after {
-    transform: scaleX(1);
-  }
-  .dock__eye {
+  .dock__key-badge {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: var(--dock-w);
-    transform-origin: 50% 60%;
-    scale: var(--face, 1) 1;
+    height: 5.15rem;
+    padding: 0.5rem 0.4rem;
+    overflow: hidden;
+    background: #141210;
+    border: 1px solid rgb(201 166 107 / 0.42);
+    box-shadow: 0 14px 28px -12px rgb(0 0 0 / 0.65);
     transition:
-      scale var(--dur-base) var(--ease-out),
-      translate var(--dur-base) var(--ease-out);
+      border-color var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
   }
-  .dock__eye :global(.dock__eyeball) {
+  .dock__key-badge :global(.dock__key) {
     display: block;
     width: 100%;
-    height: auto;
-    filter: drop-shadow(0 8px 12px rgb(18 35 48 / 0.16));
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.55));
   }
-  .dock__eye.is-blinking {
-    animation: seahorse-bob 1.2s ease-in-out;
-  }
-  @keyframes seahorse-bob {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    45% {
-      translate: 0 -7px;
-      rotate: 3deg;
-    }
-  }
-  .dock__btn:hover .dock__eye,
-  .dock__btn:focus-visible .dock__eye,
-  .dock__btn[aria-expanded='true'] .dock__eye {
-    translate: 0 -4px;
-  }
-  .dock__lid {
-    display: none;
+  .dock__btn:hover .dock__key-badge,
+  .dock__btn:focus-visible .dock__key-badge,
+  .dock__btn[aria-expanded='true'] .dock__key-badge {
+    border-color: var(--brass);
+    transform: translateY(-3px);
   }
 
   .dock__panel {
-    min-width: 18rem;
+    min-width: 19rem;
     padding: var(--space-3);
-    background: var(--card);
-    border: 1px solid rgb(18 35 48 / 0.2);
-    box-shadow: 0 22px 42px -20px rgb(18 35 48 / 0.24);
+    background: #141210;
+    color: var(--bone);
+    border: 1px solid rgb(201 166 107 / 0.42);
+    box-shadow: 0 26px 48px -18px rgb(0 0 0 / 0.72);
   }
   .dock__panel[hidden] {
     display: none;
   }
   .dock__title {
     padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid rgb(235 229 216 / 0.16);
+    color: var(--brass);
   }
   .dock__list {
     list-style: none;
@@ -361,31 +345,35 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     align-items: center;
     min-height: var(--touch);
     padding-block: var(--space-1);
-    border-bottom: 1px solid var(--line);
-    color: var(--ink);
+    border-bottom: 1px solid rgb(235 229 216 / 0.12);
+    color: var(--bone);
     text-decoration: none;
   }
   .dock__list li:last-child a {
     border-bottom: 0;
   }
   .dock__num {
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     color: var(--muted);
   }
   .dock__name {
     font-family: var(--font-display);
-    font-size: 1.55rem;
+    font-size: 1.32rem;
     font-weight: 400;
-    line-height: 1.1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.15;
   }
   .dock__list a:hover .dock__name,
   .dock__list a:focus-visible .dock__name {
-    color: var(--olive-dk);
+    color: var(--brass);
   }
-  .dock__list a[aria-current='true'] .dock__num {
-    color: var(--olive-dk);
+  .dock__list a[aria-current='true'] .dock__num,
+  .dock__list a[aria-current='true'] .dock__name {
+    color: var(--blood-lit);
   }
 
   @media (max-width: 719px) {
@@ -403,12 +391,15 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
       display: none;
     }
     .dock {
-      --dock-w: 2.45rem;
+      --dock-w: 2.75rem;
       right: var(--space-2);
       bottom: max(var(--space-3), env(safe-area-inset-bottom));
     }
+    .dock__key-badge {
+      height: 4.4rem;
+    }
     .dock__panel {
-      min-width: min(18rem, calc(100vw - 2 * var(--space-2)));
+      min-width: min(19rem, calc(100vw - 2 * var(--space-2)));
     }
   }
   /* no side margin wide enough to hold the dock: it tucks away while reading downwards */
@@ -459,7 +450,7 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     });
     const isHome = document.querySelector('.site-nav')?.getAttribute('data-home') === 'true';
     const now = document.querySelector<HTMLElement>('[data-chapter-now-text]');
-    if (now) now.textContent = labelFor(id) ?? (isHome ? 'Prologue' : '');
+    if (now) now.textContent = labelFor(id) ?? (isHome ? 'Season I · Murder House' : '');
     const dockLabel = document.querySelector<HTMLElement>('[data-dock-label]');
     if (dockLabel) dockLabel.textContent = labelFor(id) ?? dockLabel.dataset.resting ?? '';
   }
@@ -534,44 +525,8 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     };
   }
 
-  function blink(eye: HTMLElement) {
-    eye.classList.add('is-blinking');
-    window.setTimeout(() => eye.classList.remove('is-blinking'), 1250);
-  }
-
-  // The seahorse bobs gently on the current and turns to face the pointer (mouse only). Still under reduced motion.
-  let eyeTimer = 0;
-  let eyeTracking = false;
   function setupEye() {
-    window.clearTimeout(eyeTimer);
-    if (prefersReducedMotion()) return;
-    const schedule = () => {
-      eyeTimer = window.setTimeout(() => {
-        const eye = document.querySelector<HTMLElement>('[data-eye]');
-        if (eye && !document.hidden) {
-          blink(eye);
-        }
-        schedule();
-      }, 3200 + Math.random() * 6500);
-    };
-    schedule();
-    if (eyeTracking || !window.matchMedia('(pointer: fine)').matches) return;
-    eyeTracking = true;
-    let raf = 0;
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const eye = document.querySelector<HTMLElement>('[data-eye]');
-          if (!eye) return;
-          const r = eye.getBoundingClientRect();
-          // the bird faces right in the picture; it turns round when the pointer is to its left
-          eye.style.setProperty('--face', e.clientX < r.left ? '-1' : '1');
-        });
-      },
-      { passive: true },
-    );
+    // Kept intentionally still — no cursor-following flip or stiff idle bounce.
   }
 
   function setupDock() {
@@ -579,7 +534,6 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
     const panel = document.querySelector<HTMLElement>('[data-dock-panel]');
     if (!btn || !panel) return;
     const links = [...panel.querySelectorAll<HTMLAnchorElement>('[data-dock-link]')];
-    const pet = btn.querySelector<HTMLElement>('.dock__eye');
     const isOpen = () => !panel.hidden;
 
     const onOutside = (e: PointerEvent) => {
@@ -601,7 +555,6 @@ const brand = isWork ? { label: work.heading, href: workPath, aria: `${work.name
       document.addEventListener('pointerdown', onOutside, true);
       (links.find((l) => l.getAttribute('aria-current') === 'true') ?? links[0])?.focus({ preventScroll: true });
       if (prefersReducedMotion()) return;
-      if (pet) blink(pet);
       gsap.from(panel, { y: 12, opacity: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
       gsap.from(links, { y: 10, opacity: 0, duration: 0.35, stagger: 0.04, ease: 'power3.out', delay: 0.05, clearProps: 'transform,opacity' });
     };

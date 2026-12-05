@@ -29,19 +29,20 @@ const { href, label, flag } = Astro.props;
     gap: var(--space-1);
     min-height: var(--touch);
     padding: 0 var(--space-2);
-    background: var(--card);
-    color: var(--ink);
-    border: 1px solid rgb(18 35 48 / 0.24);
-    font-weight: 700;
+    background: #141210;
+    color: var(--bone);
+    border: 1px solid rgb(201 166 107 / 0.42);
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     text-decoration: none;
   }
   .close-file:hover {
-    color: var(--parchment);
-    background: var(--ink);
-    border-color: var(--ink);
+    color: #11100e;
+    background: var(--bone);
+    border-color: var(--bone);
   }
   @media (max-width: 719px) {
     /* the nav lives at the bottom on phones, so the close control takes the top corner */
