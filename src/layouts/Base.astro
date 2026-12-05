@@ -46,8 +46,8 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#f2f1eb" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#11100e" />
+    <meta name="color-scheme" content="dark light" />
 
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -70,8 +70,9 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Preload only what the first screen needs; the rest load on demand. -->
-    <Font cssVariable="--font-display" preload={[{ weight: 300, style: 'normal', subset: 'latin' }, { weight: 400, style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-display" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-body" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-mono" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
     {home && <Font cssVariable="--font-hand" />}
 
     <HeadInline intro={home} />

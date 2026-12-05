@@ -31,14 +31,14 @@ export const work = {
     'Nurfatihah Muhammad: Microsoft Dynamics 365 Finance & Operations developer in Malaysia. X++, SSRS reports and extensions. Résumé, employment history and contact.',
   ogImage: '/og-work.png',
   ogImageAlt: 'Nurfatihah Muhammad, Dynamics 365 Finance & Operations developer, in cocoa lettering on parchment.',
-  kicker: 'Case file · Profession',
+  kicker: 'Anthology dossier · Profession',
   /** The big name at the top of the work page. */
   heading: 'Nurfatihah',
   lead: 'Microsoft Dynamics 365 Finance & Operations developer. X++, SSRS reports and extensions; requirements in, working solutions out.',
   linkedinLabel: 'LinkedIn',
   emailLabel: 'Email',
   /** On the personal site's hero and About: the way into the work page. */
-  cta: 'See my work',
+  cta: 'Open the dossier',
 } as const;
 
 export type ChapterId = 'rabbit-hole' | 'curiosities' | 'tea' | 'record' | 'stack' | 'history' | 'grimoire' | 'contact';
@@ -47,20 +47,20 @@ export type Chapter = { id: ChapterId; numeral: string; label: string; title: st
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const numbered = (list: Omit<Chapter, 'numeral'>[]): Chapter[] => list.map((c, i) => ({ ...c, numeral: NUMERALS[i]! }));
 
-/** Chapters of the personal page. */
+/** Chapters of the personal anthology: each chapter channels an AHS season. */
 export const homeChapters: Chapter[] = numbered([
-  { id: 'rabbit-hole', label: 'About', title: 'Down the rabbit hole' },
-  { id: 'curiosities', label: 'Hobbies', title: 'Small, living things' },
-  { id: 'tea', label: 'Contact', title: 'Tea at midnight' },
+  { id: 'rabbit-hole', label: 'Season II · Asylum', title: 'Admitted after dark' },
+  { id: 'curiosities', label: 'Season III · Coven', title: 'The seven wonders' },
+  { id: 'tea', label: 'Season V · Hotel', title: 'Check in after midnight' },
 ]);
 
-/** Chapters of the work page. */
+/** Chapters of the work dossier. */
 export const workChapters: Chapter[] = numbered([
-  { id: 'record', label: 'Résumé', title: 'On the record' },
-  { id: 'stack', label: 'Tech stack', title: 'The tool cabinet' },
-  { id: 'history', label: 'Employment', title: 'The paper trail' },
-  { id: 'grimoire', label: 'Career', title: 'The grimoire' },
-  { id: 'contact', label: 'Contact', title: 'Send word' },
+  { id: 'record', label: 'Exhibit I · Résumé', title: 'On the record' },
+  { id: 'stack', label: 'Exhibit II · Instruments', title: 'The tool cabinet' },
+  { id: 'history', label: 'Exhibit III · Chronology', title: 'The paper trail' },
+  { id: 'grimoire', label: 'Exhibit IV · Anthology', title: 'The grimoire' },
+  { id: 'contact', label: 'Room 64 · Front desk', title: 'Leave a message' },
 ]);
 
 /** Every chapter, for lookups by id. */
@@ -68,50 +68,42 @@ export const chapters: Chapter[] = [...homeChapters, ...workChapters];
 
 export const ui = {
   skip: 'Skip to the story',
-  navLabel: 'Chapters',
-  menuOpen: 'Open the menu.',
-  menuClose: 'Close the menu',
-  menuTitle: 'Where to?',
-  /** Kicker above each section title (the hero's 'Case No. 0' pattern). */
-  caseNo: (numeral: string, label: string) => `Case No. ${numeral} · ${label}`,
+  navLabel: 'Seasons',
+  menuOpen: 'Open the anthology index.',
+  menuClose: 'Close the index',
+  menuTitle: 'Anthology index',
+  /** Kicker above each section title. */
+  caseNo: (_numeral: string, label: string) => label,
   soundOn: 'Sound on',
   soundOff: 'Sound off',
-  soundLabel: 'Music',
+  soundLabel: 'Score',
   close: 'Close',
-  backToStory: 'Back to the story',
-  loading: 'The ink is still wet…',
-  noWebgl: 'This book won’t open here. The pages still read fine.',
+  backToStory: 'Back to the anthology',
+  loading: 'Developing the negative…',
+  noWebgl: 'This volume won’t open here. The chapters still read fine.',
 };
 
 /**
- * The quiet strangeness of the personal page: soft things that are slightly alive.
- * Every line here is yours to rewrite; set a note to '' and it disappears.
+ * Quiet marginalia whispered in the edges of each season.
  */
 export const haunt = {
-  /**
-   * Handwriting in the margins. With a mouse it can only be read where the cursor's light falls;
-   * on a phone each note surfaces for a moment as you scroll past, then sinks back into the paper.
-   */
   notes: {
-    hero: 'they were fine before you looked.',
-    about: 'don’t tap the glass.',
+    hero: 'you can never really leave this house.',
+    about: 'the records say she checked herself in.',
     hobbies: 'one of these is still warm.',
-    tea: 'the third cup isn’t mine.',
-    footer: 'you’ve been here before.',
+    tea: 'room 64 is never empty.',
+    footer: 'every season ends where it began.',
   },
-  /** The mounted moon jellyfish in the specimen plate: press it and it drifts free across the page. */
-  release: 'Release the moon jellyfish',
-  recall: 'Return the moon jellyfish to its plate',
-  /** The frame's caption once it has gone. */
-  freed: 'Drifting with the tide.',
+  release: '',
+  recall: '',
+  freed: '',
   /** The browser tab's title while the visitor is looking at another tab. */
-  awayTitle: 'The tide is turning…',
+  awayTitle: 'Normal people scare me…',
 };
 
 export const intro = {
-  skip: 'Skip intro',
-  label: 'Light moving beneath the surface.',
-  /** Photos flash past in the intro burst. Replace with real photos (see assets README). */
+  skip: 'Skip title sequence',
+  label: 'Normal people scare me.',
   frames: [
     { src: 'intro-1', alt: '' },
     { src: 'intro-2', alt: '' },
@@ -123,31 +115,30 @@ export const intro = {
 
 export const hero = {
   name: 'Teha',
-  kicker: 'Case No. 0 · Subject: unknown',
+  kicker: 'Season I · Murder House',
   /** Typed out one line at a time. */
   lines: ['A dreamer.', 'An overthinker.', 'A creator.'],
-  /** The last words glitch. */
+  /** Highlighted phrase. */
   tagline: { before: 'I make a living out of things that make sense. The rest ', glitch: 'keeps me awake', after: '.' },
-  /** Label above the eye (the menu button) on the hero. */
-  navigate: 'Navigate.',
+  /** Label above the brass skeleton key dock on the hero. */
+  navigate: 'Index.',
 };
 
 export const about = {
-  title: 'Down the rabbit hole',
+  title: 'Admitted after dark',
   /** Lead under the title. */
   card: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
-  sweet: 'Plate I · Aurelia. Still drifting, sometimes.',
-  sweetAlt: 'A translucent moon jellyfish illustration mounted on a deep-water archival plate.',
+  sweet: 'Exhibit 01 · Briarcliff Manor, 1964.',
+  sweetAlt: 'Archival 1964 black-and-white photograph of an empty brick sanitarium arched corridor.',
   body: [
     'By day, I’m an ERP developer. I spend my time shaping business logic, extending existing systems, and bringing new functionality into existence. I have a particular fondness for starting with a requirement, following its logic, and turning an idea into something tangible. There’s a certain pleasure in creating order where there was once only possibility.',
     'By night, I tend to wander a little further into my own imagination. I have a habit of collecting interests, entertaining peculiar ideas, and turning passing thoughts into projects. Some become websites, some become experiments, and others remain little fragments of something I haven’t quite figured out yet. I enjoy the process of bringing an idea into existence, even if I occasionally leave a trail of unfinished things behind me.',
   ],
-  /** On the scroll. */
   facts: [
     { term: 'Hours', detail: 'Mostly after dark' },
     { term: 'Lives in', detail: 'Malaysia' },
     { term: 'Curiosities', detail: 'An unreasonable number' },
-    { term: 'By day', detail: 'ERP developer · see my work', href: '/work/' },
+    { term: 'By day', detail: 'ERP developer · open the dossier', href: '/work/' },
   ] as { term: string; detail: string; href?: string }[],
   warning: 'Careful. Looks can deceive.',
 };
@@ -210,8 +201,8 @@ export type Curiosity = {
 
 /** Chapter II of the personal page: hobbies, as a tarot deck. Everything here is from Teha. */
 export const curiosities = {
-  title: 'Small, living things',
-  lead: 'What I keep when nobody is paying me to: pressed, labelled, only slightly dusty. Turn one over.',
+  title: 'The seven wonders',
+  lead: 'What I keep when nobody is paying me to: pressed, catalogued, slightly haunted. Turn a card.',
   turn: 'Turn the card',
   turnBack: 'Turn it back',
   play: 'Play the tea party',
@@ -565,26 +556,26 @@ export const grimoire = {
 };
 
 export const tea = {
-  title: 'Tea at midnight',
-  intro: 'There’s a seat at the table. The tea is still warm, probably.',
-  sealHint: 'Click the seal',
+  title: 'Check in after midnight',
+  intro: 'Room 64 is open. Leave a message at the front desk — replies arrive after dark.',
+  sealHint: 'Break the wax seal',
   sealLabel: 'Break the wax seal and open the envelope',
   closeEnvelope: 'Fold the letter away',
-  formTitle: 'Write to me',
+  formTitle: 'Leave a dispatch',
   fields: {
     name: { label: 'Your name', error: 'I need something to call you.' },
     email: { label: 'Your email', error: 'That address won’t reach you. Check it?' },
     message: { label: 'Your letter', error: 'The page is blank. Write something, even a line.' },
     honeypot: 'Leave this empty',
   },
-  submit: 'Send the raven',
-  submitMailto: 'Send the raven',
+  submit: 'Leave at the desk',
+  submitMailto: 'Leave at the desk',
   /** Shown under the button when the form falls back to the visitor's mail app. */
-  submitMailtoNote: 'Opens your mail app with the letter ready.',
-  sending: 'The raven is flying…',
-  success: 'The raven made it. I’ll write back after dark.',
-  successMailto: 'Your mail app should be open with the letter ready. Press send there and the raven will fly.',
-  error: (email: string) => `The raven got lost. Try again, or email me directly at ${email}.`,
+  submitMailtoNote: 'Opens your mail app with the dispatch ready.',
+  sending: 'Sending to the front desk…',
+  success: 'Received at Room 64. I’ll reply after dark.',
+  successMailto: 'Your mail app should be open with the dispatch ready. Press send there and it will reach the desk.',
+  error: (email: string) => `The dispatch went missing. Try again, or email me directly at ${email}.`,
   /** The personal contact list. */
   links: [
     { label: 'Email', icon: 'mail', href: 'mailto:shirubawing@gmail.com', detail: 'shirubawing@gmail.com' },
@@ -598,7 +589,7 @@ export type ContactLink = { label: string; icon: 'mail' | 'linkedin' | 'github' 
 
 /** The work page's contact chapter: the same envelope, professional addresses only. */
 export const workContact = {
-  title: 'Send word',
+  title: 'Leave a message',
   intro: 'For roles, projects or questions about the résumé. Replies come from the address on it.',
   links: [
     { label: 'Email', icon: 'mail', href: `mailto:${work.email}`, detail: work.email },
@@ -612,15 +603,15 @@ export const footer = {
   privacy:
     'No cookies, no trackers, no analytics. Your browser remembers only whether you’ve seen the intro this session and which hints you’ve used. Nothing leaves your device unless you send me a letter.',
   copyright: (year: number, name: string) => `© ${year} ${name}. Text and photos all rights reserved.`,
-  fontsCredit: 'Headings in Cormorant Garamond by Catharsis Fonts (SIL OFL). Text in Jost by Indestructible Type (SIL OFL).',
+  fontsCredit: 'Titles in Federo (SIL OFL). Reading text in Newsreader by Production Type (SIL OFL). Dossier labels in IBM Plex Mono (SIL OFL).',
 };
 
 export const notFound = {
-  title: 'This page fell down the wrong hole',
-  label: 'Chapter ? · Missing',
+  title: 'Room 64 does not exist',
+  label: 'Floor ? · Missing',
   watchAlt: '',
-  body: 'Whatever was here has been torn out. It happens to old books.',
-  back: 'Climb back to the story',
+  body: 'This floor was left off the blueprint. It happens to old hotels.',
+  back: 'Return to the lobby',
 };
 
 export const hints = {

@@ -23,7 +23,7 @@ const next = grimoire.entries[i + 1];
     <CloseFile href={`${workPath}#grimoire`} label="Back to the grimoire" flag="site:from-grimoire" />
     <div class="container">
       <header class="section-head">
-        <p class="kicker">Case No. {chapterNo} · Chapter {entry.numeral} · {entry.date ? <time datetime={entry.date}>{entry.when}</time> : entry.when}</p>
+        <p class="kicker">Dossier {chapterNo} · Chapter {entry.numeral} · {entry.date ? <time datetime={entry.date}>{entry.when}</time> : entry.when}</p>
         <h1 id="entry-title" class="display-2" data-effect="ghost-title">{entry.title}</h1>
         <p class="lead">{entry.excerpt}</p>
       </header>
@@ -72,7 +72,7 @@ const next = grimoire.entries[i + 1];
     display: inline-grid;
     gap: var(--space-1);
     min-height: var(--touch);
-    color: var(--bone);
+    color: var(--fg);
     text-decoration: none;
   }
   .entry__nav-next {
@@ -84,7 +84,7 @@ const next = grimoire.entries[i + 1];
   }
   .entry__nav a:hover .entry__nav-title {
     text-decoration: underline;
-    text-decoration-color: var(--blood);
+    text-decoration-color: var(--blood-lit);
     text-underline-offset: 0.25em;
   }
 </style>

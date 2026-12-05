@@ -13,9 +13,9 @@ const name = asWork ? work.name : site.name;
 const year = new Date().getFullYear();
 ---
 
-<footer class="section footer" data-tone="sepia">
+<footer class="section footer" data-tone="void">
   <div class="container">
-    <p class="kicker">Case closed · for now</p>
+    <p class="kicker">End of anthology · for now</p>
     <p class="footer__line display-face" data-effect="typewriter" data-effect-options={JSON.stringify({ typo: footer.typo })}>{footer.line}</p>
     <p class="footer__mail"><a href={`mailto:${email}`}>{email}</a></p>
     {!asWork && <MarginNote text={haunt.notes.footer} tilt={-3} />}
@@ -23,7 +23,7 @@ const year = new Date().getFullYear();
     <div class="footer__base">
       <p>{footer.privacy}</p>
       <p>{footer.copyright(year, name)} {footer.fontsCredit}</p>
-      <p><a class="footer__top" href="#top">Back to the first page <span aria-hidden="true">↑</span></a></p>
+      <p><a class="footer__top" href="#top">Return to Season I <span aria-hidden="true">↑</span></a></p>
     </div>
   </div>
 </footer>
@@ -32,15 +32,17 @@ const year = new Date().getFullYear();
   .footer {
     /* leaves room for the navigation dock at the bottom right */
     padding-bottom: calc(var(--space-7) + var(--space-4));
-    background: var(--blush);
+    background: #0b0a09;
     border-top: 1px solid var(--line);
   }
   .footer__line {
     margin-top: var(--space-3);
     font-size: var(--display-2);
-    font-weight: 300;
-    line-height: 1.05;
-    color: var(--ink);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.06;
+    color: var(--fg);
     min-height: 1em;
   }
   .footer__mail {
@@ -48,7 +50,7 @@ const year = new Date().getFullYear();
     font-size: var(--lead);
   }
   .footer__mail a {
-    color: var(--ink);
+    color: var(--fg);
   }
   .footer__base {
     margin-top: var(--space-7);
@@ -59,16 +61,17 @@ const year = new Date().getFullYear();
     max-width: 62ch;
     font-size: var(--text-small);
     line-height: 1.6;
-    color: var(--muted);
+    color: var(--fg-muted);
   }
   .footer__top {
     display: inline-flex;
     align-items: center;
     min-height: var(--touch);
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: var(--text-label);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--fg);
   }
 </style>

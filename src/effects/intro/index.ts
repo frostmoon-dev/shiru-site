@@ -65,28 +65,23 @@ const introEffect: EffectFactory = () => {
     mount(target, _opts, env) {
       const full = start(target, !env.saveData);
       if (!document.documentElement.classList.contains('intro-pending')) return;
-      const fly = target.querySelector<HTMLElement>('.intro__fly');
-      const roses = target.querySelectorAll<HTMLElement>('.intro__roses');
+      const frame = target.querySelector<HTMLElement>('.intro__frame');
+      const still = target.querySelector<HTMLElement>('.intro__still');
+      const whisper = target.querySelector<HTMLElement>('.intro__whisper');
       const s = full ? 1 : 0.6;
 
       tl = gsap.timeline({ onComplete: finish });
-      // sea-fan botanical specimens settle quietly into the corners
-      tl.from(roses, { scale: 0.9, opacity: 0, duration: 1.1 * s, ease: 'power2.out', stagger: 0.16 * s }, 0);
-      // weightless continuous ascent through still water (SVG #jelly-drift handles organic undulation)
-      tl.fromTo(
-        fly,
-        { y: 56, opacity: 0, scale: 0.94 },
-        { y: 0, opacity: 1, scale: 1, duration: 1.35 * s, ease: 'sine.out' },
-        0.05 * s,
-      ).to(fly, { y: -44, opacity: 0, duration: 0.9 * s, ease: 'sine.inOut' }, 1.65 * s);
+      tl.fromTo(frame, { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.85 * s, ease: 'power2.out' }, 0)
+        .fromTo(still, { opacity: 0, scale: 1.04 }, { opacity: 0.9, scale: 1, duration: 1.5 * s, ease: 'power1.out' }, 0.08 * s)
+        .fromTo(whisper, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.85 * s, ease: 'power2.out' }, 0.38 * s)
+        .to([frame, whisper], { opacity: 0, duration: 0.65 * s, ease: 'power2.in' }, 1.75 * s);
     },
     unmount() {
       tl?.kill();
-      if (el) gsap.killTweensOf(el.querySelectorAll('.intro__wings, .intro__fly'));
+      if (el) gsap.killTweensOf(el.querySelectorAll('.intro__frame, .intro__still, .intro__whisper'));
       if (onKey) document.removeEventListener('keydown', onKey);
     },
     reducedMotion(target) {
-      // No motion: the butterfly at rest among the roses for a moment, then a plain fade.
       if (!start(target, false) && !document.documentElement.classList.contains('intro-pending')) return;
       window.setTimeout(finish, 1200);
     },

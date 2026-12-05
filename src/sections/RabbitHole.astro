@@ -1,33 +1,46 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { about, chapters, haunt, ui } from '../content/site';
 import MarginNote from '../components/MarginNote.astro';
-import { coloratura } from '../content/photos';
+import { ahs, collage } from '../content/photos';
 import SectionHead from '../components/SectionHead.astro';
 
 const ch = chapters.find((c) => c.id === 'rabbit-hole')!;
-const water = await getImage({ src: coloratura.waterDepth, width: 720, format: 'webp', quality: 84 });
 ---
 
-<section id={ch.id} class="section about" data-tone="void" aria-labelledby="about-title" data-effect="fall-parallax">
-  <!-- quiet marine specimens drifting at different depths in the outer margins as you scroll -->
+<!--
+  Season II · Asylum (1964 Briarcliff Clinical Archive):
+  Bone-olive archival dossier stock (#d8d7ce), silver-gelatin sanitarium corridor photograph,
+  crimson clinical file stamp, and Teha's personal ledger.
+-->
+<section id={ch.id} class="section about" data-tone="asylum" aria-labelledby="about-title" data-effect="fall-parallax">
+  <!-- quiet archival artifacts drifting slowly in the outer margins as you scroll -->
   <div class="fall" aria-hidden="true">
-    <span class="fall__item fall__item--glass" data-depth="0.85" data-spin="28"><Image src={coloratura.seaGlass} alt="" width={180} loading="lazy" decoding="async" /></span>
-    <span class="fall__item fall__item--coral" data-depth="0.6" data-spin="-22"><Image src={coloratura.coral} alt="" width={200} loading="lazy" decoding="async" /></span>
-    <span class="fall__item fall__item--fan" data-depth="1.05" data-spin="16"><Image src={coloratura.seaFan} alt="" width={210} loading="lazy" decoding="async" /></span>
+    <span class="fall__item fall__item--clip" data-depth="0.7" data-spin="18"><Image src={collage.paperclip} alt="" width={72} loading="lazy" decoding="async" /></span>
+    <span class="fall__item fall__item--key" data-depth="0.95" data-spin="-14"><Image src={ahs.skeletonKey} alt="" width={110} loading="lazy" decoding="async" /></span>
   </div>
   <div class="container">
     <SectionHead id="about-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={about.title} lead={about.card} />
 
     <div class="about__grid">
       <div class="about__specimen">
-        <figure class="lace" data-effect="reveal" data-effect-options='{"type":"settle"}'>
-          <div class="lace__window" style={`--water:url(${water.src})`}>
-            <span class="lace__specimen">
-              <Image class="lace__moth" src={coloratura.moonJelly} alt={about.sweetAlt} widths={[240, 420]} sizes="12rem" loading="lazy" decoding="async" />
-            </span>
+        <figure class="dossier" data-effect="reveal" data-effect-options='{"type":"settle"}'>
+          <span class="dossier__stamp" aria-hidden="true">FILE 1964</span>
+          <div class="dossier__window">
+            <Image
+              class="dossier__photo"
+              src={ahs.asylumCorridor}
+              alt={about.sweetAlt}
+              widths={[320, 560, 800]}
+              sizes="(max-width: 959px) 88vw, 25rem"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
-          <figcaption class="lace__caption">{about.sweet}</figcaption>
+          <figcaption class="dossier__caption">
+            <span class="dossier__meta">Exhibit 01 · Briarcliff Manor, 1964</span>
+            <span class="dossier__sub">{about.sweet}</span>
+          </figcaption>
         </figure>
         <MarginNote text={haunt.notes.about} tilt={-4} align="right" />
       </div>
@@ -70,14 +83,16 @@ const water = await getImage({ src: coloratura.waterDepth, width: 720, format: '
   .about {
     isolation: isolate;
     overflow: hidden;
-    background: var(--parchment);
+    background-color: var(--bg);
+    color: var(--fg);
     border-top: 1px solid var(--line);
   }
   .about > .container {
     position: relative;
     z-index: 2;
   }
-  /* ---- quiet editorial margin drift ---- */
+
+  /* ---- quiet editorial margin drift (muted archival silhouettes) ---- */
   .fall {
     position: absolute;
     inset: 0;
@@ -87,121 +102,114 @@ const water = await getImage({ src: coloratura.waterDepth, width: 720, format: '
   .fall__item {
     position: absolute;
     display: block;
-    opacity: 0.42;
+    opacity: 0.24;
   }
   .fall__item :global(img) {
     width: 100%;
     height: auto;
     mix-blend-mode: multiply;
   }
-  .fall__item--glass {
-    left: 2%;
-    top: 64%;
-    width: clamp(84px, 9vw, 138px);
-  }
-  .fall__item--coral {
-    right: 3%;
-    top: 18%;
-    width: clamp(92px, 10vw, 155px);
-    opacity: 0.36;
-  }
-  .fall__item--fan {
-    right: -1%;
-    bottom: 8%;
-    width: clamp(100px, 11vw, 175px);
+  .fall__item--clip {
+    left: 2.5%;
+    top: 66%;
+    width: clamp(34px, 3.6vw, 54px);
     opacity: 0.32;
   }
+  .fall__item--key {
+    right: 2.5%;
+    top: 20%;
+    width: clamp(54px, 5.5vw, 84px);
+    opacity: 0.18;
+    filter: grayscale(1) contrast(1.1);
+  }
   @media (max-width: 959px) {
-    .fall__item--glass,
-    .fall__item--fan {
+    .fall__item--clip,
+    .fall__item--key {
       display: none;
     }
-    .fall__item--coral {
-      right: 2%;
-      top: 10%;
-      width: 24vw;
-      opacity: 0.25;
-    }
   }
+
   .about__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
 
-  /* ---- museum passe-partout specimen plate ---- */
+  /* ---- 1964 Briarcliff silver-gelatin dossier plate ---- */
   .about__specimen {
     justify-self: start;
-    width: min(100%, 25rem);
+    width: min(100%, 26rem);
   }
-  .lace {
+  .dossier {
     position: relative;
     width: 100%;
     margin: 0;
-    padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1rem, 2.5vw, 1.5rem) clamp(1.2rem, 3vw, 1.65rem);
-    background: var(--card);
-    border: 1px solid rgb(18 35 48 / 0.14);
-    box-shadow: 0 22px 44px -24px rgb(18 35 48 / 0.22);
+    padding: clamp(1rem, 2.4vw, 1.45rem) clamp(1rem, 2.4vw, 1.45rem) clamp(1.15rem, 2.8vw, 1.55rem);
+    background: var(--card-bg);
+    border: 1px solid rgb(23 24 22 / 0.22);
+    box-shadow: 0 22px 42px -26px rgb(17 16 14 / 0.34);
     display: grid;
     gap: var(--space-3);
   }
-  .lace__window {
+  .dossier__stamp {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    z-index: 2;
+    padding: 0.22rem 0.55rem;
+    border: 1.5px solid var(--oxblood);
+    background: rgb(229 228 220 / 0.92);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: var(--oxblood);
+    rotate: 2.5deg;
+    pointer-events: none;
+  }
+  .dossier__window {
     position: relative;
     aspect-ratio: 4 / 5;
-    display: grid;
-    place-items: center;
-    padding: 12% 16%;
     overflow: hidden;
-    background: var(--water) center / cover no-repeat, var(--sage);
-    border: 1px solid rgb(18 35 48 / 0.12);
+    background: #171816;
+    border: 1px solid rgb(23 24 22 / 0.18);
   }
-  .lace__specimen {
-    position: relative;
-    display: block;
-    width: 68%;
-  }
-  .lace__moth {
+  .dossier__photo {
     display: block;
     width: 100%;
-    height: auto;
-    filter: url(#jelly-drift) drop-shadow(0 14px 20px rgb(6 18 28 / 0.38));
-    transform-origin: 50% 35%;
-    animation: jelly-float 11s ease-in-out infinite;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.08) sepia(0.08);
   }
-  @keyframes jelly-float {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) rotate(-0.8deg);
-    }
-    50% {
-      transform: translate3d(0, -8px, 0) rotate(1.1deg);
-    }
+  .dossier__caption {
+    display: grid;
+    gap: 0.28rem;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .lace__moth {
-      animation: none;
-      filter: drop-shadow(0 14px 20px rgb(6 18 28 / 0.38));
-    }
+  .dossier__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--oxblood);
   }
-  .lace__caption {
-    font-family: var(--font-display);
+  .dossier__sub {
+    font-family: var(--font-body);
     font-style: italic;
-    font-size: 1.05rem;
+    font-size: 0.98rem;
     line-height: 1.45;
-    text-align: center;
-    color: var(--ink-muted);
+    color: var(--fg-muted);
   }
 
   .about__facts {
     margin-top: var(--space-6);
   }
   .about__facts a {
-    color: var(--ink);
+    color: var(--fg);
   }
   .about__warning {
     margin-top: var(--space-4);
     font-style: italic;
-    color: var(--muted);
+    color: var(--fg-muted);
   }
 
   @media (min-width: 960px) {
@@ -216,3 +224,4 @@ const water = await getImage({ src: coloratura.waterDepth, width: 720, format: '
     }
   }
 </style>
+

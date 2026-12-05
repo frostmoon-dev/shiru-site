@@ -1,20 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import { coloratura } from '../content/photos';
+import { ahs } from '../content/photos';
 import { notFound } from '../content/site';
 ---
 
 <Base title={notFound.title} description={notFound.body} noindex>
-  <section class="section lost" data-tone="void" aria-labelledby="lost-title">
+  <section class="section lost" data-tone="hotel" aria-labelledby="lost-title">
     <div class="container lost__grid">
       <header class="section-head">
-        <p class="kicker">Case No. ? · Missing</p>
+        <p class="kicker">{notFound.label}</p>
         <h1 id="lost-title" class="display-2" data-effect="ghost-title">{notFound.title}</h1>
         <p class="lead">{notFound.body}</p>
         <p><a class="btn btn--solid" href="/">{notFound.back}</a></p>
       </header>
-      <div class="lost__watch" aria-hidden="true"><Image src={coloratura.seaGlass} alt="" width={340} loading="eager" decoding="async" /></div>
+      <div class="lost__key" aria-hidden="true">
+        <Image src={ahs.hotelKey64} alt="" width={340} loading="eager" decoding="async" />
+      </div>
     </div>
   </section>
 </Base>
@@ -24,7 +26,8 @@ import { notFound } from '../content/site';
     min-height: 100svh;
     display: grid;
     align-items: center;
-    background: var(--parchment);
+    background: var(--bg);
+    color: var(--fg);
   }
   .lost__grid {
     display: grid;
@@ -33,14 +36,15 @@ import { notFound } from '../content/site';
   .lost__grid::before {
     grid-column: 1 / -1;
   }
-  .lost__watch {
+  .lost__key {
     justify-self: center;
-    width: clamp(180px, 24vw, 310px);
+    width: clamp(190px, 24vw, 310px);
   }
-  .lost__watch :global(img) {
+  .lost__key :global(img) {
     width: 100%;
     height: auto;
-    mix-blend-mode: multiply;
+    rotate: -8deg;
+    filter: drop-shadow(0 24px 36px rgb(0 0 0 / 0.72));
   }
   @media (min-width: 960px) {
     .lost__grid {

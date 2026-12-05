@@ -1,15 +1,15 @@
 import type { EffectEnv, EffectFactory } from '../types';
 
 /**
- * Quiet coastal 35mm film dust (Coloratura monograph):
- * whisper-faint paper & sea-mist specks in muted indigo-slate drifting slowly across sunlit linen.
+ * Quiet 35mm analog cinema dust (AHS Anthology):
+ * whisper-faint silver-ash & warm parchment specks drifting slowly across archival plates.
  * Reduced motion: one still frame. Low power: fewer specks, 8 fps.
  */
 const PALETTE = [
-  '18, 35, 48',  // ai-zome indigo ink
-  '22, 90, 107', // ao-midori sea slate
-  '72, 96, 109', // coastal slate
-  '141, 110, 73', // warm sand-ochre
+  '235, 229, 216', // warm silver bone
+  '198, 188, 170', // aged parchment ash
+  '164, 144, 110', // tarnished brass dust
+  '120, 112, 102', // charcoal dust
 ] as const;
 
 const filmDust: EffectFactory = () => {

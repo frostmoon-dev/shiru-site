@@ -35,20 +35,39 @@ export default defineConfig({
   prefetch: false,
   fonts: [
     {
-      // Body text & museum index labels: Jost (Owen Earl / Indestructible Type, SIL OFL 1.1).
-      // Futura-proportioned geometric clarity that mirrors Japanese gallery monographs and pairs
-      // effortlessly with high-contrast Cormorant Garamond headings.
+      // Display face: Federo (Olexa Volochay, SIL OFL) — digital revival of Jakob Erbar's 1909
+      // Art Nouveau Feder-Grotesk, echoing Charles Rennie Mackintosh's elongated architectural lettering.
       provider: fontProviders.google(),
-      name: 'Jost',
+      name: 'Federo',
+      cssVariable: '--font-display',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      // Reading body & italic leads: Newsreader (Production Type, SIL OFL) — calm literary
+      // cinema serif built for long-form screen reading.
+      provider: fontProviders.google(),
+      name: 'Newsreader',
       cssVariable: '--font-body',
       weights: [400, 500, 600],
       styles: ['normal', 'italic'],
       subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+      fallbacks: ['Georgia', 'serif'],
     },
     {
-      // The handwriting in the margins (personal page only): La Belle Aurore by Kimberly Geswein,
-      // SIL OFL 1.1. Only downloaded when a note is actually on the page.
+      // Dossier metadata, season numerals & archival stamps: IBM Plex Mono (SIL OFL).
+      provider: fontProviders.google(),
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-mono',
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
+    {
+      // Pencil marginalia in the edges (personal page only): La Belle Aurore (SIL OFL).
       provider: fontProviders.google(),
       name: 'La Belle Aurore',
       cssVariable: '--font-hand',
@@ -56,17 +75,6 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['cursive'],
-    },
-    {
-      // Display face: Cormorant Garamond — delicate hairline serif echoing Italian operatic
-      // Coloratura libretti and Japanese fine-art exhibition monographs.
-      provider: fontProviders.google(),
-      name: 'Cormorant Garamond',
-      cssVariable: '--font-display',
-      weights: [300, 400, 500],
-      styles: ['normal', 'italic'],
-      subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Georgia', 'serif'],
     },
   ],
   vite: {

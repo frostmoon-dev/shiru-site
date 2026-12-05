@@ -43,6 +43,13 @@ import seaFan from '../assets/coloratura/sea-fan.png';
 import seaGlass from '../assets/coloratura/sea-glass.png';
 import seahorse from '../assets/coloratura/seahorse.png';
 
+import murderHouse from '../assets/ahs/murder-house.jpg';
+import asylumCorridor from '../assets/ahs/asylum-corridor.jpg';
+import covenIronwork from '../assets/ahs/coven-ironwork.png';
+import covenMoth from '../assets/ahs/coven-moth.png';
+import skeletonKey from '../assets/ahs/skeleton-key.png';
+import hotelKey64 from '../assets/ahs/hotel-key-64.png';
+
 export const introPhotos = { 'intro-1': intro1, 'intro-2': intro2, 'intro-3': intro3, 'intro-4': intro4, 'intro-5': intro5 } as const;
 
 /** Cut-outs supplied by Teha (Canva collage sheets), cut apart by scripts/ (see README). */
@@ -57,3 +64,6 @@ export const design = { lace, gingham, pocketWatch } as const;
 
 /** Bespoke Coloratura (Ichiko Aoba / Luminescent Creatures) editorial photography & marine specimens. */
 export const coloratura = { seaPlate, waterDepth, coral, moonJelly, seaFan, seaGlass, seahorse } as const;
+
+/** Bespoke American Horror Story Anthology archival photography, engravings & artifacts. */
+export const ahs = { murderHouse, asylumCorridor, covenIronwork, covenMoth, skeletonKey, hotelKey64 } as const;

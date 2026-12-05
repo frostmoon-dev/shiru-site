@@ -42,16 +42,16 @@ const heroEntrance: EffectFactory = () => {
             { y: 0, scale: 1, duration: 1.35, ease: 'power3.out', clearProps: 'transform' },
             0.12,
           )
-          .from(el.querySelector('.hero__hand'), { yPercent: 18, opacity: 0, duration: 1.7, ease: 'power2.out' }, 0.55)
+          .from(el.querySelector('.hero__key'), { yPercent: 14, opacity: 0, duration: 1.5, ease: 'power2.out', clearProps: 'transform,opacity' }, 0.45)
           .fromTo(el.querySelector('.hero__tagline'), { ...wipe, y: 8 }, { ...wiped, y: 0, duration: 1.1, ease: 'power2.inOut' }, 1.2)
           .fromTo(el.querySelector('.hero__cta'), { ...wipe }, { ...wiped, duration: 0.8, ease: 'power2.inOut' }, 1.75);
         const menu = q('.dock__btn');
         if (menu && document.documentElement.classList.contains('at-hero'))
-          tl.from(menu.querySelector('.dock__eye'), { y: 14, opacity: 0, duration: 0.6, ease: 'back.out(2.2)', clearProps: 'transform,opacity' }, 1.6).fromTo(
+          tl.from(menu.querySelector('.dock__key-badge'), { y: 12, opacity: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity' }, 1.55).fromTo(
             menu.querySelector('.dock__label'),
             { ...wipe },
-            { ...wiped, duration: 0.6, ease: 'power2.inOut' },
-            2,
+            { ...wiped, duration: 0.55, ease: 'power2.inOut' },
+            1.85,
           );
         tl.eventCallback('onComplete', () => show(el));
       };

@@ -114,7 +114,7 @@ function Book({ open, turn, duration, onReady }: Omit<Props, 'aspect' | 'onLost'
     };
   }, [turn, duration, uniforms, invalidate]);
 
-  const brass = <meshStandardMaterial color="#b9a079" metalness={0.45} roughness={0.42} />; // quiet brushed sand-brass
+  const brass = <meshStandardMaterial color="#c9a66b" metalness={0.55} roughness={0.38} />; // tarnished Art Deco brass
   const corners: [number, number, number][] = [
     [PAGE_W + 0.01, PAGE_H / 2 + 0.01, Math.PI],
     [PAGE_W + 0.01, -PAGE_H / 2 - 0.01, Math.PI / 2],
@@ -124,11 +124,11 @@ function Book({ open, turn, duration, onReady }: Omit<Props, 'aspect' | 'onLost'
     <group ref={root} position={[-PAGE_W / 2, 0, 0]} rotation={[-0.16, 0.32, 0]}>
       {/* back board + right-hand page block */}
       <RoundedBox args={[PAGE_W + 0.04, PAGE_H + 0.06, T]} radius={0.02} position={[PAGE_W / 2, 0, -BLOCK - T / 2]}>
-        <meshStandardMaterial color="#163746" roughness={0.86} />
+        <meshStandardMaterial color="#161412" roughness={0.84} />
       </RoundedBox>
       <mesh position={[PAGE_W / 2 - 0.01, 0, -BLOCK / 2]}>
         <boxGeometry args={[PAGE_W - 0.02, PAGE_H - 0.03, BLOCK]} />
-        <meshLambertMaterial color="#eeede7" />
+        <meshLambertMaterial color="#ece5d6" />
       </mesh>
       <mesh position={[PAGE_W / 2, 0, 0.001]}>
         <planeGeometry args={[PAGE_W - 0.02, PAGE_H - 0.03]} />
@@ -137,7 +137,7 @@ function Book({ open, turn, duration, onReady }: Omit<Props, 'aspect' | 'onLost'
       {/* spine */}
       <mesh position={[-0.01, 0, -BLOCK / 2]}>
         <boxGeometry args={[0.04, PAGE_H + 0.06, BLOCK + T * 2]} />
-        <meshStandardMaterial color="#0f2936" roughness={0.84} />
+        <meshStandardMaterial color="#0e0c0a" roughness={0.86} />
       </mesh>
 
       {/* front cover, hinged at the spine; carries the read pages on its inside */}
@@ -146,7 +146,7 @@ function Book({ open, turn, duration, onReady }: Omit<Props, 'aspect' | 'onLost'
           {/* plain box: its UVs are 0–1 per face, so the tooled cover art lands where it should */}
           <mesh position={[PAGE_W / 2, 0, 0]}>
             <boxGeometry args={[PAGE_W + 0.04, PAGE_H + 0.06, T]} />
-            <meshStandardMaterial map={tex.leather} bumpMap={tex.emboss} bumpScale={3.5} roughness={0.78} />
+            <meshStandardMaterial map={tex.leather} bumpMap={tex.emboss} bumpScale={3.5} roughness={0.76} />
           </mesh>
           {corners.map(([x, y, r], i) => (
             <mesh key={i} position={[x, y, T / 2 + 0.003]} rotation={[0, 0, r]}>
@@ -199,10 +199,10 @@ export default function GrimoireScene({ open, turn, aspect, duration, onLost, on
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} />
       <CameraFit aspect={aspect} />
-      {/* soft natural gallery daylight, zero neon rim glow */}
-      <ambientLight intensity={1.15} color="#f2f1eb" />
-      <directionalLight position={[-2.5, 3, 4]} intensity={1.95} color="#fffdf8" />
-      <directionalLight position={[3, -2, 2]} intensity={0.45} color="#d4e2e5" />
+      {/* warm tungsten chiaroscuro gallery lighting — zero neon rim glow */}
+      <ambientLight intensity={1.05} color="#ebe3d5" />
+      <directionalLight position={[-2.5, 3, 4]} intensity={2.15} color="#fff4e0" />
+      <directionalLight position={[3, -2, 2]} intensity={0.55} color="#c9b394" />
       <Book open={open} turn={turn} duration={duration} onReady={onReady} />
     </Canvas>
   );
