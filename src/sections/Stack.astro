@@ -54,7 +54,7 @@ const ch = chapters.find((c) => c.id === 'stack')!;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
-    padding-block: var(--space-4);
+    padding-block: var(--space-5);
     border-bottom: 1px solid var(--line);
   }
   .shelf__label {
@@ -66,27 +66,27 @@ const ch = chapters.find((c) => c.id === 'stack')!;
     flex: none;
     display: grid;
     place-items: center;
-    width: 3.1rem;
-    height: 3.1rem;
+    width: 3rem;
+    height: 3rem;
     font-family: var(--font-display);
     font-weight: 400;
     font-size: var(--step-2);
     line-height: 1;
     color: var(--oxblood);
-    background: var(--card-bg);
-    border: 1px solid rgb(17 16 15 / 0.28);
+    background: transparent;
+    border: 1px solid rgb(17 16 15 / 0.24);
     transition:
       color var(--dur-base) var(--ease-out),
       border-color var(--dur-base) var(--ease-out),
       background var(--dur-base) var(--ease-out);
   }
   .shelf__name {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 400;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    line-height: 1.08;
+    font-family: var(--font-body);
+    font-size: clamp(1.3rem, 1.12rem + 0.55vw, 1.65rem);
+    font-weight: 500;
+    letter-spacing: -0.014em;
+    text-transform: none;
+    line-height: 1.18;
     color: var(--fg);
   }
   .shelf__note {
@@ -95,25 +95,29 @@ const ch = chapters.find((c) => c.id === 'stack')!;
     font-style: italic;
     color: var(--fg-muted);
   }
+  /* inline editorial index separated by hairline oxblood slashes — zero box-pill clutter */
   .shelf__items {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-1);
+    align-items: baseline;
+    gap: 0.45rem 0;
     list-style: none;
     padding: 0;
     margin: 0;
   }
   .shelf__items li {
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid rgb(17 16 15 / 0.24);
-    background: var(--card-bg);
+    display: inline-flex;
+    align-items: baseline;
     color: var(--fg);
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    transition:
-      translate var(--dur-base) var(--ease-out) calc(var(--n) * 28ms),
-      border-color var(--dur-base) var(--ease-out);
+    font-size: 0.84rem;
+    letter-spacing: 0.01em;
+    transition: color var(--dur-quick) var(--ease-out);
+  }
+  .shelf__items li:not(:last-child)::after {
+    content: '/';
+    margin-inline: 0.7rem;
+    color: rgb(143 31 27 / 0.55);
   }
   .shelf:hover .shelf__mark {
     color: #f1eee6;
@@ -121,8 +125,7 @@ const ch = chapters.find((c) => c.id === 'stack')!;
     border-color: #11100f;
   }
   .shelf:hover .shelf__items li {
-    translate: 0 -2px;
-    border-color: var(--oxblood);
+    color: #000000;
   }
   @media (min-width: 960px) {
     .shelf {

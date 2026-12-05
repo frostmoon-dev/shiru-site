@@ -14,10 +14,9 @@ const ch = chapters.find((c) => c.id === 'rabbit-hole')!;
   crimson clinical file stamp, and Teha's personal ledger.
 -->
 <section id={ch.id} class="section about" data-tone="asylum" aria-labelledby="about-title" data-effect="fall-parallax">
-  <!-- quiet archival artifacts drifting slowly in the outer margins as you scroll -->
+  <!-- quiet archival paperclip drifting slowly in the outer margin as you scroll -->
   <div class="fall" aria-hidden="true">
     <span class="fall__item fall__item--clip" data-depth="0.7" data-spin="18"><Image src={collage.paperclip} alt="" width={72} loading="lazy" decoding="async" /></span>
-    <span class="fall__item fall__item--key" data-depth="0.95" data-spin="-14"><Image src={ahs.skeletonKey} alt="" width={110} loading="lazy" decoding="async" /></span>
   </div>
   <div class="container">
     <SectionHead id="about-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={about.title} lead={about.card} />

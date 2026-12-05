@@ -48,11 +48,11 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const numbered = (list: Omit<Chapter, 'numeral'>[]): Chapter[] => list.map((c, i) => ({ ...c, numeral: NUMERALS[i]! }));
 
 /** Chapters of the personal anthology: each chapter channels an AHS season. */
-export const homeChapters: Chapter[] = numbered([
-  { id: 'rabbit-hole', label: 'Season II · Asylum', title: 'Admitted after dark' },
-  { id: 'curiosities', label: 'Season III · Coven', title: 'The seven wonders' },
-  { id: 'tea', label: 'Season V · Hotel', title: 'Check in after midnight' },
-]);
+export const homeChapters: Chapter[] = [
+  { id: 'rabbit-hole', numeral: 'II', label: 'Season II · Asylum', title: 'Ward notes' },
+  { id: 'curiosities', numeral: 'III', label: 'Season III · Coven', title: 'The seven wonders' },
+  { id: 'tea', numeral: 'V', label: 'Season V · Hotel', title: 'Check in after midnight' },
+];
 
 /** Chapters of the work dossier. */
 export const workChapters: Chapter[] = numbered([
@@ -125,17 +125,17 @@ export const hero = {
 };
 
 export const about = {
-  title: 'Admitted after dark',
+  title: 'Ward notes',
   /** Lead under the title. */
   card: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
-  sweet: 'Exhibit 01 · Briarcliff Manor, 1964.',
+  sweet: 'Archival corridor plate. Note the single chair left at the end of the hall.',
   sweetAlt: 'Archival 1964 black-and-white photograph of an empty brick sanitarium arched corridor.',
   body: [
     'By day, I’m an ERP developer. I spend my time shaping business logic, extending existing systems, and bringing new functionality into existence. I have a particular fondness for starting with a requirement, following its logic, and turning an idea into something tangible. There’s a certain pleasure in creating order where there was once only possibility.',
     'By night, I tend to wander a little further into my own imagination. I have a habit of collecting interests, entertaining peculiar ideas, and turning passing thoughts into projects. Some become websites, some become experiments, and others remain little fragments of something I haven’t quite figured out yet. I enjoy the process of bringing an idea into existence, even if I occasionally leave a trail of unfinished things behind me.',
   ],
   facts: [
-    { term: 'Hours', detail: 'Mostly after dark' },
+    { term: 'Hours', detail: 'Late nights, quiet rooms' },
     { term: 'Lives in', detail: 'Malaysia' },
     { term: 'Curiosities', detail: 'An unreasonable number' },
     { term: 'By day', detail: 'ERP developer · open the dossier', href: '/work/' },
@@ -546,7 +546,7 @@ export const grimoire = {
       title: 'The next door',
       when: 'Feb 2026 – present',
       date: '2026-02',
-      excerpt: 'D365 F&O Associate Developer at LOGISTEED. X++ and SSRS, still after dark.',
+      excerpt: 'D365 F&O Associate Developer at LOGISTEED. X++ and SSRS, same craft, new floor.',
       body: [
         'D365 F&O Associate Developer at LOGISTEED Solutions Asia-Pacific Sdn. Bhd., Bandar Baru Bangi, since February 2026 (hybrid).',
         'X++ and SQL Server Reporting Services: the same craft, a new house.',
@@ -557,9 +557,9 @@ export const grimoire = {
 
 export const tea = {
   title: 'Check in after midnight',
-  intro: 'Room 64 is open. Leave a message at the front desk — replies arrive after dark.',
-  sealHint: 'Break the wax seal',
-  sealLabel: 'Break the wax seal and open the envelope',
+  intro: 'Room 64 is open. Leave a note with the night clerk.',
+  sealHint: 'Turn the Room 64 key',
+  sealLabel: 'Turn the Room 64 key to open the front-desk dispatch',
   closeEnvelope: 'Fold the letter away',
   formTitle: 'Leave a dispatch',
   fields: {
@@ -573,7 +573,7 @@ export const tea = {
   /** Shown under the button when the form falls back to the visitor's mail app. */
   submitMailtoNote: 'Opens your mail app with the dispatch ready.',
   sending: 'Sending to the front desk…',
-  success: 'Received at Room 64. I’ll reply after dark.',
+  success: 'Logged at the front desk. Expect a reply by morning.',
   successMailto: 'Your mail app should be open with the dispatch ready. Press send there and it will reach the desk.',
   error: (email: string) => `The dispatch went missing. Try again, or email me directly at ${email}.`,
   /** The personal contact list. */
