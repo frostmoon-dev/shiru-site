@@ -80,21 +80,20 @@ src/
   content/site.ts      all copy
   styles/global.css    colours (.night personal, .dawn work), type, the button
   lib/water.ts         the water: surface, inside, and the view back up (soft pass, then a sharp one at full resolution)
-  lib/shore.ts         the beach at /shore/: tide, lighthouse, and sand that can be written on; no pictures, all drawn
-  lib/crossing.ts      the way between the water and the shore (links marked data-cross)
   lib/waterline.ts     the line between day and night, as a string of water
   lib/sound.ts         the underwater hum, the drips, and the switch for the site's sound
   components/          Title (letters that surface), Reflection (type turned over in water), Nav, Icon
   sections/            personal: Hero, Waterline, Deep, Letter; work: WorkTop, Record, Stack, History, Letter; Footer
-  assets/water/        Teha's cut-outs, drowned
-  pages/               index, [...work] (/work/), [...shore] (/shore/), movements/[slug], 404, robots.txt, site.webmanifest
+  assets/source/       original film-style source artwork for the current theme
+  assets/water/        processed underwater specimens used on the site
+  pages/               index, [...work] (/work/), movements/[slug], 404, robots.txt, site.webmanifest
 scripts/
-  art/drown.py         regenerates src/assets/water from the original cut-outs
+  art/drown.py         regenerates src/assets/water from src/assets/source (pure Pillow)
   make-brand.mjs       regenerates the social cards and icons from the running site
   check.mjs, shots.mjs tests and screenshots
 ```
 
-To change a hobby's picture, point its entry in `scripts/art/drown.py` at another cut-out in `src/assets/collage/`
+To change a specimen, replace its file in `src/assets/source/` (or add an entry in `scripts/art/drown.py`)
 and run `python3 scripts/art/drown.py`.
 
 ## Checks
@@ -128,5 +127,5 @@ IM Fell Double Pica (digitally reproduced by Igino Marini, www.iginomarini.com) 
 
 ## Left over from earlier themes
 
-`src/assets/` (apart from `collage/`, `coloratura/sea-fan.png`, `cv/`, `water/` and the fonts above), `public/media/sfx/`, `public/fonts/` and `design/canva/`
+`src/assets/` (apart from `source/`, `water/`, `cv/`, and the fonts above), `public/media/sfx/`, `public/fonts/` and `design/canva/`
 hold artwork from earlier versions. The site doesn't use it.

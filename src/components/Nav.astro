@@ -1,15 +1,15 @@
 ---
-import { homeChapters, shore, ui, work, workChapters } from '../content/site';
+import { homeChapters, ui, work, workChapters } from '../content/site';
 import { workPath } from '../lib/mode';
 
 interface Props {
-  page: 'home' | 'work' | 'shore' | 'other';
+  page: 'home' | 'work' | 'other';
 }
 const { page } = Astro.props;
 const isWork = page === 'work';
 const base = isWork ? workPath : '/';
-const links = Object.values(isWork ? workChapters : homeChapters).map((c) => ({ href: `${base}#${c.id}`, label: c.nav, id: c.id, cross: false }));
-if (page === 'home') links.push({ href: workPath, label: 'Work', id: '', cross: false }, { href: '/shore/', label: shore.nav, id: '', cross: true });
+const links = Object.values(isWork ? workChapters : homeChapters).map((c) => ({ href: `${base}#${c.id}`, label: c.nav, id: c.id }));
+if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
 ---
 
 <header class="bar" data-bar>
@@ -20,7 +20,7 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '', cross: 
       {
         links.map((l) => (
           <li>
-            <a href={l.href} data-to={l.id || undefined} data-cross={l.cross || undefined}>
+            <a href={l.href} data-to={l.id || undefined}>
               {l.label}
             </a>
           </li>
@@ -28,13 +28,12 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '', cross: 
       }
     </ul>
   </nav>
-  {(page === 'home' || page === 'shore') && <button class="bar__sound" type="button" aria-pressed="false" data-js data-sound data-on={ui.soundOn} data-off={ui.soundOff}>{ui.soundOff}</button>}
+  {page === 'home' && <button class="bar__sound" type="button" aria-pressed="false" data-js data-sound data-on={ui.soundOn} data-off={ui.soundOff}>{ui.soundOff}</button>}
   <span class="bar__blood" aria-hidden="true"></span>
 </header>
 
 <script>
-  import '../lib/crossing';
-  import { carry, onSoundChange, setSound, soundOn } from '../lib/sound';
+  import { onSoundChange, setSound, soundOn } from '../lib/sound';
 
   const bar = document.querySelector<HTMLElement>('[data-bar]')!;
 
@@ -47,8 +46,6 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '', cross: 
       b.textContent = (soundOn() ? b.dataset.on : b.dataset.off) ?? '';
     }),
   );
-
-  carry.unpack();
 
   // The bar steps aside while you go down, and comes back when you turn around.
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];

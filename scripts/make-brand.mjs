@@ -23,13 +23,13 @@ await Promise.all([
 ]);
 
 // One white rose on black water, with a little red under it.
-const roses = `data:image/webp;base64,${readFileSync(new URL('../src/assets/water/roses.webp', import.meta.url)).toString('base64')}`;
+const roses = `data:image/webp;base64,${readFileSync(new URL('../src/assets/water/roses-1.webp', import.meta.url)).toString('base64')}`;
 for (const [size, out] of [[32, 'favicon-32'], [180, 'apple-touch-icon'], [192, 'icon-192'], [512, 'icon-512']]) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
-  // the middle rose of the three: centre (465, 165) of 900 x 502, about 330 across
-  const k = (size * 0.86) / 330;
+  // upper-right rose of the three: centre (377, 146) of 571 x 541, about 270 across
+  const k = (size * 0.86) / 270;
   await page.setContent(`<body style="margin:0;overflow:hidden;background:radial-gradient(circle at 60% 70%, #8c1020, #2a070d 48%, #060c0e 72%)">
-    <div style="position:absolute;inset:0;background:url(${roses}) ${size / 2 - 465 * k}px ${size / 2 - 168 * k}px / ${900 * k}px auto no-repeat;clip-path:circle(43% at 50% 50%);filter:saturate(.7) contrast(1.08)"></div>`);
+    <div style="position:absolute;inset:0;background:url(${roses}) ${size / 2 - 377 * k}px ${size / 2 - 146 * k}px / ${571 * k}px auto no-repeat;clip-path:circle(43% at 50% 50%);filter:saturate(.7) contrast(1.08)"></div>`);
   await page.waitForTimeout(200);
   await page.screenshot({ path: `public/${out}.png` });
   await page.close();

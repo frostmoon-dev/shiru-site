@@ -75,20 +75,6 @@ export const hero = {
   listening: 'Back to silence',
 };
 
-/** The beach above the water (/shore/). */
-export const shore = {
-  name: 'The shore',
-  title: 'Some things come back with the tide.',
-  lead: 'Write in the sand. The sea will read it, and then it will be gone.',
-  back: 'Go back under',
-  /** The ways up to it: from the opening, from the bottom, and in the menu. */
-  rise: 'Rise to the shore',
-  up: 'Or all the way up, to the shore',
-  nav: 'Shore',
-  /** Writing without a pointer. */
-  write: { label: 'A word for the sand', hint: 'A word', button: 'Write it', done: (word: string) => `“${word}” is in the sand.` },
-};
-
 export const about = {
   /** Lead under the title. */
   lead: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
@@ -150,7 +136,7 @@ export const record = {
 export type Curiosity = {
   id: string;
   title: string;
-  /** A drowned cut-out in src/assets/water (made from Teha's own by scripts/art/drown.py). */
+  /** A drowned specimen in src/assets/water (processed from src/assets/source by scripts/art/drown.py). */
   image: string;
   body: string;
   items?: string[];
