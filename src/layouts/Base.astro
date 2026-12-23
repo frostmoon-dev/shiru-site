@@ -1,27 +1,23 @@
 ---
-import { ClientRouter } from 'astro:transitions';
-import { Font } from 'astro:assets';
 import '../styles/global.css';
+import imbue from '../assets/fonts/imbue.woff2?url';
+import schibsted from '../assets/fonts/schibsted.woff2?url';
+import Nav from '../components/Nav.astro';
 import { site, ui, work } from '../content/site';
 import { isWorkSite } from '../lib/mode';
-import HeadInline from '../components/HeadInline.astro';
-import SiteNav from '../components/SiteNav.astro';
-import SvgDefs from '../components/SvgDefs.astro';
+import Footer from '../sections/Footer.astro';
 
 interface Props {
   title?: string;
   description?: string;
   /** "work" pages carry the professional identity (name, OG card) and never the personal one. */
   page?: 'home' | 'work' | 'other';
-  home?: boolean;
   /** Page ships no canonical (e.g. 404). */
   noindex?: boolean;
   ogImage?: string;
   ogImageAlt?: string;
 }
-const { page: pageProp, home: homeProp, title, noindex: noindexProp = false } = Astro.props;
-const page = pageProp ?? (homeProp ? 'home' : 'other');
-const home = page === 'home';
+const { page = 'other', title, noindex: noindexProp = false } = Astro.props;
 // Work pages, and every page of the work-only site, speak as the professional identity.
 const asWork = page === 'work' || isWorkSite;
 const id = asWork ? work : site;
@@ -46,8 +42,8 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#11100e" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#dbe2e2" />
+    <meta name="color-scheme" content="light" />
 
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -69,50 +65,44 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <meta name="twitter:image" content={ogUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Preload only what the first screen needs; the rest load on demand. -->
-    <Font cssVariable="--font-display" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
-    <Font cssVariable="--font-body" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
-    <Font cssVariable="--font-mono" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
-    {home && <Font cssVariable="--font-hand" />}
-
-    <HeadInline intro={home} />
-    <ClientRouter />
+    <link rel="preload" href={imbue} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={schibsted} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // A page transition can be cut short (a redirect, a quick second click). That is fine, not an error.
+      for (const type of ['pageswap', 'pagereveal'])
+        addEventListener(type, (e) => {
+          const t = e.viewTransition;
+          if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) p?.catch(() => {});
+        });
+    </script>
+    <noscript><style is:inline>[data-js] { display: none !important; }</style></noscript>
   </head>
   <body>
-    <a class="skip-link" href="#main">{ui.skip}</a>
-    <SvgDefs />
-    <SiteNav page={asWork ? 'work' : page} />
-    <slot name="intro" />
+    <a class="skip" href="#main">{ui.skip}</a>
+    <Nav page={asWork ? 'work' : page} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <slot name="footer" />
-
-    <div class="atmosphere" aria-hidden="true" data-effect="film-grain" data-effect-eager transition:persist="atmosphere">
-      <div class="atmosphere__grain"></div>
-      <canvas class="atmosphere__dust" data-effect="film-dust" data-effect-eager></canvas>
-      <div class="atmosphere__vignette"></div>
-    </div>
-
-    <script>
-      import { startEffects, stopEffects } from '../effects/runtime';
-      import { startSmoothScroll, ScrollTrigger } from '../lib/motion';
-      import { applyHints } from '../lib/hints';
-
-      startSmoothScroll();
-      // Register effects as soon as this module runs (before window load) so the intro starts
-      // on time; astro:page-load re-scans after every client-side navigation.
-      startEffects();
-      document.addEventListener('astro:page-load', () => {
-        applyHints();
-        startEffects();
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      });
-      document.addEventListener('astro:before-swap', () => {
-        stopEffects();
-        ScrollTrigger.getAll().forEach((t) => t.kill());
-      });
-    </script>
+    <Footer asWork={asWork} />
+    {
+      /* The way back from the work page, for visitors who came from the personal one in this tab. It is
+         never in the HTML of the page, and the work-only site leaves the script out entirely. */
+      page === 'work' && !isWorkSite && (
+        <script is:inline define:vars={{ label: ui.backHome }}>
+          try {
+            if (sessionStorage.getItem('site:from-home')) {
+              const li = document.createElement('li');
+              const a = document.createElement('a');
+              a.href = '/';
+              a.textContent = label;
+              li.append(a);
+              document.querySelector('[data-menu]').append(li);
+            }
+          } catch {}
+        </script>
+      )
+    }
   </body>
 </html>
 

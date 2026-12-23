@@ -1,8 +1,13 @@
 ---
-import { chapters, history, ui, type Job } from '../content/site';
-import SectionHead from '../components/SectionHead.astro';
+/**
+ * The career as a score. Time runs left to right; every chapter is a note held for as long as it
+ * lasted. Notes whose exact dates aren't on the record are dashed; the current one has no end.
+ */
+import StringLine from '../components/StringLine.astro';
+import Title from '../components/Title.astro';
+import { history, movements, workChapters, type Job, type Movement } from '../content/site';
 
-const ch = chapters.find((c) => c.id === 'history')!;
+const ch = workChapters.history;
 
 // Dates read like LinkedIn: "Feb 2022 – Feb 2023 · 1 yr 1 mo". Months count inclusively.
 // The current job's length is worked out when the site is built.
@@ -28,443 +33,303 @@ const length = (job: Job) => {
 };
 const span = (job: Job) =>
   job.end === job.start ? label(job.start) : `${label(job.start)} – ${job.end ? label(job.end) : history.present}`;
+
+const FIRST = 2016;
+const years = now.getFullYear() + 1 - FIRST;
+/** Position on the score, in percent. */
+const at = (ym: string, endOfMonth = false) => {
+  const { y, m } = parse(ym);
+  return (((y - FIRST) * 12 + m - (endOfMonth ? 0 : 1)) / (years * 12)) * 100;
+};
+const bar = ({ span: [a, b] }: Movement) => {
+  const left = at(a);
+  return `--x:${left.toFixed(2)}%;--len:${(at(b ?? nowYm, true) - left).toFixed(2)}%`;
+};
 ---
 
-<section id={ch.id} class="section history" data-tone="hotel" aria-labelledby="history-title">
-  <div class="container">
-    <SectionHead id="history-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={history.title} lead={history.lead} />
+<section id={ch.id} class="chapter mist history" data-ground="mist" data-chapter aria-labelledby="history-title">
+  <div class="wrap">
+    <Title id="history-title" text={ch.title} harmonic={ch.harmonic} />
+    <p class="lead history__lead">{history.lead}</p>
 
-    <div class="trail" data-effect="red-thread">
-      <span class="trail__thread" aria-hidden="true"><span class="trail__fill"></span></span>
-      <ol class="trail__list">
+    <div class="score" style={`--years:${years}`}>
+      <ol class="score__rows">
         {
-          history.jobs.map((job, i) => {
-            const current = !job.end;
-            return (
-              <li class:list={['job', i % 2 ? 'job--right' : 'job--left', current && 'job--current']}>
-                {/* the ghost year is drawn by CSS (content: attr), so it's decoration, not faint text */}
-                <span class="job__year" data-year={job.start.slice(0, 4)} aria-hidden="true" />
-                <span class="job__pin" aria-hidden="true" />
-                <article class="job__card" aria-labelledby={`job-${job.id}`}>
-                  <p class="job__when">
-                    {current && <span class="job__now">{history.now}</span>}
-                    <time datetime={job.start}>{span(job)}</time>
-                    <span aria-hidden="true"> · </span>
-                    <span>{length(job)}</span>
-                  </p>
-                  <h3 class="job__role" id={`job-${job.id}`}>
-                    {job.role}
-                  </h3>
-                  <p class="job__org">{job.org}</p>
-                  <p class="job__meta">
-                    {job.kind} · {job.place}
-                  </p>
-                  <p class="job__summary">{job.summary}</p>
-
-                  <details class="job__file">
-                    <summary>
-                      <span class="job__toggle-open">{history.open}</span>
-                      <span class="job__toggle-close">{history.close}</span>
-                      <svg class="job__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                        <path d="M5.5 9.2c2.3 2 4.4 4 6.5 6.3 2.2-2.4 4.3-4.4 6.6-6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                      </svg>
-                    </summary>
-                    <div class="job__body">
-                      <ul class="job__points">
-                        {job.points.map((p) => (
-                          <li>{p}</li>
-                        ))}
-                      </ul>
-                      {job.milestone && (
-                        <p class="job__milestone">
-                          <span class="job__milestone-when">{job.milestone.when}</span>
-                          {job.milestone.what}
-                        </p>
-                      )}
-                      {job.projects && (
-                        <>
-                          <p class="kicker job__sub">{history.projectsLabel}</p>
-                          <dl class="job__projects">
-                            {job.projects.map((p) => (
-                              <div>
-                                <dt>
-                                  {p.name} <span class="job__project-when">{p.when}</span>
-                                </dt>
-                                <dd>{p.what}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </>
-                      )}
-                      <p class="kicker job__sub">{history.skillsLabel}</p>
-                      <ul class="job__skills">
-                        {job.skills.map((k) => (
-                          <li>{k}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </details>
-                </article>
-              </li>
-            );
-          })
+          (movements.entries as Movement[]).map((m) => (
+            <li>
+              <a class="score__row" href={`/movements/${m.slug}/`}>
+                <span class="score__name">{m.title}</span>
+                <span class="score__when">{m.when}</span>
+                <span class="score__staff" aria-hidden="true">
+                  <span class:list={['score__note', m.loose && 'is-loose', !m.span[1] && 'is-open']} style={bar(m)} />
+                </span>
+              </a>
+            </li>
+          ))
         }
       </ol>
+      <p class="score__years" aria-hidden="true">
+        {Array.from({ length: years }, (_, i) => <span>{FIRST + i}</span>)}
+      </p>
     </div>
+
+    <h3 class="sub history__sub">{history.jobsTitle}</h3>
+    <ol class="jobs">
+      {
+        (history.jobs as Job[]).toReversed().map((job) => (
+          <li class="job">
+            <div>
+              <h4 class="job__role">{job.role}</h4>
+              <p class="job__org">{job.org}</p>
+              <p class="job__meta">
+                <time datetime={job.start}>{span(job)}</time> ({length(job)}). {job.kind}, {job.place.replace(' · ', ', ')}
+              </p>
+            </div>
+            <div>
+              <p class="job__summary">{job.summary}</p>
+              <details>
+                <summary>
+                  <span class="btn">
+                    {history.open}
+                    <span class="sr">: {job.role}, {job.org}</span>
+                    <StringLine />
+                  </span>
+                </summary>
+                <div class="job__body">
+                  <ul class="job__points">
+                    {job.points.map((p) => (
+                      <li>{p}</li>
+                    ))}
+                  </ul>
+                  {job.milestone && (
+                    <p>
+                      <strong>{job.milestone.when}.</strong> {job.milestone.what}
+                    </p>
+                  )}
+                  {job.projects && (
+                    <>
+                      <h5>{history.projectsLabel}</h5>
+                      <dl>
+                        {job.projects.map((p) => (
+                          <div>
+                            <dt>
+                              {p.name} <span>{p.when}</span>
+                            </dt>
+                            <dd>{p.what}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  )}
+                  <h5>{history.skillsLabel}</h5>
+                  <p>{job.skills.join(', ')}</p>
+                </div>
+              </details>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <style>
-  /* ---- the oxblood investigation thread on Hotel Cortez obsidian ---- */
-  .trail {
-    --thread-x: 1.25rem;
-    --pin: 11px;
-    position: relative;
+  .history__lead {
+    margin-top: clamp(1.75rem, 3vw, 3rem);
   }
-  .trail__thread {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--thread-x);
-    width: 1.5px;
-    translate: -50% 0;
-    background: rgb(237 230 214 / 0.14);
+  .score {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
   }
-  .trail__fill {
-    position: absolute;
-    inset: 0;
-    background: var(--blood-lit);
-    transform-origin: 50% 0;
-  }
-  .trail__list {
-    position: relative;
+  .score__row {
     display: grid;
-    gap: var(--space-7);
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding-block: 0.55rem;
+    text-decoration: none;
+  }
+  .score__name {
+    font: 420 1.75rem / 1.1 var(--display);
+    transition: font-weight 0.4s;
+  }
+  .score__when {
+    color: var(--soft);
+    font-size: var(--t-small);
+  }
+  .score__staff {
+    grid-column: 1 / -1;
+    position: relative;
+    height: 1.4rem;
+    background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+  }
+  .score__note {
+    position: absolute;
+    left: var(--x);
+    width: max(var(--len), 0.8rem);
+    top: calc(50% - 0.35rem);
+    height: 0.7rem;
+    border-radius: 0.35rem;
+    background: var(--ink);
+    transform-origin: left;
+    transition: background-color 0.2s;
+  }
+  .score__note.is-loose {
+    background: none;
+    border: 1.5px dashed var(--ink);
+  }
+  .score__note.is-open {
+    background: linear-gradient(90deg, var(--felt) 40%, transparent);
+    width: calc(100% - var(--x));
+  }
+  .score__row:is(:hover, :focus-visible) .score__name {
+    font-weight: 760;
+  }
+  .score__row:is(:hover, :focus-visible) .score__note:not(.is-open, .is-loose) {
+    background: var(--felt);
+  }
+  .score__row:is(:hover, :focus-visible) .score__note.is-loose {
+    border-color: var(--felt);
+  }
+  .score__years {
+    display: grid;
+    grid-template-columns: repeat(var(--years), 1fr);
+    margin-top: 0.75rem;
+    color: var(--soft);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 859px) {
+    .score__years span:nth-child(even) {
+      visibility: hidden;
+    }
+    .score__years span {
+      width: 0;
+    }
+  }
+  @media (min-width: 860px) {
+    .score__row {
+      grid-template-columns: 15rem 9.5rem 1fr;
+      align-items: center;
+      padding-block: 0.3rem;
+    }
+    .score__staff {
+      grid-column: auto;
+      height: 2.6rem;
+    }
+    .score__years {
+      margin-left: calc(24.5rem + 2rem);
+    }
+  }
+  /* each note is drawn as it comes into view */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .score__note {
+        animation: hold linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 32%;
+      }
+    }
+  }
+  @keyframes hold {
+    from {
+      scale: 0 1;
+    }
   }
 
-  /* ---- one job ---- */
+  .history__sub {
+    margin-top: clamp(4.5rem, 9vw, 8rem);
+  }
+  .jobs {
+    display: grid;
+    gap: clamp(3rem, 5vw, 4.5rem);
+    margin-top: 2.5rem;
+  }
   .job {
-    position: relative;
-    padding-left: calc(var(--thread-x) + var(--space-5));
-  }
-  .job__year::before {
-    content: attr(data-year);
-  }
-  .job__year {
-    display: block;
-    position: absolute;
-    top: -0.35em;
-    right: 0;
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(4.6rem, 2.8rem + 8vw, 9.6rem);
-    letter-spacing: 0.06em;
-    line-height: 1;
-    color: var(--fg);
-    opacity: 0.065;
-    pointer-events: none;
-    user-select: none;
-  }
-  .job__pin {
-    position: absolute;
-    top: calc(var(--space-4) + 0.35rem);
-    left: var(--thread-x);
-    width: var(--pin);
-    height: var(--pin);
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: var(--brass);
-    box-shadow: 0 0 0 3px var(--bg);
-    z-index: 1;
-  }
-  .job__pin::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 100%;
-    width: calc(var(--space-5) - var(--pin) / 2);
-    height: 1px;
-    background: rgb(201 166 107 / 0.45);
-    transform-origin: 0 50%;
-  }
-
-  .job__card {
-    position: relative;
-    padding: var(--space-4) var(--space-4) var(--space-3);
-    background: #1d1a17;
-    box-shadow:
-      inset 0 1px 0 rgb(255 248 235 / 0.09),
-      0 22px 42px -22px rgb(0 0 0 / 0.72);
-    border: 1px solid rgb(201 166 107 / 0.24);
-    transition:
-      border-color var(--dur-base) var(--ease-out),
-      translate var(--dur-base) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out);
-  }
-  .job:hover .job__card,
-  .job:focus-within .job__card {
-    border-color: rgb(201 166 107 / 0.54);
-    box-shadow:
-      inset 0 1px 0 rgb(255 248 235 / 0.14),
-      0 26px 46px -20px rgb(0 0 0 / 0.84);
-    translate: 0 -2px;
-  }
-  .job__when {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--space-1);
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--fg-muted);
-  }
-  .job__now {
-    padding: 2px var(--space-1);
-    margin-right: var(--space-half);
-    background: var(--blood);
-    color: #f1eee6;
+    display: grid;
+    gap: 1rem clamp(2.5rem, 6vw, 6rem);
   }
   .job__role {
-    margin-top: var(--space-2);
-    font-family: var(--font-body);
-    font-size: clamp(1.5rem, 1.25rem + 0.85vw, 2.05rem);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    text-transform: none;
-    line-height: 1.15;
-    color: var(--fg);
+    font-size: var(--t-lead);
+    line-height: 1.3;
   }
   .job__org {
-    margin-top: var(--space-2);
     font-weight: 600;
-    color: var(--fg);
   }
   .job__meta {
-    font-size: var(--text-small);
-    color: var(--fg-muted);
+    margin-top: 0.4rem;
+    color: var(--soft);
+    font-size: var(--t-small);
   }
   .job__summary {
-    margin-top: var(--space-3);
-    max-width: 52ch;
-    color: var(--text-body);
-    line-height: 1.65;
+    font-size: var(--t-lead);
+    line-height: 1.45;
+    max-width: 36em;
   }
-
-  /* ---- the file inside ---- */
-  .job__file {
-    margin-top: var(--space-3);
-    border-top: 1px solid var(--line);
-  }
-  .job__file summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--touch);
-    padding-top: var(--space-1);
+  summary {
+    width: fit-content;
+    margin-top: 0.5rem;
     list-style: none;
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--brass);
   }
-  .job__file summary::-webkit-details-marker {
+  summary::-webkit-details-marker {
     display: none;
   }
-  .job__file summary:hover .job__toggle-open,
-  .job__file summary:hover .job__toggle-close {
-    text-decoration: underline;
-    text-decoration-color: var(--brass);
-    text-underline-offset: 4px;
+  summary .btn::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
   }
-  .job__toggle-close,
-  .job__file[open] .job__toggle-open {
-    display: none;
+  details[open] summary .btn::before {
+    background: var(--felt);
+    border-color: var(--felt);
   }
-  .job__file[open] .job__toggle-close {
-    display: inline;
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.5s cubic-bezier(0.2, 0.7, 0.1, 1),
+      content-visibility 0.5s allow-discrete;
   }
-  .job__chev {
-    transition: rotate var(--dur-base) var(--ease-out);
-  }
-  .job__file[open] .job__chev {
-    rotate: 180deg;
+  details[open]::details-content {
+    height: auto;
   }
   .job__body {
-    padding: var(--space-2) 0 var(--space-2);
-    animation: file-in 0.45s var(--ease-out);
-  }
-  @keyframes file-in {
-    from {
-      opacity: 0;
-      translate: 0 -6px;
-    }
+    display: grid;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    max-width: 64ch;
   }
   .job__points {
     display: grid;
-    gap: var(--space-1);
+    gap: 0.5rem;
+    list-style: disc;
     padding-left: 1.1em;
-    margin: 0;
-    color: var(--text-body);
-    line-height: 1.65;
   }
-  .job__points li::marker {
-    color: var(--brass);
+  .job__body h5 {
+    font-size: 1em;
+    margin-top: 0.75rem;
   }
-  .job__milestone {
-    margin-top: var(--space-3);
-    padding-block: var(--space-2);
-    border-block: 1px solid rgb(201 166 107 / 0.3);
-    background: transparent;
-    color: var(--fg);
+  .job__body dl {
+    display: grid;
+    gap: 1.1rem;
   }
-  .job__milestone-when {
-    display: block;
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--brass);
-  }
-  .job__sub {
-    margin-top: var(--space-4);
-  }
-  .job__projects {
-    margin: var(--space-2) 0 0;
-    border-top: 1px solid var(--line);
-  }
-  .job__projects > div {
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--line);
-  }
-  .job__projects dt {
+  .job__body dt {
     font-weight: 600;
-    color: var(--fg);
   }
-  .job__project-when {
+  .job__body dt span {
+    color: var(--soft);
     font-weight: 400;
-    font-size: var(--text-small);
-    color: var(--fg-muted);
+    margin-left: 0.4em;
   }
-  .job__projects dd {
-    margin: var(--space-half) 0 0;
-    color: var(--text-body);
-    line-height: 1.6;
-  }
-  .job__skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    list-style: none;
-    padding: 0;
-    margin: var(--space-2) 0 0;
-  }
-  .job__skills li {
-    padding: var(--space-half) var(--space-1);
-    border: 1px solid rgb(201 166 107 / 0.28);
-    background: #141210;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--fg);
-  }
-
-  /* ---- the current job: subtle pulse ring ---- */
-  .job--current .job__pin::before {
-    content: '';
-    position: absolute;
-    inset: -5px;
-    border-radius: 50%;
-    border: 1px solid var(--blood-lit);
-    animation: pin-breathe 3.2s var(--ease-ink) infinite;
-  }
-  @keyframes pin-breathe {
-    0% {
-      scale: 0.75;
-      opacity: 0.7;
-    }
-    100% {
-      scale: 1.85;
-      opacity: 0;
-    }
-  }
-
-  /* ---- settling in as the thread arrives ---- */
-  :global(.trail.is-armed) .job:not(.is-lit) .job__pin {
-    background: #5c5346;
-    box-shadow: 0 0 0 3px var(--bg);
-  }
-  :global(.trail.is-armed) .job:not(.is-lit) .job__pin::after {
-    scale: 0 1;
-  }
-  :global(.trail.is-armed) .job:not(.is-lit) .job__card {
-    border-color: rgb(201 166 107 / 0.12);
-  }
-  .job.is-lit .job__pin::after {
-    transition: scale 0.45s var(--ease-out) 0.15s;
-  }
-
-  /* ---- wide screens: the thread down the middle, cards alternating ---- */
-  @media (min-width: 960px) {
-    .trail {
-      --thread-x: 50%;
-    }
-    .trail__list {
-      gap: var(--space-6);
-    }
+  @media (min-width: 860px) {
     .job {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: calc(var(--space-6) * 2);
-      padding-left: 0;
-    }
-    .job--left .job__card {
-      grid-column: 1;
-    }
-    .job--right .job__card {
-      grid-column: 2;
-    }
-    .job__year {
-      top: 0;
-    }
-    .job--left .job__year {
-      left: calc(50% + var(--space-6));
-      right: auto;
-    }
-    .job--right .job__year {
-      right: calc(50% + var(--space-6));
-      left: auto;
-      text-align: right;
-    }
-    .job__pin::after {
-      width: calc(var(--space-6) - var(--pin) / 2);
-    }
-    /* left cards: the string runs leftwards from the pin */
-    .job--left .job__pin::after {
-      left: auto;
-      right: 100%;
-      transform-origin: 100% 50%;
+      grid-template-columns: 1fr 1.6fr;
     }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    .job.is-lit .job__pin,
-    .job.is-lit .job__card,
-    .job--current .job__pin::before,
-    .job__body {
-      animation: none;
-    }
-    .job__card,
-    .job__chev {
+    details::details-content {
       transition: none;
     }
   }

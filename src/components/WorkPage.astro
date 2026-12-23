@@ -4,13 +4,11 @@
  * personal site, and at / on the work-only site (PUBLIC_SITE_MODE=work).
  */
 import Base from '../layouts/Base.astro';
-import WorkHeader from '../sections/WorkHeader.astro';
+import History from '../sections/History.astro';
+import Letter from '../sections/Letter.astro';
 import Record from '../sections/Record.astro';
 import Stack from '../sections/Stack.astro';
-import History from '../sections/History.astro';
-import Grimoire from '../sections/Grimoire.astro';
-import Tea from '../sections/Tea.astro';
-import Footer from '../sections/Footer.astro';
+import WorkHeader from '../sections/WorkHeader.astro';
 ---
 
 <Base page="work">
@@ -18,7 +16,5 @@ import Footer from '../sections/Footer.astro';
   <Record />
   <Stack />
   <History />
-  <Grimoire />
-  <Tea variant="work" />
-  <Footer slot="footer" page="work" />
+  <Letter variant="work" />
 </Base>

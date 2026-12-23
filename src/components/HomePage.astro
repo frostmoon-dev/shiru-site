@@ -1,43 +1,24 @@
 ---
 /** The personal page (Teha). Only built on the personal site. */
 import Base from '../layouts/Base.astro';
-import Intro from '../sections/Intro.astro';
+import Figures from '../sections/Figures.astro';
+import Hands from '../sections/Hands.astro';
 import Hero from '../sections/Hero.astro';
-import RabbitHole from '../sections/RabbitHole.astro';
-import Curiosities from '../sections/Curiosities.astro';
-import Tea from '../sections/Tea.astro';
-import Footer from '../sections/Footer.astro';
-import { haunt } from '../content/site';
+import Letter from '../sections/Letter.astro';
 ---
 
 <Base page="home">
-  <Intro slot="intro" />
   <Hero />
-  <RabbitHole />
-  <Curiosities />
-  <Tea />
-  <Footer slot="footer" page="home" />
-  {/* read by the script below: what the browser tab says while you are away */}
-  <span hidden data-away-title={haunt.awayTitle}></span>
+  <Hands />
+  <Figures />
+  <Letter />
 </Base>
 
 <script>
-  import { gutter } from '../lib/gutter';
-
-  // The page notices when you leave. While this tab is in the background its title changes;
-  // when you come back the title is put right and the light dips once, as if something had
-  // been waiting. Only on the personal page: the marker element exists nowhere else.
-  let real = '';
-  document.addEventListener('visibilitychange', () => {
-    const away = document.querySelector<HTMLElement>('[data-away-title]')?.dataset.awayTitle;
-    if (document.hidden) {
-      if (!away) return;
-      real = document.title;
-      document.title = away;
-    } else if (real) {
-      document.title = real;
-      real = '';
-      gutter();
-    }
-  });
+  // Marks this tab, so the work page can offer the way back to people who came from here (and only them).
+  try {
+    sessionStorage.setItem('site:from-home', '1');
+  } catch {
+    /* storage blocked: no way back is offered, nothing else changes */
+  }
 </script>

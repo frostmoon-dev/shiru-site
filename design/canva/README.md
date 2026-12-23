@@ -1,3 +1,5 @@
+> These exports show an earlier version of the site. The export scripts were removed with it (see git history).
+
 # Teha: Canva files
 
 One PowerPoint file per screen of the site, built from the real rendered pages (desktop, 1440 px wide).

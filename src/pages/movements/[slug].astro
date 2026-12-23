@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from 'astro';
+import StringLine from '../../components/StringLine.astro';
+import Title from '../../components/Title.astro';
+import { movements, type Movement } from '../../content/site';
+import Base from '../../layouts/Base.astro';
+import { workPath } from '../../lib/mode';
+
+export const getStaticPaths = (() =>
+  movements.entries.map((entry, i) => ({ params: { slug: entry.slug }, props: { entry, i } }))) satisfies GetStaticPaths;
+
+interface Props {
+  entry: Movement;
+  i: number;
+}
+const { entry, i } = Astro.props;
+const near = [
+  { m: movements.entries[i - 1], label: movements.previous },
+  { m: movements.entries[i + 1], label: movements.next },
+].filter((n) => n.m);
+---
+
+<Base title={entry.title} description={entry.excerpt} page="work">
+  <article class="mist move" data-ground="mist" aria-labelledby="move-title">
+    <div class="wrap">
+      <p><a class="btn" href={`${workPath}#history`}>{movements.back}<StringLine /></a></p>
+      <Title as="h1" id="move-title" text={entry.title} harmonic={Math.min(i + 1, 6)} />
+      <p class="move__when">{entry.date ? <time datetime={entry.date}>{entry.when}</time> : entry.when}</p>
+      <StringLine harmonic={i + 1} strike class="move__string" />
+      <p class="lead">{entry.excerpt}</p>
+      <div class="prose move__body">
+        {entry.body.map((p) => <p>{p}</p>)}
+      </div>
+      <nav class="move__nav" aria-label="More movements">
+        {
+          near.map(({ m, label }) => (
+            <a href={`/movements/${m!.slug}/`}>
+              <span>{label}</span>
+              <span class="sub">{m!.title}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .move {
+    min-height: 90svh;
+    padding-block: calc(var(--bar) + 2rem) var(--chapter);
+  }
+  .move :global(.title) {
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+  .move__when {
+    margin-top: 1.25rem;
+    font-weight: 600;
+  }
+  .move :global(.move__string) {
+    --ring-for: 3.5s;
+    height: 4rem;
+    margin-block: 1rem 1.5rem;
+    color: var(--felt);
+  }
+  .move__body {
+    display: grid;
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .move__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 5rem;
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+  .move__nav a {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+  }
+  .move__nav a > span:first-child {
+    color: var(--soft);
+  }
+  .move__nav a:hover {
+    color: var(--felt);
+  }
+</style>

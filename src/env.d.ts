@@ -8,12 +8,3 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
-
-interface Window {
-  __introFailsafe?: number;
-  siteOverlay: {
-    open(id: string, close: () => void): void;
-    close(id: string, then?: () => void): void;
-    isOpen(id: string): boolean;
-  };
-}

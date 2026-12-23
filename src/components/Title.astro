@@ -1,0 +1,61 @@
+---
+/**
+ * A chapter title set as a standing wave. The nth harmonic splits a string into n swinging lengths
+ * with still points between them; here the letters where it swings are heavy, and the letters at the
+ * still points are hairlines. On arrival the letters swing in place once and settle.
+ */
+interface Props {
+  text: string;
+  harmonic: number;
+  id?: string;
+  as?: 'h1' | 'h2' | 'p';
+  class?: string;
+}
+const { text, harmonic, id, as: Tag = 'h2', class: cls } = Astro.props;
+const total = text.length - 1;
+let at = -1;
+const words = text.split(' ').map((w) => {
+  at++; // the space
+  return [...w].map((ch) => {
+    const s = Math.sin((at++ / total) * Math.PI * harmonic);
+    return { ch, wght: Math.round(210 + 560 * Math.abs(s)), a: s.toFixed(2) };
+  });
+});
+---
+
+<Tag id={id} class:list={['title', cls]} data-ring>
+  <span class="sr">{text}</span>
+  <span aria-hidden="true">{words.map((w, i) => <>{i > 0 && ' '}<span class="title__word">{w.map((l) => <span style={`--w:${l.wght};--a:${l.a}`}>{l.ch}</span>)}</span></>)}</span>
+</Tag>
+
+<style>
+  .title {
+    font-family: var(--display);
+    font-size: var(--t-title);
+    line-height: 0.92;
+    letter-spacing: -0.012em;
+    margin-left: -0.03em;
+    text-wrap: balance;
+  }
+  .title__word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .title__word > span {
+    display: inline-block;
+    font-weight: var(--w);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .title:global(.is-struck) .title__word > span {
+      animation: swing 2.1s var(--ring) both;
+    }
+  }
+  @keyframes swing {
+    from {
+      transform: translateY(calc(var(--a) * 0.2em));
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

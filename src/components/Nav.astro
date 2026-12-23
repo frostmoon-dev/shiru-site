@@ -1,0 +1,225 @@
+---
+import { homeChapters, ui, work, workChapters } from '../content/site';
+import { workPath } from '../lib/mode';
+
+interface Props {
+  page: 'home' | 'work' | 'other';
+}
+const { page } = Astro.props;
+const isWork = page === 'work';
+const base = isWork ? workPath : '/';
+const links = Object.values(isWork ? workChapters : homeChapters).map((c) => ({ href: `${base}#${c.id}`, label: c.nav, id: c.id }));
+if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
+---
+
+<header class="bar" data-bar>
+  <a class="bar__brand" href={base}>{isWork ? work.name : 'Teha'}</a>
+  <nav class="bar__nav" aria-label={ui.navLabel}>
+    <button class="bar__menu" type="button" popovertarget="menu">{ui.menu}</button>
+    <ul id="menu" popover data-menu>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} data-to={l.id || undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <button class="bar__sound" type="button" aria-pressed="false" data-sound data-on={ui.soundOn} data-off={ui.soundOff}>{ui.soundOff}</button>
+  <span class="bar__felt" aria-hidden="true"></span>
+</header>
+
+<script>
+  import { onSoundChange, setSound, soundOn } from '../lib/piano';
+
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+
+  // Sound: every button that offers it says the same thing.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-sound]');
+  buttons.forEach((b) => b.addEventListener('click', () => setSound(!soundOn())));
+  onSoundChange(() =>
+    buttons.forEach((b) => {
+      b.setAttribute('aria-pressed', String(soundOn()));
+      (b.querySelector('[data-sound-label]') ?? b).textContent = (soundOn() ? b.dataset.on : b.dataset.off) ?? '';
+    }),
+  );
+
+  // The bar takes the colour of whatever is under it, steps aside while you read down, and comes
+  // back when you turn around.
+  const grounds = [...document.querySelectorAll<HTMLElement>('[data-ground]')];
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
+  const links = [...bar.querySelectorAll<HTMLElement>('[data-to]')];
+  let lastY = scrollY;
+  let queued = false;
+  function look() {
+    queued = false;
+    const y = Math.max(0, scrollY);
+    const line = 34;
+    const under = grounds.findLast((g) => g.getBoundingClientRect().top <= line);
+    bar.classList.toggle('water', under?.dataset.ground === 'water');
+    bar.classList.toggle('is-over', y > 40);
+    if (Math.abs(y - lastY) > 6) {
+      bar.classList.toggle('is-away', y > lastY && y > 200);
+      lastY = y;
+    }
+    const here = chapters.findLast((c) => c.getBoundingClientRect().top <= innerHeight * 0.4)?.id;
+    links.forEach((l) => (l.dataset.to === here ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+  }
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(look);
+  }, { passive: true });
+  addEventListener('resize', look);
+  look();
+  bar.addEventListener('focusin', () => bar.classList.remove('is-away'));
+
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  menu.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a') && menu.matches(':popover-open')) menu.hidePopover();
+  });
+
+  // Titles and rules are struck as they arrive.
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-struck');
+        io.unobserve(e.target);
+      }),
+    { rootMargin: '0px 0px -18% 0px' },
+  );
+  document.querySelectorAll('[data-ring], [data-strike]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 2.25rem);
+    height: var(--bar);
+    padding-inline: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+    color: var(--fg);
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
+      background-color 0.3s;
+  }
+  .bar.is-over {
+    background: var(--bg);
+  }
+  .bar.is-away:not(:focus-within) {
+    transform: translateY(-101%);
+  }
+  .bar a,
+  .bar button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--t-small);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .bar .bar__brand {
+    margin-right: auto;
+    font-weight: 700;
+  }
+  .bar ul {
+    all: unset;
+    display: flex;
+    list-style: none;
+    gap: clamp(1rem, 2.4vw, 2.25rem);
+  }
+  .bar li a {
+    position: relative;
+  }
+  .bar li a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.5rem;
+    height: 1px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .bar li a:is(:hover, [aria-current])::after {
+    scale: 1 1;
+  }
+  .bar__menu {
+    display: none !important;
+  }
+  .bar .bar__sound {
+    min-width: 4.9rem;
+    justify-content: flex-end;
+  }
+  .bar__sound[aria-pressed='true'] {
+    color: var(--felt);
+  }
+  .bar__felt {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--felt);
+    transform-origin: left;
+    scale: 0 1;
+  }
+  @supports (animation-timeline: scroll()) {
+    .bar__felt {
+      animation: along linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes along {
+    to {
+      scale: 1 1;
+    }
+  }
+  @media (max-width: 719px) {
+    .bar__menu {
+      display: inline-flex !important;
+    }
+    .bar__nav {
+      order: 1;
+    }
+    .bar ul {
+      all: revert;
+      list-style: none;
+      display: none;
+      position: fixed;
+      inset: calc(var(--bar) - 0.25rem) var(--gutter) auto auto;
+      margin: 0;
+      padding: 0.75rem 1.5rem;
+      border: 0;
+      background: var(--ink);
+      color: var(--fog);
+      min-width: 13rem;
+    }
+    .bar ul:popover-open {
+      display: grid;
+    }
+    .bar li a {
+      min-height: 3rem;
+      width: 100%;
+      font-size: 1.125rem;
+    }
+    .bar li a::after {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
+    }
+  }
+</style>
