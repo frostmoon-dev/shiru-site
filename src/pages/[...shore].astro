@@ -1,0 +1,14 @@
+---
+/** /shore/: the beach above the water. Only on the personal site. */
+import type { GetStaticPaths } from 'astro';
+import { shore } from '../content/site';
+import Base from '../layouts/Base.astro';
+import { isWorkSite } from '../lib/mode';
+import Shore from '../sections/Shore.astro';
+
+export const getStaticPaths = (() => (isWorkSite ? [] : [{ params: { shore: 'shore' } }])) satisfies GetStaticPaths;
+---
+
+<Base title={shore.name} description={shore.lead} footer={false}>
+  <Shore />
+</Base>

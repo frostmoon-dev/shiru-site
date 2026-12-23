@@ -1,0 +1,72 @@
+---
+import house from '../assets/water/building.webp?url';
+import roses from '../assets/water/roses.webp?url';
+import { hero, shore } from '../content/site';
+---
+
+<section class="shore" aria-labelledby="shore-title">
+  <canvas class="shore__beach" data-shore data-word={hero.name} data-art={JSON.stringify({ roses, house })} aria-hidden="true"></canvas>
+  <div class="wrap shore__words">
+    <h1 id="shore-title" class="shore__title">{shore.title}</h1>
+    <p>{shore.lead}</p>
+  </div>
+  <p class="shore__back"><a class="btn" href="/">{shore.back}</a></p>
+</section>
+
+<script>
+  import { mountShore } from '../lib/shore';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-shore]')!;
+  void mountShore(canvas, canvas.dataset.word!, JSON.parse(canvas.dataset.art!)).catch(() => {});
+</script>
+
+<style>
+  .shore {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    min-height: max(100svh, 34rem);
+    padding: calc(var(--bar) + 0.75rem) 0 clamp(1rem, 3.5svh, 2.25rem);
+    text-align: center;
+    /* the same evening, for browsers that can't draw it */
+    background: linear-gradient(#1d2629, #4f5b5b 30%, #8d9690 36%, #1b2628 36.2%, #33403f 58%, #2b2c2a 60%, #141616);
+  }
+  .shore__beach {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.6s;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  :global(.has-shore) .shore__beach {
+    opacity: 1;
+  }
+  .shore__words,
+  .shore__back {
+    position: relative;
+    pointer-events: none;
+  }
+  .shore__words {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    text-shadow: 0 0 16px rgb(14 20 22 / 0.7), 0 0 4px rgb(14 20 22 / 0.5);
+  }
+  .shore__words p {
+    max-width: 30em;
+    text-wrap: balance;
+  }
+  .shore__title {
+    font: italic 400 var(--t-sub) / 1.15 var(--fell);
+  }
+  .shore__back {
+    align-self: end;
+    text-shadow: 0 0 14px #0c1011, 0 0 4px #0c1011;
+  }
+  .shore__back a {
+    pointer-events: auto;
+  }
+</style>

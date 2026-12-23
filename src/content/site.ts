@@ -75,6 +75,14 @@ export const hero = {
   listening: 'Back to silence',
 };
 
+/** The beach above the water (/shore/). */
+export const shore = {
+  name: 'The shore',
+  title: 'Some things come back with the tide.',
+  lead: 'Write in the sand. The sea will read it, and then it will be gone.',
+  back: 'Go back under',
+};
+
 export const about = {
   /** Lead under the title. */
   lead: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
