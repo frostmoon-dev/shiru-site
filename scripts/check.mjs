@@ -1,11 +1,11 @@
 // Uses every interactive piece of the site once, then runs axe-core (WCAG 2.2 AA) on each page.
-// Usage: node scripts/check.mjs [baseUrl]
+// Usage: node scripts/check.mjs [baseUrl] [--only=motion,home,crossing,shore]
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const base = process.argv[2] ?? 'http://localhost:4322';
+const base = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'http://localhost:4322';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 let failed = 0;
 const ok = (label, pass, extra = '') => ((failed += pass ? 0 : 1), console.log(`${pass ? 'PASS' : 'FAIL'}  ${label}${pass ? '' : `  ${extra}`}`));
@@ -58,10 +58,14 @@ async function swim() {
   await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
   await page.waitForTimeout(400);
   const deep = await page.evaluate(() => scrollY);
+  // watched from inside the page: on a slow machine it can be over before the test looks again
+  await page.evaluate(() => {
+    window.between = 0;
+    addEventListener('scroll', () => (window.between ||= scrollY), { passive: true });
+  });
   await page.locator('[data-swim]').click();
-  await page.waitForTimeout(700);
-  const partway = await page.evaluate(() => scrollY);
   const arrived = await page.waitForFunction(() => scrollY === 0 && document.activeElement.id === 'top', null, { timeout: 12000 }).then(() => true, () => false);
+  const partway = await page.evaluate(() => window.between);
   ok('"Swim back up" swims, arrives, and takes the focus along', partway > 0 && partway <= deep && arrived, `${deep} -> ${partway}`);
   await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
   // timed inside the page, so that a slow machine can't finish the swim before the wheel turns
@@ -219,6 +223,50 @@ async function phone() {
   await bare.context().close();
 }
 
+/** The beach above the water. */
+async function shore() {
+  const page = await open('/shore/', { reducedMotion: 'reduce', viewport: { width: 700, height: 560 }, deviceScaleFactor: 2 });
+  await page.locator('html.has-shore').waitFor({ state: 'attached' });
+  await page.waitForTimeout(2200);
+  ok('the beach is drawn at the full resolution of the screen', (await page.locator('[data-shore]').evaluate((c) => c.width / c.clientWidth)) >= 1.99);
+  const before = await page.screenshot();
+  await page.waitForTimeout(600);
+  ok('and holds still for people who ask for less motion', before.equals(await page.screenshot()));
+  const patch = { x: 40, y: 440, width: 110, height: 40 };
+  const smooth = await brightness(page, patch);
+  await page.mouse.move(45, 460);
+  await page.mouse.down();
+  await page.mouse.move(145, 460, { steps: 8 });
+  await page.mouse.up();
+  const dug = await brightness(page, patch);
+  ok('you can write in the sand', dug > smooth * 1.15, `${smooth.toFixed(1)} -> ${dug.toFixed(1)}`);
+  const name = { x: 200, y: 370, width: 300, height: 110 };
+  const was = await page.screenshot({ clip: name });
+  await page.getByLabel('A word for the sand').fill('Mara');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  ok('or with the keyboard', !was.equals(await page.screenshot({ clip: name })) && (await page.getByRole('status').textContent()).includes('Mara'));
+  await page.context().close();
+  const bare = await open('/shore/', { javaScriptEnabled: false });
+  ok('without JavaScript the beach still has its words and the way back', (await bare.locator('h1').isVisible()) && (await bare.locator('a[data-cross]').isVisible()));
+  await bare.context().close();
+}
+
+/** Up out of the water and down again. */
+async function crossing() {
+  const cross = await open('/', { viewport: { width: 600, height: 500 } });
+  await cross.locator('[data-sound]').first().click();
+  await cross.getByRole('link', { name: 'Rise to the shore' }).click();
+  await cross.waitForURL('**/shore/', { timeout: 20000 }).catch(() => {});
+  ok('you can rise from the water to the shore', /\/shore\/$/.test(cross.url()), cross.url());
+  await cross.waitForTimeout(2500);
+  ok('and the sound comes along', (await cross.locator('.bar__sound').getAttribute('aria-pressed')) === 'true');
+  await cross.getByRole('link', { name: 'Go back under' }).click({ timeout: 20000 });
+  await cross.waitForURL((u) => u.pathname === '/', { timeout: 20000 }).catch(() => {});
+  ok('and go back under', new URL(cross.url()).pathname === '/', cross.url());
+  await cross.context().close();
+}
+
 async function audit(path, opts, label) {
   const page = await open(path, { reducedMotion: 'reduce', ...opts });
   await page.waitForTimeout(700);
@@ -230,17 +278,22 @@ async function audit(path, opts, label) {
   await page.context().close();
 }
 const small = { viewport: { width: 375, height: 800 } };
-await Promise.all([
-  personal(), motion(), swim(),
-  workPage(),
-  phone(),
-  (async () => {
-    for (const p of ['/', '/work/', '/movements/the-developer/', '/404.html']) {
-      await audit(p, {}, 'desktop');
-      await audit(p, small, 'phone');
-    }
-  })(),
-]);
+const audits = (paths) => async () => {
+  for (const p of paths) {
+    await audit(p, {}, 'desktop');
+    await audit(p, small, 'phone');
+  }
+};
+// Side by side, but not all at once: the water is drawn by the processor here, and too many of them
+// starve each other until nothing arrives in time.
+const parts = {
+  motion: [motion, workPage],
+  home: [personal, phone, audits(['/', '/work/'])],
+  crossing: [crossing],
+  shore: [shore, swim, audits(['/shore/', '/movements/the-developer/', '/404.html'])],
+};
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? Object.keys(parts);
+for (const name of only) await Promise.all(parts[name].map((run) => run()));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);
