@@ -1,64 +1,79 @@
 ---
-import StringField from '../components/StringField.astro';
-import StringLine from '../components/StringLine.astro';
+import hand from '../assets/water/hand.webp?url';
+import moon from '../assets/water/moon.webp?url';
+import roses from '../assets/water/roses.webp?url';
 import { hero, work } from '../content/site';
 import { workPath } from '../lib/mode';
 ---
 
-<section id="top" class="hero" data-ground="mist" aria-labelledby="hero-name">
-  <StringField word="teha" river class="hero__field">
-    <h1 id="hero-name" class="sr" slot="name">{hero.name}</h1>
-    <div class="hero__under">
-      <p class="hero__tag">{hero.tagline}</p>
-      <div class="hero__side">
-        <p>{hero.lines}</p>
-        <p class="hero__acts">
-          <button class="btn" type="button" aria-pressed="false" data-sound data-on={hero.listening} data-off={hero.listen}>
-            <span data-sound-label>{hero.listen}</span>
-            <StringLine />
-          </button>
-          <a class="btn" href={workPath}>{work.cta}<StringLine harmonic={2} /></a>
-        </p>
-      </div>
-    </div>
-  </StringField>
+<canvas class="water" data-water data-art={JSON.stringify({ roses, hand, moon })} aria-hidden="true"></canvas>
+
+<section id="top" class="hero" aria-labelledby="hero-name">
+  <h1 id="hero-name" class="hero__name">{hero.name}</h1>
+  <div class="wrap hero__under">
+    <p class="hero__sinking">{hero.sinking}</p>
+    <p class="hero__tag">{hero.lines} {hero.tagline}</p>
+    <p class="hero__acts">
+      <button class="btn" type="button" aria-pressed="false" data-js data-sound data-on={hero.listening} data-off={hero.listen}>{hero.listen}</button>
+      <a class="btn" href={workPath}>{work.cta}</a>
+    </p>
+  </div>
 </section>
 
+<script>
+  import { mountWater } from '../lib/water';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-water]')!;
+  void mountWater(canvas, document.querySelector<HTMLElement>('#hero-name')!, JSON.parse(canvas.dataset.art!)).catch(() => {});
+</script>
+
 <style>
-  .hero :global(.hero__field) {
-    min-height: max(100svh, 36rem);
+  .water {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    width: 100%;
+    height: 100lvh;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.4s 0.15s;
   }
-  .hero :global(.field__inner) {
+  :global(.has-water) .water {
+    opacity: 1;
+  }
+  .hero {
+    display: grid;
     grid-template-rows: 1fr auto;
-    padding: calc(var(--bar) + clamp(0.5rem, 3svh, 2.5rem)) var(--gutter) clamp(1.75rem, 5svh, 3.5rem);
-    max-width: var(--page);
-    margin-inline: auto;
+    min-height: max(100svh, 34rem);
+    padding-bottom: clamp(1.5rem, 5svh, 3.5rem);
   }
-  .hero :global(.field__name) {
-    align-self: start;
-    height: clamp(15rem, 47svh, 34rem);
+  .hero__name {
+    align-self: center;
+    text-align: center;
+    padding-top: 4svh;
+    font: italic 400 min(44svh, 40vw) / 1 var(--fell);
+    transition: opacity 0.3s;
+  }
+  /* once the water is there, the name is in it */
+  :global(.has-water) .hero__name {
+    opacity: 0;
   }
   .hero__under {
-    --fg: var(--fog);
-    --felt: #ee9690;
     display: grid;
-    gap: 1.25rem 4rem;
-    align-items: end;
-    color: var(--fog);
+    justify-items: center;
+    gap: 0.9rem;
+    text-align: center;
+    text-shadow: 0 0 18px #060c0e, 0 0 6px #060c0e;
+  }
+  .hero__sinking {
+    font: italic 400 clamp(1.7rem, 1.3rem + 1.7vw, 2.7rem) / 1.1 var(--fell);
   }
   .hero__tag {
-    font: 330 clamp(1.9rem, 1.35rem + 2.1vw, 3.1rem) / 1.06 var(--display);
-    max-width: 17em;
-    text-wrap: balance;
+    max-width: 30em;
   }
   .hero__acts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 2.25rem;
-  }
-  @media (min-width: 900px) {
-    .hero__under {
-      grid-template-columns: 1fr auto;
-    }
+    justify-content: center;
+    gap: 0 2.5rem;
   }
 </style>

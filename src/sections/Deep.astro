@@ -1,0 +1,211 @@
+---
+/** Hobbies, as nine things that sank. Each is nearly black until you come close to it. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Title from '../components/Title.astro';
+import { curiosities, homeChapters, type Curiosity } from '../content/site';
+
+const ch = homeChapters.deep;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/water/{cat,coffee,mirror,book,hat,heart,building,cassette,rose}.webp', { eager: true });
+const art = (n: string) => files[`../assets/water/${n}.webp`]!.default;
+/** Width in rem on a wide screen, and how it lies in the water. */
+const lie: Record<string, [number, number]> = {
+  cat: [19, -9], coffee: [13, 24], mirror: [22, -14], book: [27, 9], hat: [26, -17], heart: [20, 12], building: [27, -6], cassette: [23, 19], rose: [9.5, 13],
+};
+---
+
+<section id={ch.id} class="chapter deep" data-chapter aria-labelledby="deep-title">
+  <div class="wrap">
+    <Title id="deep-title" text={ch.title} />
+    <p class="lead deep__lead">{curiosities.lead}</p>
+
+    <ul class="deep__things">
+      {
+        (curiosities.cards as Curiosity[]).map((c, i) => {
+          const [w, turn] = lie[c.image]!;
+          return (
+            <li id={c.id} class="thing" data-thing style={`--w:${w}rem;--turn:${turn}deg;--late:${-i * 2.3}s`}>
+              <div class="thing__art" aria-hidden="true">
+                <div class="thing__drift">
+                  <Image src={art(c.image)} alt="" widths={[280, 480, art(c.image).width]} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__dark" />
+                  <Image src={art(c.image)} alt="" widths={[280, 480, art(c.image).width]} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__lit" />
+                </div>
+              </div>
+              <div class="thing__text">
+                <h3 class="sub">{c.title}</h3>
+                <p>{c.body}</p>
+                {c.items && <p class="thing__items">{c.items.join(', ')}</p>}
+                {c.links?.map((l) => (
+                  <p><a class="btn" href={l.href} rel="me noopener">{l.label}</a></p>
+                ))}
+                {c.playsMusic && (
+                  <p data-js>
+                    <button class="btn" type="button" aria-pressed="false" data-track data-on={curiosities.pause} data-off={curiosities.play}>{curiosities.play}</button>
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { onSoundChange, toggleTrack, trackPlaying } from '../lib/sound';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-track]')!;
+  button.addEventListener('click', toggleTrack);
+  onSoundChange(() => {
+    button.setAttribute('aria-pressed', String(trackPlaying()));
+    button.textContent = (trackPlaying() ? button.dataset.on : button.dataset.off)!;
+  });
+
+  // Light: from the pointer if there is one, otherwise from wherever you have stopped to look.
+  const things = [...document.querySelectorAll<HTMLElement>('[data-thing]')].map((el) => ({ el, art: el.querySelector<HTMLElement>('.thing__art')!, lit: -1 }));
+  const hover = matchMedia('(hover: hover)');
+  let x = -1, y = -1, queued = false;
+  function light() {
+    queued = false;
+    for (const t of things) {
+      const r = t.art.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const middle = Math.max(0, 1 - (Math.abs(cy - innerHeight * 0.48) / (innerHeight * 0.52)) ** 2);
+      const reach = Math.max(r.width, r.height) * 0.5 + 190;
+      const close = x < 0 ? 0 : Math.max(0, 1 - Math.hypot(cx - x, cy - y) / reach) ** 0.7;
+      const lit = t.el.matches(':focus-within') ? 1 : Math.min(1, Math.max(close * 1.35, middle * (hover.matches ? 0.42 : 1)));
+      if (Math.abs(lit - t.lit) > 0.01) t.el.style.setProperty('--lit', (t.lit = lit).toFixed(2));
+    }
+  }
+  const queue = () => {
+    if (!queued) requestAnimationFrame(light);
+    queued = true;
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX;
+    y = e.clientY;
+    queue();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => ((x = -1), queue()));
+  document.addEventListener('focusin', queue);
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  queue();
+</script>
+
+<style>
+  .deep {
+    overflow-x: clip;
+  }
+  .deep__lead {
+    margin-top: clamp(1.5rem, 3vw, 2.75rem);
+  }
+  .deep__things {
+    display: grid;
+    gap: clamp(5rem, 14vw, 7rem);
+    margin-top: clamp(4rem, 9vw, 8rem);
+  }
+  .thing {
+    --lit: 1;
+    display: grid;
+    gap: 1.75rem;
+  }
+  .thing__art {
+    width: min(var(--w), 66vw);
+    rotate: var(--turn);
+  }
+  .thing:nth-child(even) .thing__art {
+    justify-self: end;
+  }
+  .thing__drift {
+    display: grid;
+  }
+  .thing__drift :global(img) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+  }
+  .thing__drift :global(.thing__dark) {
+    filter: brightness(0.2) saturate(0.4);
+  }
+  .thing__drift :global(.thing__lit) {
+    opacity: var(--lit);
+    transition: opacity 0.7s ease-out;
+  }
+  .thing__text {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    max-width: 27em;
+  }
+  .thing__items {
+    font-style: italic;
+    color: var(--soft);
+  }
+  @media (min-width: 800px) {
+    .deep__things {
+      gap: 0;
+    }
+    .thing {
+      grid-template-columns: var(--w) minmax(15rem, 25rem);
+      align-items: center;
+      gap: clamp(2.5rem, 5vw, 5rem);
+      width: fit-content;
+      margin-top: 5.5rem;
+    }
+    .thing:nth-child(even) {
+      grid-template-columns: minmax(15rem, 25rem) var(--w);
+      margin-left: auto;
+    }
+    .thing:nth-child(even) .thing__art {
+      order: 1;
+    }
+    .thing:nth-child(3n + 2) {
+      margin-right: 6vw;
+    }
+    .thing:nth-child(3n) {
+      margin-left: 9vw;
+    }
+    .thing:nth-child(6n) {
+      margin-left: auto;
+    }
+    .thing__art {
+      width: 100%;
+    }
+  }
+  @media (min-width: 800px) and (max-width: 1099px) {
+    .thing {
+      --w: 17rem !important;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .thing__drift {
+      animation: drift 11s ease-in-out var(--late) infinite alternate;
+    }
+    @supports (animation-timeline: view()) {
+      .thing__art {
+        animation: sinkpast linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate(-0.6rem, -0.9rem) rotate(-3.5deg);
+    }
+    to {
+      transform: translate(0.7rem, 1rem) rotate(4deg);
+    }
+  }
+  @keyframes sinkpast {
+    from {
+      transform: translateY(-5rem) rotate(-7deg);
+    }
+    to {
+      transform: translateY(5rem) rotate(7deg);
+    }
+  }
+</style>

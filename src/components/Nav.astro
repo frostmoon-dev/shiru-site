@@ -28,12 +28,12 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
       }
     </ul>
   </nav>
-  <button class="bar__sound" type="button" aria-pressed="false" data-sound data-on={ui.soundOn} data-off={ui.soundOff}>{ui.soundOff}</button>
-  <span class="bar__felt" aria-hidden="true"></span>
+  {page === 'home' && <button class="bar__sound" type="button" aria-pressed="false" data-js data-sound data-on={ui.soundOn} data-off={ui.soundOff}>{ui.soundOff}</button>}
+  <span class="bar__blood" aria-hidden="true"></span>
 </header>
 
 <script>
-  import { onSoundChange, setSound, soundOn } from '../lib/piano';
+  import { onSoundChange, setSound, soundOn } from '../lib/sound';
 
   const bar = document.querySelector<HTMLElement>('[data-bar]')!;
 
@@ -43,13 +43,11 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
   onSoundChange(() =>
     buttons.forEach((b) => {
       b.setAttribute('aria-pressed', String(soundOn()));
-      (b.querySelector('[data-sound-label]') ?? b).textContent = (soundOn() ? b.dataset.on : b.dataset.off) ?? '';
+      b.textContent = (soundOn() ? b.dataset.on : b.dataset.off) ?? '';
     }),
   );
 
-  // The bar takes the colour of whatever is under it, steps aside while you read down, and comes
-  // back when you turn around.
-  const grounds = [...document.querySelectorAll<HTMLElement>('[data-ground]')];
+  // The bar steps aside while you go down, and comes back when you turn around.
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
   const links = [...bar.querySelectorAll<HTMLElement>('[data-to]')];
   let lastY = scrollY;
@@ -57,9 +55,6 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
   function look() {
     queued = false;
     const y = Math.max(0, scrollY);
-    const line = 34;
-    const under = grounds.findLast((g) => g.getBoundingClientRect().top <= line);
-    bar.classList.toggle('water', under?.dataset.ground === 'water');
     bar.classList.toggle('is-over', y > 40);
     if (Math.abs(y - lastY) > 6) {
       bar.classList.toggle('is-away', y > lastY && y > 200);
@@ -81,18 +76,6 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
   menu.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('a') && menu.matches(':popover-open')) menu.hidePopover();
   });
-
-  // Titles and rules are struck as they arrive.
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('is-struck');
-        io.unobserve(e.target);
-      }),
-    { rootMargin: '0px 0px -18% 0px' },
-  );
-  document.querySelectorAll('[data-ring], [data-strike]').forEach((el) => io.observe(el));
 </script>
 
 <style>
@@ -110,6 +93,9 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
       transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
       background-color 0.3s;
   }
+  :global(.night) .bar:not(.is-over) {
+    text-shadow: 0 0 10px #060c0e, 0 0 3px #060c0e;
+  }
   .bar.is-over {
     background: var(--bg);
   }
@@ -121,8 +107,7 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    font-size: var(--t-small);
-    font-weight: 500;
+    font: 400 1.1875rem / 1 var(--fell);
     text-decoration: none;
     white-space: nowrap;
     background: none;
@@ -132,7 +117,7 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
   }
   .bar .bar__brand {
     margin-right: auto;
-    font-weight: 700;
+    font: italic 400 1.6rem / 1 var(--fell);
   }
   .bar ul {
     all: unset;
@@ -160,22 +145,22 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
     display: none !important;
   }
   .bar .bar__sound {
-    min-width: 4.9rem;
+    min-width: 5.2rem;
     justify-content: flex-end;
   }
   .bar__sound[aria-pressed='true'] {
-    color: var(--felt);
+    color: var(--blood);
   }
-  .bar__felt {
+  .bar__blood {
     position: absolute;
     inset: auto 0 0;
     height: 2px;
-    background: var(--felt);
+    background: var(--blood);
     transform-origin: left;
     scale: 0 1;
   }
   @supports (animation-timeline: scroll()) {
-    .bar__felt {
+    .bar__blood {
       animation: along linear both;
       animation-timeline: scroll(root);
     }
@@ -201,8 +186,9 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
       margin: 0;
       padding: 0.75rem 1.5rem;
       border: 0;
-      background: var(--ink);
-      color: var(--fog);
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 0 0 1px var(--line);
       min-width: 13rem;
     }
     .bar ul:popover-open {
@@ -211,7 +197,7 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
     .bar li a {
       min-height: 3rem;
       width: 100%;
-      font-size: 1.125rem;
+      font-size: 1.35rem;
     }
     .bar li a::after {
       display: none;

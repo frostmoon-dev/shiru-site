@@ -1,80 +1,84 @@
 ---
-/** Tools as the registers of a piano: thick copper-wound bass strings first, bare treble wire last. */
-import StringLine from '../components/StringLine.astro';
+/** Tools as depths: the deepest water, where the day job is, first; then up towards the light. */
 import Title from '../components/Title.astro';
 import { techStack, workChapters } from '../content/site';
 
 const ch = workChapters.stack;
-const GAUGE = [9, 6, 3.4, 2, 1];
 ---
 
-<section id={ch.id} class="chapter water stack" data-ground="water" data-chapter aria-labelledby="stack-title">
-  <div class="wrap">
-    <Title id="stack-title" text={ch.title} harmonic={ch.harmonic} />
-    <p class="lead stack__lead">{techStack.lead}</p>
-    <ol>
-      {
-        techStack.registers.map((r, i) => (
-          <li class="register pluckable" data-register={i} style={`--gauge:${GAUGE[i]}px;--ring-for:${2.6 - i * 0.35}s`}>
-            <StringLine harmonic={i + 1} strike class={i < 2 ? 'register__string register__string--wound' : 'register__string'} />
+<section id={ch.id} class="stack" data-chapter aria-labelledby="stack-title">
+  <div class="wrap stack__head">
+    <Title id="stack-title" text={ch.title} />
+    <p class="lead">{techStack.lead}</p>
+  </div>
+  <ol>
+    {
+      techStack.layers.map((r) => (
+        <li class="layer">
+          <div class="wrap">
             <div>
               <h3 class="sub">{r.name}</h3>
-              <p class="register__note">{r.note}</p>
+              <p class="layer__note">{r.note}</p>
             </div>
             <ul>
               {r.items.map((it) => (
                 <li>{it}</li>
               ))}
             </ul>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
 </section>
 
-<script>
-  import { note } from '../lib/piano';
-  document.querySelectorAll<HTMLElement>('[data-register]').forEach((el) => {
-    const i = Number(el.dataset.register);
-    el.addEventListener('pointerenter', () => note([26, 38, 50, 65, 81][i]!, 0.5));
-  });
-</script>
-
 <style>
-  .stack__lead {
-    margin-top: clamp(1.75rem, 3vw, 3rem);
-  }
-  .stack ol {
-    margin-top: clamp(2.5rem, 5vw, 4.5rem);
-  }
-  .register {
+  .stack__head {
     display: grid;
-    gap: 0.75rem 3rem;
-    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    padding-block: var(--chapter) clamp(3rem, 5vw, 4.5rem);
   }
-  .register :global(.register__string) {
-    grid-column: 1 / -1;
-    height: 3rem;
-    margin-bottom: 0.5rem;
+  .layer {
+    --soft: inherit;
+    padding-block: clamp(2.25rem, 4vw, 3.5rem);
   }
-  .register :global(.register__string--wound) {
-    color: var(--copper);
+  .layer:nth-child(1) {
+    background: #0a1517;
+    color: #e8ece6;
   }
-  .register__note {
-    margin-top: 0.4rem;
-    color: var(--soft);
+  .layer:nth-child(2) {
+    background: #17292a;
+    color: #e8ece6;
   }
-  .register ul {
+  .layer:nth-child(3) {
+    background: #2f4746;
+    color: #f0f4ef;
+  }
+  .layer:nth-child(4) {
+    background: #93a8a3;
+    color: #0c1a19;
+  }
+  .layer:nth-child(5) {
+    background: #b5c4bf;
+    color: #0c1a19;
+  }
+  .layer .wrap {
+    display: grid;
+    gap: 1rem 3rem;
+  }
+  .layer__note {
+    margin-top: 0.35rem;
+  }
+  .layer ul {
     display: flex;
     flex-wrap: wrap;
     align-content: start;
-    gap: 0.4rem 1.9rem;
-    font-size: var(--t-lead);
+    gap: 0.35rem 1.9rem;
+    font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.55rem);
     line-height: 1.4;
   }
   @media (min-width: 860px) {
-    .register {
+    .layer .wrap {
       grid-template-columns: 1fr 1.35fr;
     }
   }

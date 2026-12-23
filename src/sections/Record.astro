@@ -2,16 +2,15 @@
 import { Image } from 'astro:assets';
 import cvPage from '../assets/cv/cv-page.png';
 import Icon from '../components/Icon.astro';
-import StringLine from '../components/StringLine.astro';
 import Title from '../components/Title.astro';
 import { record, ui, workChapters } from '../content/site';
 
 const ch = workChapters.record;
 ---
 
-<section id={ch.id} class="chapter mist" data-ground="mist" data-chapter aria-labelledby="record-title">
+<section id={ch.id} class="chapter" data-chapter aria-labelledby="record-title">
   <div class="wrap">
-    <Title id="record-title" text={ch.title} harmonic={ch.harmonic} />
+    <Title id="record-title" text={ch.title} />
     <p class="lead record__lead">{record.lead}</p>
 
     <div class="record">
@@ -31,7 +30,7 @@ const ch = workChapters.record;
           </div>
         </dl>
         <p class="record__get">
-          <a class="btn" href={record.pdf.href} download={record.pdf.filename}><Icon name="down" />{record.download}<StringLine /></a>
+          <a class="btn" href={record.pdf.href} download={record.pdf.filename}><Icon name="down" />{record.download}</a>
           <span>{record.pdf.size}</span>
         </p>
       </div>

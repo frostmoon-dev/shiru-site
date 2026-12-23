@@ -1,9 +1,8 @@
 ---
 /**
- * The career as a score. Time runs left to right; every chapter is a note held for as long as it
- * lasted. Notes whose exact dates aren't on the record are dashed; the current one has no end.
+ * The career over time, left to right: every line is as long as the thing itself lasted. Lines whose
+ * exact dates aren't on the record are dashed; the current one has no end.
  */
-import StringLine from '../components/StringLine.astro';
 import Title from '../components/Title.astro';
 import { history, movements, workChapters, type Job, type Movement } from '../content/site';
 
@@ -36,7 +35,7 @@ const span = (job: Job) =>
 
 const FIRST = 2016;
 const years = now.getFullYear() + 1 - FIRST;
-/** Position on the score, in percent. */
+/** Position on the chart, in percent. */
 const at = (ym: string, endOfMonth = false) => {
   const { y, m } = parse(ym);
   return (((y - FIRST) * 12 + m - (endOfMonth ? 0 : 1)) / (years * 12)) * 100;
@@ -47,28 +46,28 @@ const bar = ({ span: [a, b] }: Movement) => {
 };
 ---
 
-<section id={ch.id} class="chapter mist history" data-ground="mist" data-chapter aria-labelledby="history-title">
+<section id={ch.id} class="chapter history" data-chapter aria-labelledby="history-title">
   <div class="wrap">
-    <Title id="history-title" text={ch.title} harmonic={ch.harmonic} />
+    <Title id="history-title" text={ch.title} />
     <p class="lead history__lead">{history.lead}</p>
 
-    <div class="score" style={`--years:${years}`}>
-      <ol class="score__rows">
+    <div class="spans" style={`--years:${years}`}>
+      <ol class="spans__rows">
         {
           (movements.entries as Movement[]).map((m) => (
             <li>
-              <a class="score__row" href={`/movements/${m.slug}/`}>
-                <span class="score__name">{m.title}</span>
-                <span class="score__when">{m.when}</span>
-                <span class="score__staff" aria-hidden="true">
-                  <span class:list={['score__note', m.loose && 'is-loose', !m.span[1] && 'is-open']} style={bar(m)} />
+              <a class="span" href={`/movements/${m.slug}/`}>
+                <span class="span__name">{m.title}</span>
+                <span class="span__when">{m.when}</span>
+                <span class="span__track" aria-hidden="true">
+                  <span class:list={['span__line', m.loose && 'is-loose', !m.span[1] && 'is-open']} style={bar(m)} />
                 </span>
               </a>
             </li>
           ))
         }
       </ol>
-      <p class="score__years" aria-hidden="true">
+      <p class="spans__years" aria-hidden="true">
         {Array.from({ length: years }, (_, i) => <span>{FIRST + i}</span>)}
       </p>
     </div>
@@ -92,7 +91,6 @@ const bar = ({ span: [a, b] }: Movement) => {
                   <span class="btn">
                     {history.open}
                     <span class="sr">: {job.role}, {job.org}</span>
-                    <StringLine />
                   </span>
                 </summary>
                 <div class="job__body">
@@ -137,10 +135,10 @@ const bar = ({ span: [a, b] }: Movement) => {
   .history__lead {
     margin-top: clamp(1.75rem, 3vw, 3rem);
   }
-  .score {
+  .spans {
     margin-top: clamp(2.5rem, 5vw, 4.5rem);
   }
-  .score__row {
+  .span {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0 1rem;
@@ -148,49 +146,49 @@ const bar = ({ span: [a, b] }: Movement) => {
     padding-block: 0.55rem;
     text-decoration: none;
   }
-  .score__name {
-    font: 420 1.75rem / 1.1 var(--display);
-    transition: font-weight 0.4s;
+  .span__name {
+    font: italic 400 1.75rem / 1.1 var(--fell);
+    transition: color 0.2s;
   }
-  .score__when {
+  .span__when {
     color: var(--soft);
     font-size: var(--t-small);
   }
-  .score__staff {
+  .span__track {
     grid-column: 1 / -1;
     position: relative;
     height: 1.4rem;
     background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
   }
-  .score__note {
+  .span__line {
     position: absolute;
     left: var(--x);
     width: max(var(--len), 0.8rem);
-    top: calc(50% - 0.35rem);
-    height: 0.7rem;
-    border-radius: 0.35rem;
-    background: var(--ink);
+    top: calc(50% - 0.25rem);
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--fg);
     transform-origin: left;
     transition: background-color 0.2s;
   }
-  .score__note.is-loose {
+  .span__line.is-loose {
     background: none;
-    border: 1.5px dashed var(--ink);
+    border: 1.5px dashed var(--fg);
   }
-  .score__note.is-open {
-    background: linear-gradient(90deg, var(--felt) 40%, transparent);
+  .span__line.is-open {
+    background: linear-gradient(90deg, var(--blood) 40%, transparent);
     width: calc(100% - var(--x));
   }
-  .score__row:is(:hover, :focus-visible) .score__name {
-    font-weight: 760;
+  .span:is(:hover, :focus-visible) .span__name {
+    color: var(--blood);
   }
-  .score__row:is(:hover, :focus-visible) .score__note:not(.is-open, .is-loose) {
-    background: var(--felt);
+  .span:is(:hover, :focus-visible) .span__line:not(.is-open, .is-loose) {
+    background: var(--blood);
   }
-  .score__row:is(:hover, :focus-visible) .score__note.is-loose {
-    border-color: var(--felt);
+  .span:is(:hover, :focus-visible) .span__line.is-loose {
+    border-color: var(--blood);
   }
-  .score__years {
+  .spans__years {
     display: grid;
     grid-template-columns: repeat(var(--years), 1fr);
     margin-top: 0.75rem;
@@ -199,31 +197,31 @@ const bar = ({ span: [a, b] }: Movement) => {
     font-variant-numeric: tabular-nums;
   }
   @media (max-width: 859px) {
-    .score__years span:nth-child(even) {
+    .spans__years span:nth-child(even) {
       visibility: hidden;
     }
-    .score__years span {
+    .spans__years span {
       width: 0;
     }
   }
   @media (min-width: 860px) {
-    .score__row {
+    .span {
       grid-template-columns: 15rem 9.5rem 1fr;
       align-items: center;
       padding-block: 0.3rem;
     }
-    .score__staff {
+    .span__track {
       grid-column: auto;
       height: 2.6rem;
     }
-    .score__years {
+    .spans__years {
       margin-left: calc(24.5rem + 2rem);
     }
   }
-  /* each note is drawn as it comes into view */
+  /* each line is drawn as it comes into view */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .score__note {
+      .span__line {
         animation: hold linear both;
         animation-timeline: view();
         animation-range: entry 0% cover 32%;
@@ -282,8 +280,8 @@ const bar = ({ span: [a, b] }: Movement) => {
     border: 1.5px solid currentColor;
   }
   details[open] summary .btn::before {
-    background: var(--felt);
-    border-color: var(--felt);
+    background: var(--blood);
+    border-color: var(--blood);
   }
   details::details-content {
     height: 0;

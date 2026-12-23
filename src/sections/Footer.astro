@@ -1,5 +1,4 @@
 ---
-import StringLine from '../components/StringLine.astro';
 import Title from '../components/Title.astro';
 import { footer, site, work } from '../content/site';
 
@@ -10,39 +9,28 @@ const { asWork } = Astro.props;
 const { email, name } = asWork ? work : site;
 ---
 
-<footer class="water bed foot" data-ground="water">
+<footer class:list={['foot', !asWork && 'foot--deep']}>
   <div class="wrap">
-    <Title as="p" text={footer.line} harmonic={1} class="foot__line" />
-    <StringLine strike class="foot__string" />
+    {!asWork && <Title as="p" text={footer.line} class="foot__line" />}
+    {!asWork && <p><a class="btn" href="#top">{footer.top}</a></p>}
     <div class="foot__small">
       <p><a href={`mailto:${email}`}>{email}</a></p>
       <p>{footer.privacy}</p>
       {!asWork && <p>{footer.after}</p>}
       <p>{footer.copyright(new Date().getFullYear(), name)} {footer.fonts}</p>
-      <p><a href="#top">{footer.top}</a></p>
+      {asWork && <p><a href="#top">{footer.topWork}</a></p>}
     </div>
   </div>
 </footer>
 
 <style>
   .foot {
-    padding-block: clamp(5rem, 11vw, 9rem) 4rem;
-  }
-  .foot :global(.foot__line) {
-    font-size: clamp(5rem, 1rem + 19vw, 19rem);
-  }
-  .foot :global(.foot__string) {
-    --ring-for: 5s;
-    --gauge: 2px;
-    height: 5rem;
-    margin-top: clamp(0.5rem, 2vw, 2.5rem);
-    color: var(--felt);
+    padding-block: 3rem 4rem;
   }
   .foot__small {
     display: grid;
-    gap: 1rem;
-    max-width: 58ch;
-    margin-top: 1.5rem;
+    gap: 0.75rem;
+    max-width: 62ch;
     color: var(--soft);
     font-size: var(--t-small);
   }
@@ -51,5 +39,23 @@ const { email, name } = asWork ? work : site;
     align-items: center;
     min-height: 2.75rem;
     color: var(--fg);
+  }
+  /* the bottom of the river, looking up: the light and the roses are the page's own water */
+  .foot--deep {
+    display: grid;
+    align-content: end;
+    min-height: max(125svh, 50rem);
+    padding-bottom: 2.5rem;
+  }
+  .foot--deep .wrap {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+  }
+  .foot--deep .foot__small {
+    margin-top: 1.5rem;
+    max-width: 74ch;
+    gap: 0.35rem;
   }
 </style>

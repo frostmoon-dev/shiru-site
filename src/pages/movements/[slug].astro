@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import StringLine from '../../components/StringLine.astro';
 import Title from '../../components/Title.astro';
 import { movements, type Movement } from '../../content/site';
 import Base from '../../layouts/Base.astro';
@@ -21,17 +20,16 @@ const near = [
 ---
 
 <Base title={entry.title} description={entry.excerpt} page="work">
-  <article class="mist move" data-ground="mist" aria-labelledby="move-title">
+  <article class="move" aria-labelledby="move-title">
     <div class="wrap">
-      <p><a class="btn" href={`${workPath}#history`}>{movements.back}<StringLine /></a></p>
-      <Title as="h1" id="move-title" text={entry.title} harmonic={Math.min(i + 1, 6)} />
+      <p><a class="btn" href={`${workPath}#history`}>{movements.back}</a></p>
+      <Title as="h1" id="move-title" text={entry.title} />
       <p class="move__when">{entry.date ? <time datetime={entry.date}>{entry.when}</time> : entry.when}</p>
-      <StringLine harmonic={i + 1} strike class="move__string" />
       <p class="lead">{entry.excerpt}</p>
       <div class="prose move__body">
         {entry.body.map((p) => <p>{p}</p>)}
       </div>
-      <nav class="move__nav" aria-label="More movements">
+      <nav class="move__nav" aria-label="More of the history">
         {
           near.map(({ m, label }) => (
             <a href={`/movements/${m!.slug}/`}>
@@ -54,14 +52,10 @@ const near = [
     margin-top: clamp(2.5rem, 6vw, 5rem);
   }
   .move__when {
-    margin-top: 1.25rem;
+    margin-block: 1.25rem 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
     font-weight: 600;
-  }
-  .move :global(.move__string) {
-    --ring-for: 3.5s;
-    height: 4rem;
-    margin-block: 1rem 1.5rem;
-    color: var(--felt);
   }
   .move__body {
     display: grid;
@@ -83,6 +77,6 @@ const near = [
     color: var(--soft);
   }
   .move__nav a:hover {
-    color: var(--felt);
+    color: var(--blood);
   }
 </style>
