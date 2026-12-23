@@ -18,8 +18,8 @@ const words = text.split(' ').map((w) => [...w].map((ch) => ({ ch, i: n++ })));
 
 <style>
   .title {
-    font: italic 400 var(--t-title) / 0.98 var(--fell);
-    letter-spacing: -0.018em;
+    font: italic 400 var(--t-title) / 1.04 var(--fell);
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
   .title__word {
@@ -36,7 +36,8 @@ const words = text.split(' ').map((w) => [...w].map((ch) => ({ ch, i: n++ })));
       }
       .title__word > span {
         animation: surface linear both;
-        animation-timeline: --title;
+        --along: --title; /* through a variable, or the build folds it into a shorthand no browser reads */
+        animation-timeline: var(--along);
         animation-range: entry calc(var(--i) / var(--n) * 70%) cover calc(16% + var(--i) / var(--n) * 14%);
       }
     }

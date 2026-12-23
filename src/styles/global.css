@@ -21,10 +21,12 @@
   --fell: 'Fell', 'IM Fell Double Pica', 'Hoefler Text', Garamond, Georgia, serif;
   --settle: cubic-bezier(0.16, 0.8, 0.2, 1);
 
-  --t-lead: clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem);
-  --t-small: 1.0625rem;
-  --t-title: clamp(3.1rem, 1.7rem + 6.4vw, 7.5rem);
-  --t-sub: clamp(2rem, 1.5rem + 1.9vw, 3.1rem);
+  /* One scale. Titles are quiet and the dark around them does the work; only the names are big. */
+  --t-small: 1rem;
+  --t-lead: clamp(1.25rem, 1.17rem + 0.35vw, 1.5rem);
+  --t-sub: clamp(1.625rem, 1.5rem + 0.55vw, 2rem);
+  --t-title: clamp(2.5rem, 1.95rem + 2.3vw, 4.25rem);
+  --t-name: clamp(4rem, 13.5vw, 12rem);
 
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --chapter: clamp(6rem, 13vw, 12rem);
@@ -40,7 +42,7 @@
   --line: rgb(232 230 219 / 0.24);
   --blood: #e4707b; /* light enough to read; the real thing is darker */
   --body: var(--fell);
-  --t-body: clamp(1.1875rem, 1.12rem + 0.3vw, 1.3125rem);
+  --t-body: clamp(1.125rem, 1.09rem + 0.15vw, 1.1875rem);
 }
 /* The work page: the same water at first light, perfectly still. */
 .dawn {
@@ -51,7 +53,7 @@
   --line: rgb(16 32 31 / 0.3);
   --blood: #8a1122;
   --body: 'Schibsted', 'Helvetica Neue', Arial, sans-serif;
-  --t-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --t-body: 1.0625rem;
   --t-small: 0.9375rem;
 }
 
@@ -202,6 +204,24 @@ textarea {
 .btn:disabled {
   cursor: progress;
   opacity: 0.7;
+}
+
+/* Words come up into view as you reach them. Never on anything near the end of a page: it might not get there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-rise] {
+      --along: view();
+      animation: rise linear both;
+      animation-timeline: var(--along);
+      animation-range: entry 5% cover 24%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.25rem);
+  }
 }
 
 .facts {

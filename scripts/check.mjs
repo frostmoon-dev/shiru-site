@@ -21,14 +21,24 @@ async function open(path, opts = {}) {
 const appears = (l) => l.waitFor({ timeout: 8000 }).then(() => true, () => false);
 const pressed = (l) => l.getAttribute('aria-pressed');
 
-async function personal() {
-  const page = await open('/');
-  await page.waitForTimeout(800);
-  ok('the water is there, with the name in it', await page.locator('html.has-water').waitFor({ timeout: 8000, state: 'attached' }).then(() => true, () => false));
-  await page.waitForTimeout(2500);
-  // the white roses must actually be on the screen, not just drawn somewhere behind it
+async function brightness(page, clip) {
+  const shot = await page.screenshot({ clip });
+  return page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = new OffscreenCanvas(im.width, im.height).getContext('2d');
+    c.drawImage(im, 0, 0);
+    const d = c.getImageData(0, 0, im.width, im.height).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i];
+    return sum / (d.length / 4);
+  }, shot.toString('base64'));
+}
+/** How much of the top left corner is as light as a white rose. */
+async function paleness(page) {
   const shot = await page.screenshot({ clip: { x: 0, y: 80, width: 420, height: 320 } });
-  const pale = await page.evaluate(async (b64) => {
+  return page.evaluate(async (b64) => {
     const im = new Image();
     im.src = `data:image/png;base64,${b64}`;
     await im.decode();
@@ -39,7 +49,82 @@ async function personal() {
     for (let i = 0; i < d.length; i += 4) n += d[i] > 110;
     return n / (d.length / 4);
   }, shot.toString('base64'));
-  ok('and can be seen', pale > 0.08, `${(pale * 100).toFixed(1)}% of the corner is rose`);
+}
+
+/** The long swim back up from the bottom of the page. */
+async function swim() {
+  const page = await open('/', { viewport: { width: 700, height: 500 } });
+  await page.locator('html.has-water').waitFor({ state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  const deep = await page.evaluate(() => scrollY);
+  await page.locator('[data-swim]').click();
+  await page.waitForTimeout(700);
+  const partway = await page.evaluate(() => scrollY);
+  const arrived = await page.waitForFunction(() => scrollY === 0 && document.activeElement.id === 'top', null, { timeout: 12000 }).then(() => true, () => false);
+  ok('"Swim back up" swims, arrives, and takes the focus along', partway > 0 && partway <= deep && arrived, `${deep} -> ${partway}`);
+  await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+  // timed inside the page, so that a slow machine can't finish the swim before the wheel turns
+  const [held, later] = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    document.querySelector('[data-swim]').click();
+    await wait(500);
+    dispatchEvent(new WheelEvent('wheel'));
+    const y = scrollY;
+    await wait(3500);
+    return [y, scrollY];
+  });
+  ok('and lets go as soon as you scroll yourself', held > 100 && held === later, `${held} -> ${later}`);
+  await page.context().close();
+}
+
+/** The movement itself. A build step once dropped every scroll animation without a word. */
+async function motion() {
+  const scrolled = (page, name) => page.evaluate((n) => document.getAnimations().filter((a) => a.animationName === n && !(a.timeline instanceof DocumentTimeline)).length, name);
+  const page = await open('/', { deviceScaleFactor: 2, viewport: { width: 1000, height: 700 } });
+  await page.locator('html.has-water').waitFor({ state: 'attached' });
+  ok('the water is drawn at the full resolution of the screen', (await page.locator('[data-water]').evaluate((c) => c.width / c.clientWidth)) >= 2);
+  for (const name of ['surface', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
+  let holes = 0;
+  for (let k = 0; k < 3; k++) {
+    for (const y of [2600, 2300]) {
+      await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y + k * 400);
+      await page.waitForTimeout(600);
+    }
+    holes += await page.evaluate(async (b64) => {
+      const im = new Image();
+      im.src = `data:image/png;base64,${b64}`;
+      await im.decode();
+      const c = new OffscreenCanvas(im.width, im.height).getContext('2d');
+      c.drawImage(im, 0, 0);
+      return c.getImageData(5, im.height - 12, 1, 1).data[3] < 255 ? 1 : 0;
+    }, (await page.screenshot()).toString('base64'));
+  }
+  ok('the page is drawn right to the bottom when the menu slides back in', !holes, `${holes} of 3 had a gap`);
+  await page.context().close();
+  const work = await open('/work/');
+  ok('the lines of the history are drawn by the scroll', (await scrolled(work, 'hold')) > 0);
+  await work.context().close();
+  const still = await open('/', { reducedMotion: 'reduce', viewport: { width: 600, height: 500 } });
+  await still.locator('html.has-water').waitFor({ state: 'attached' });
+  await still.waitForTimeout(2200);
+  const one = await still.screenshot();
+  await still.waitForTimeout(700);
+  ok('nothing moves for people who ask for less motion', one.equals(await still.screenshot()));
+  await still.context().close();
+}
+
+async function personal() {
+  const page = await open('/');
+  await page.waitForTimeout(800);
+  ok('the water is there, with the name in it', await page.locator('html.has-water').waitFor({ timeout: 8000, state: 'attached' }).then(() => true, () => false));
+  // the white roses must actually be on the screen, not just drawn somewhere behind it; the opening brings them in
+  let pale = 0;
+  for (let n = 0; n < 12 && pale < 0.08; n++) {
+    await page.waitForTimeout(1000);
+    pale = await paleness(page);
+  }
+  ok('and the roses can be seen once it has opened', pale >= 0.08, `${(pale * 100).toFixed(1)}% of the corner is rose`);
   ok('one h1, "Teha"', (await page.locator('h1').allTextContents()).join() === 'Teha');
   const sound = page.locator('header [data-sound]');
   ok('sound is off to begin with', (await pressed(sound)) === 'false');
@@ -56,6 +141,9 @@ async function personal() {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(400);
   ok('a drowned thing lights up when you come close', (await litness()) > 0.95 && away < 0.6, `${away} -> ${await litness()}`);
+  await page.waitForTimeout(1500);
+  const seen = await brightness(page, { x: box.x + box.width * 0.35, y: box.y + box.height * 0.35, width: box.width * 0.3, height: box.height * 0.3 });
+  ok('and is really bright when it does', seen > 70, `average ${seen.toFixed(0)} of 255`);
   const track = page.locator('[data-track]');
   await track.click();
   ok('the tea party plays', await appears(page.locator('[data-track][aria-pressed=true]')));
@@ -143,7 +231,7 @@ async function audit(path, opts, label) {
 }
 const small = { viewport: { width: 375, height: 800 } };
 await Promise.all([
-  personal(),
+  personal(), motion(), swim(),
   workPage(),
   phone(),
   (async () => {

@@ -27,12 +27,12 @@ const first = work.name.split(' ')[0]!;
   .still__air {
     display: grid;
     align-items: end;
-    height: clamp(17rem, 46svh, 34rem);
+    height: clamp(14rem, 38svh, 24rem);
     background: linear-gradient(#b3c1bd, #e4eae6 88%);
     overflow: clip;
   }
   .still__name {
-    font: italic 400 min(20.5vw, 21rem) / 0.8 var(--fell);
+    font: italic 400 min(18.5vw, 12rem) / 0.8 var(--fell);
     letter-spacing: -0.03em;
     white-space: nowrap;
   }
@@ -41,7 +41,8 @@ const first = work.name.split(' ')[0]!;
   }
   .still__water {
     position: relative;
-    background: linear-gradient(#c6d1cd, #aebdb8 9rem, var(--bg) 26rem);
+    background: linear-gradient(#c6d1cd, #aebdb8 38%, var(--bg));
+    padding-bottom: 2.5rem;
     overflow: clip;
   }
   .still__water::before {

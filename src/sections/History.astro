@@ -147,7 +147,7 @@ const bar = ({ span: [a, b] }: Movement) => {
     text-decoration: none;
   }
   .span__name {
-    font: italic 400 1.75rem / 1.1 var(--fell);
+    font: italic 400 1.5rem / 1.1 var(--fell);
     transition: color 0.2s;
   }
   .span__when {
@@ -223,7 +223,8 @@ const bar = ({ span: [a, b] }: Movement) => {
     @supports (animation-timeline: view()) {
       .span__line {
         animation: hold linear both;
-        animation-timeline: view();
+        --along: view();
+        animation-timeline: var(--along);
         animation-range: entry 0% cover 32%;
       }
     }
@@ -247,7 +248,7 @@ const bar = ({ span: [a, b] }: Movement) => {
     gap: 1rem clamp(2.5rem, 6vw, 6rem);
   }
   .job__role {
-    font-size: var(--t-lead);
+    font-size: 1.375rem;
     line-height: 1.3;
   }
   .job__org {
@@ -259,8 +260,8 @@ const bar = ({ span: [a, b] }: Movement) => {
     font-size: var(--t-small);
   }
   .job__summary {
-    font-size: var(--t-lead);
-    line-height: 1.45;
+    font-size: 1.1875rem;
+    line-height: 1.5;
     max-width: 36em;
   }
   summary {

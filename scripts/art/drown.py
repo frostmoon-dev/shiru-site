@@ -11,20 +11,20 @@ ROOT = Path(__file__).resolve().parents[2] / 'src/assets'
 OUT = ROOT / 'water'
 # name: (source, longest side, how much of its own colour survives)
 THINGS = {
-    'cat': ('collage/cat.png', 640, 0.45),
-    'coffee': ('collage/iced-coffee.png', 760, 0.6),
-    'mirror': ('collage/mirror.png', 860, 0.6),
-    'book': ('collage/open-book.png', 860, 0.5),
-    'hat': ('collage/witch-hat.png', 860, 0.6),
-    'heart': ('collage/map-heart.png', 760, 0.62),
-    'building': ('collage/building.png', 860, 0.5),
-    'cassette': ('collage/cassette.png', 860, 0.6),
-    'rose': ('collage/dried-rose.png', 860, 1.0),
+    'cat': ('collage/cat.png', 900, 0.45),
+    'coffee': ('collage/iced-coffee.png', 900, 0.6),
+    'mirror': ('collage/mirror.png', 900, 0.6),
+    'book': ('collage/open-book.png', 900, 0.5),
+    'hat': ('collage/witch-hat.png', 900, 0.6),
+    'heart': ('collage/map-heart.png', 900, 0.62),
+    'building': ('collage/building.png', 900, 0.5),
+    'cassette': ('collage/cassette.png', 900, 0.6),
+    'rose': ('collage/dried-rose.png', 900, 1.0),
     'paper': ('collage/paper.png', 900, 0.55),
-    'fan': ('coloratura/sea-fan.png', 460, 0.5),
+    'fan': ('coloratura/sea-fan.png', 640, 0.5),
 }
 # used by the shader as they are, only smaller
-PLAIN = {'roses': 900, 'hand': 640, 'moon': 420}
+PLAIN = {'roses': 900, 'hand': 704, 'moon': 494}
 
 
 def load(path, side):
@@ -41,7 +41,7 @@ for name, (path, side, keep) in THINGS.items():
     c = lum + (rgb - lum) * keep
     shadow, light = np.array([0.02, 0.09, 0.1]), np.array([0.86, 0.93, 0.88])
     c = shadow * (1 - lum) * 0.55 + c * light  # water in the shadows, a cold light on top
-    Image.fromarray((np.clip(np.concatenate([c, alpha], -1), 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT / f'{name}.webp', quality=84, method=6)
+    Image.fromarray((np.clip(np.concatenate([c, alpha], -1), 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT / f'{name}.webp', quality=93, method=6)
 
 for name, side in PLAIN.items():
-    load(f'collage/{name}.png', side).save(OUT / f'{name}.webp', quality=84, method=6)
+    load(f'collage/{name}.png', side).save(OUT / f'{name}.webp', quality=93, method=6)
