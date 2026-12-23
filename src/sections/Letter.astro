@@ -25,7 +25,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
   <div class="wrap letter__wrap">
     <div class="letter__head">
       <Title id="letter-title" text={ch.title} />
-      <p class="lead">{intro}</p>
+      <p class="lead" data-rise={!isWork || undefined}>{intro}</p>
     </div>
 
     <div class="letter__main">
@@ -33,7 +33,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
         !isWork && (
           <>
             <img class="letter__fan letter__fan--far" src={fan} alt="" loading="lazy" width="460" height="538" />
-            <img class="letter__hand" src={handUrl} alt="" loading="lazy" width="576" height="640" />
+            <div class="letter__reach" data-hand><img class="letter__hand" src={handUrl} alt="" loading="lazy" width="576" height="640" /></div>
           </>
         )
       }
@@ -143,6 +143,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     const r = sheet.getBoundingClientRect();
     const ghost = sheet.cloneNode(true) as HTMLElement;
     ghost.inert = true;
+    ghost.style.animation = 'none';
     ghost.setAttribute('aria-hidden', 'true');
     ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
     names.forEach((n) => ((ghost.querySelector(`[name="${n}"]`) as HTMLInputElement).value = fields[n].value));
@@ -161,7 +162,44 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
       )
       .finished.finally(() => ghost.remove());
     sheet.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 5600 });
+    // the hand goes up after it, and is too late
+    document.querySelector('[data-hand]')?.animate(
+      [{ transform: 'none' }, { transform: 'translate(-1.5rem, 1.5rem) rotate(4deg)', offset: 0.14 }, { transform: 'translate(-5rem, -9rem) rotate(-13deg)', offset: 0.42 }, { transform: 'translate(-4.5rem, -8rem) rotate(-10deg)', offset: 0.58 }, { transform: 'none' }],
+      { duration: 5600, easing: 'ease-in-out' },
+    );
     [0, 180, 420].forEach((ms, i) => setTimeout(() => drip(1 - i * 0.25, i * 0.4 - 0.4), ms));
+  }
+
+  /* It is ink, and it is under water: every few letters, a little of it gets away. */
+  if (document.querySelector('[data-sheet]')) {
+    const ruler = document.createElement('canvas').getContext('2d')!;
+    let inked = 0;
+    for (const n of names) {
+      fields[n].addEventListener('input', (e) => {
+        const now = performance.now(), el = fields[n];
+        if (prefersReducedMotion() || (e as InputEvent).inputType?.startsWith('delete') || now - inked < 130) return;
+        inked = now;
+        const css = getComputedStyle(el), room = el.clientWidth - 2 * parseFloat(css.paddingLeft), line = parseFloat(css.lineHeight) || el.clientHeight;
+        ruler.font = `${css.fontSize} ${css.fontFamily}`;
+        // roughly where the pen is: wrap the text the way the field does
+        let x = 0, row = 0;
+        for (const part of el.value.slice(0, el.selectionStart ?? el.value.length).split(/(?<=\s)/)) {
+          const w = ruler.measureText(part).width;
+          if (part.includes('\n') || (n === 'message' && x + w > room)) (row++, (x = part.includes('\n') ? 0 : w));
+          else x += w;
+        }
+        const blot = document.createElement('i'), size = 10 + Math.random() * 16;
+        blot.className = 'blot';
+        blot.setAttribute('aria-hidden', 'true');
+        const top = el.offsetTop + (n === 'message' ? parseFloat(css.paddingTop) + (row + 0.6) * line - el.scrollTop : el.clientHeight * 0.58);
+        Object.assign(blot.style, { width: `${size}px`, height: `${size * (0.7 + Math.random() * 0.5)}px`, left: `${el.offsetLeft + parseFloat(css.paddingLeft) + Math.min(x, room) - size / 2}px`, top: `${Math.min(top, el.offsetTop + el.clientHeight) - size / 2}px` });
+        el.parentElement!.append(blot);
+        const dx = (Math.random() - 0.3) * 26, dy = -8 - Math.random() * 26;
+        blot
+          .animate([{ opacity: 0, transform: 'scale(0.15)' }, { opacity: 0.42, transform: 'scale(0.8)', offset: 0.18 }, { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(2.6, 2.1) rotate(${dx * 2}deg)` }], { duration: 2400 + Math.random() * 900, easing: 'ease-out' })
+          .finished.finally(() => blot.remove());
+      });
+    }
   }
 
   form.addEventListener('submit', async (e) => {
@@ -223,7 +261,15 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     display: grid;
     gap: 1.5rem;
   }
+  .field :global(.blot) {
+    position: absolute;
+    border-radius: 46% 54% 60% 40% / 55% 45% 58% 42%;
+    background: radial-gradient(closest-side, #0c1a1c, rgb(16 34 38 / 0.6) 45%, transparent);
+    filter: blur(2px);
+    pointer-events: none;
+  }
   .field {
+    position: relative;
     display: grid;
     gap: 0.35rem;
   }
@@ -234,9 +280,14 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     width: 100%;
     min-height: 3.1rem;
     padding: 0.6rem 0.8rem;
-    background: rgb(255 255 255 / 0.28);
+    background-color: rgb(255 255 255 / 0.28);
     border: 0;
     border-bottom: 1.5px solid #4a5a56;
+    background-image: linear-gradient(var(--blood), var(--blood));
+    background-position: 0 100%;
+    background-size: 0 2px;
+    background-repeat: no-repeat;
+    transition: background-size 0.9s var(--settle);
     font-size: max(1.1rem, 16px);
   }
   .field textarea {
@@ -246,6 +297,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
   .field :is(input, textarea):focus-visible {
     outline-offset: 0;
     border-color: var(--blood);
+    background-size: 100% 2px;
   }
   .field [aria-invalid='true'] {
     border-color: var(--blood);
@@ -281,6 +333,8 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
 
   /* the sheet on the riverbed */
   .sheet[data-sheet] {
+    --fall: -1.5rem; /* on a phone the words are right above it */
+    --tip: 3.5deg;
     --fg: #14211f;
     --soft: #384a46;
     --blood: #84101f;
@@ -290,11 +344,15 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     background: var(--paper) center / 100% 100% no-repeat;
     rotate: -1.2deg;
   }
-  .letter__hand {
+  .letter__reach {
     position: absolute;
     right: -10.5rem;
     bottom: -7rem;
     width: 21rem;
+    pointer-events: none;
+  }
+  .letter__hand {
+    width: 100%;
     height: auto;
     transform: scaleX(-1) rotate(-6deg);
     filter: brightness(0.62) sepia(0.25) hue-rotate(110deg);
@@ -317,7 +375,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     filter: brightness(0.24);
   }
   @media (max-width: 1099px) {
-    .letter__hand {
+    .letter__reach {
       right: -3.5rem;
       bottom: -8.5rem;
       width: 15rem;
@@ -347,6 +405,56 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     }
     .letter__fan--far {
       animation-duration: 12s;
+    }
+    /* it wants the letter, but it lets you finish */
+    .letter__hand {
+      animation: wait 7s ease-in-out infinite alternate;
+      transition: translate 1.8s var(--settle);
+    }
+    .letter__main:focus-within .letter__hand {
+      translate: 3.5rem 2.5rem;
+    }
+    @supports (animation-timeline: view()) {
+      .letter--bed .letter__main {
+        view-timeline: --sheet;
+      }
+      .sheet[data-sheet] {
+        --along: --sheet;
+        animation: come-to-rest linear both;
+        animation-timeline: var(--along);
+        animation-range: entry 0% cover 38%;
+      }
+      .letter__reach {
+        --along: --sheet;
+        animation: reach-in linear both;
+        animation-timeline: var(--along);
+        animation-range: cover 28% cover 58%;
+      }
+    }
+  }
+  @keyframes come-to-rest {
+    from {
+      transform: translate(calc(var(--fall) * -0.33), var(--fall)) rotate(var(--tip));
+    }
+    45% {
+      transform: translate(calc(var(--fall) * 0.15), calc(var(--fall) * 0.4)) rotate(calc(var(--tip) * -0.45));
+    }
+    75% {
+      transform: translate(calc(var(--fall) * -0.08), calc(var(--fall) * 0.11)) rotate(calc(var(--tip) * 0.18));
+    }
+  }
+  @keyframes reach-in {
+    from {
+      translate: 9rem 11rem;
+      opacity: 0;
+    }
+  }
+  @keyframes wait {
+    from {
+      rotate: -2.5deg;
+    }
+    to {
+      rotate: 4deg;
     }
   }
   @keyframes current {
@@ -396,6 +504,10 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     }
     .letter--bed .letter__main {
       margin-top: 2rem;
+    }
+    .sheet[data-sheet] {
+      --fall: -9rem;
+      --tip: 9deg;
     }
     .links {
       grid-template-columns: 1fr;

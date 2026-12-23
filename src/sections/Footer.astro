@@ -12,7 +12,7 @@ const { email, name } = asWork ? work : site;
 <footer class:list={['foot', !asWork && 'foot--deep']}>
   <div class="wrap">
     {!asWork && <Title as="p" text={footer.line} class="foot__line" />}
-    {!asWork && <p><a class="btn" href="#top">{footer.top}</a></p>}
+    {!asWork && <p><a class="btn" href="#top" data-swim>{footer.top}</a></p>}
     <div class="foot__small">
       <p><a href={`mailto:${email}`}>{email}</a></p>
       <p>{footer.privacy}</p>
@@ -22,6 +22,35 @@ const { email, name } = asWork ? work : site;
     </div>
   </div>
 </footer>
+
+<script>
+  import { prefersReducedMotion } from '../lib/env';
+
+  // The way back up is a swim, not a jump: slow to start, fast through the dark, and then the surface.
+  document.querySelector('[data-swim]')?.addEventListener('click', (e) => {
+    if (prefersReducedMotion() || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+    e.preventDefault();
+    const from = scrollY, start = performance.now(), long = 3400;
+    let raf = 0;
+    const stops = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      stops.forEach((s) => removeEventListener(s, stop));
+    };
+    stops.forEach((s) => addEventListener(s, stop, { passive: true }));
+    const stroke = (now: number) => {
+      const t = Math.min(1, Math.max(0, now - start) / long), eased = t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+      scrollTo({ top: from * (1 - eased), behavior: 'instant' });
+      if (t < 1) return void (raf = requestAnimationFrame(stroke));
+      stop();
+      const top = document.querySelector<HTMLElement>('#top')!;
+      top.tabIndex = -1;
+      top.focus({ preventScroll: true });
+      document.dispatchEvent(new CustomEvent('water:surface'));
+    };
+    raf = requestAnimationFrame(stroke);
+  });
+</script>
 
 <style>
   .foot {

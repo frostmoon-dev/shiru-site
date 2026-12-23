@@ -21,7 +21,7 @@ void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0
 const HEAD = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uPoint;
-uniform float uTime, uSink, uDive, uDepth, uUp, uTravel, uOpen;
+uniform float uTime, uSink, uDive, uDepth, uUp, uTravel, uOpen, uRush;
 uniform vec2 uAt[3];
 uniform vec3 uRose[3], uFall[${PETALS}];
 uniform vec4 uPetal[${PETALS}];
@@ -89,13 +89,13 @@ vec3 below(vec2 p,float a){
   float rays=pow(fbm(vec2(x*3.2+uTime*.02,uTime*.07)),2.6)*2.4+.5*pow(fbm(vec2(x*8.-uTime*.03,3.+uTime*.05)),3.);
   c+=vec3(.12,.24,.235)*rays*lit*fall(-.5,.55,p.y);
   // the red, thinning out
-  vec2 b=p*vec2(1.6,1.)+vec2(0,uTravel*.35)+.5*vec2(fbm(p*2.+uTime*.03),fbm(p*2.+7.-uTime*.03));
-  c=mix(c,vec3(.3,.012,.028),smoothstep(.52,.8,fbm(b*2.1))*.75*pow(max(0.,1.-d*1.7),1.2));
+  vec2 b=mat2(.8,.6,-.6,.8)*(p*1.25+vec2(0,uTravel*.35));b+=1.1*vec2(fbm(b*1.7+uTime*.03),fbm(b*1.7+7.-uTime*.03));
+  c=mix(c,vec3(.3,.012,.028),smoothstep(.5,.82,fbm(b*2.1))*.75*pow(max(0.,1.-d*1.7),1.2));
   // your lantern
   c+=vec3(.018,.04,.04)*exp(-dot(p-uPoint,p-uPoint)*9.)*(1.-uUp);
   // looking up: a round window of light, which is what the surface looks like from underneath
   if(uUp>0.){vec2 v=(p-vec2(0,-.25))/min(1.,.45+a*.6);float R=length(v)+.035*(fbm(p*5.+uTime*.12)-.5);
-    c=mix(c,vec3(.36,.5,.49)*(.6+.7*fbm(v*9.+uTime*.1)),fall(.1,.27,R)*uUp*.62);
+    c=mix(c,vec3(.36,.5,.49)*(.6+.7*fbm(v*9.+uTime*.1)),fall(.1,.27,R)*uUp*(.62+.07*sin(uTime*.55)));
     c+=vec3(.1,.17,.165)*exp(-max(R-.2,0.)*7.)*uUp;}
   return c;}
 
@@ -113,7 +113,8 @@ void main(){
 const SHARP = `${HEAD}
 out vec4 frag;
 // petals: xy, half length, turn; then height above the water, how far drowned, how side-on it is
-vec3 petals(vec3 c,vec2 p){
+vec3 petals(vec3 c,vec2 p,float there){
+  if(there<=0.)return c;
   for(int i=0;i<${PETALS};i++){vec4 k=uPetal[i];vec3 f=uFall[i];if(k.z<=0.)continue;
     float s=k.z*(1.+f.x*1.3-.25*f.y);vec2 d=p-k.xy;if(dot(d,d)>s*s*7.)continue;
     float co=cos(k.w),si=sin(k.w),soft=.07+f.x*.45+f.y*.3;mat2 m=mat2(co,-si,si,co);
@@ -126,7 +127,7 @@ vec3 petals(vec3 c,vec2 p){
       float vein=.93+.07*sin(q.x/(1.15-q.y*.5)*26.),lit=.6+.4*smoothstep(-.8,.7,-q.y+q.x*.5);
       vec3 t=mix(vec3(.8,.79,.74),vec3(.62,.3,.3),smoothstep(-.1,1.,q.y))*vein*lit*(.75+.25*f.z);
       t=mix(t,vec3(.2,.012,.022),smoothstep(0.,.7,f.y));
-      c=mix(c,t,in_*(1.-.55*f.x)*(1.-smoothstep(.45,1.,f.y))*fall(.3,.8,uDive));}}
+      c=mix(c,t,in_*(1.-.55*f.x)*(1.-smoothstep(.45,1.,f.y))*there);}}
   return c;}
 
 vec3 surface(vec3 c,vec2 p,float a,vec4 m){
@@ -152,7 +153,7 @@ vec3 surface(vec3 c,vec2 p,float a,vec4 m){
     float px=max(0.,log2(900./(wd*uRes.y))-.4);
     vec4 s=cut(uRoses,p-r,wd,900./502.,turn,px+dive*2.6);
     c=c*(1.-s.a)+rose(s);}
-  c=petals(c,p/(1.+dive*1.7));
+  c=petals(c,p/(1.+dive*1.7),fall(.3,.8,dive));
   // the first drop, on its way down
   if(uOpen<.13){float h=1.-uOpen/.13,R=.007+.06*h*h;c=mix(c,vec3(.5,.01,.03),fall(R*(1.-h*.8),R*1.25,length(p-vec2(0,-.02)))*(1.-.6*h));}
   // quieter where the words are, and under the menu
@@ -166,13 +167,15 @@ vec3 below(vec3 c,vec2 p,float a,vec4 m){
     vec2 m=p*s+vec2(f*3.7+.3*sin(uTime*.1+f),uTravel*s*(.75-f*.2)-uTime*.05*(f+1.)),id=floor(m);
     vec2 o=vec2(hash(id+f),hash(id+f+7.1))*.7+.15;
     float r=hash(id+f+3.3),tw=.6+.4*sin(uTime*(.4+r)+r*40.);
-    c+=vec3(.5,.66,.62)*fall(.01,.05+.05*r,length(fract(m)-o))*step(.52,r)*tw*(.1+.22*lit+.5*glow)*(1.-.6*uUp);}
+    c+=vec3(.5,.66,.62)*fall(.01,.05+.05*r,length((fract(m)-o)*vec2(1.+.4*uRush,1./(1.+1.6*uRush))))*step(.52,r)*tw*(.1+.22*lit+.5*glow)*(1.-.6*uUp);}
   // the roses, from underneath and a long way down
   if(uUp>0.){vec2 v=(p-vec2(0,-.25))/min(1.,.45+a*.6)+(m.xy-.5)*.02;
     for(int i=0;i<5;i++){float f=float(i),an=f*1.257+.5+uTime*.012;vec2 r=vec2(cos(an),sin(an)*.9)*(.18+.025*sin(f*5.));
       float wd=.115+.03*sin(f*3.);if(length(v-r)>wd*.62)continue;
       vec4 s=cut(uRoses,v-r,wd,900./502.,an+f,max(0.,log2(900./(wd*uRes.y))));
-      c=mix(c,rose(s)/max(s.a,.01)*.62+vec3(.03,.0,.008),s.a*.92*uUp);}}
+      c=mix(c,rose(s)/max(s.a,.01)*.62+vec3(.03,.0,.008),s.a*.92*uUp);}
+    // what they let go of comes all the way down to you
+    c=petals(c,p,uUp*.9);}
   return c;}
 
 void main(){
@@ -190,7 +193,7 @@ void main(){
 
 type Art = { roses: string; hand: string; moon: string };
 const UNITS = ['uRoses', 'uHand', 'uMoon', 'uName', 'uSoft', 'uMore'] as const;
-const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop'] as const;
+const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop'] as const;
 
 export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, art: Art) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -312,6 +315,29 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     const r = Math.random;
     Object.assign(p, { x, y, vx, vy, high, down: 0, age: 0, size: 0.024 + r() * 0.014, turn: r() * 6.3, spin: (r() - 0.5) * 2.4, stay: 9 + r() * 8 });
   }
+  // At the bottom you see them from underneath: small against the light, then larger as they reach you.
+  let below = false, nextLate = 0;
+  function sinkPetals(dt: number) {
+    const near = Math.min(1, 0.45 + (W / H) * 0.6);
+    if ((nextLate -= dt) < 0) {
+      const p = petals.find((q) => !q.size), an = Math.random() * 6.3, r = 0.03 + Math.random() * 0.12;
+      if (p) Object.assign(p, { x: Math.cos(an) * r, y: Math.sin(an) * r, age: 0, size: 0.006, turn: an, spin: (Math.random() - 0.5) * 1.6, stay: 8 + Math.random() * 3 });
+      nextLate = 0.9 + Math.random() * 0.9;
+    }
+    for (const [i, p] of petals.entries()) {
+      if (!p.size) continue;
+      p.age += dt;
+      const t = p.age / p.stay, wide = 1 + t * t * 5;
+      p.turn += p.spin * dt;
+      if (t >= 1) p.size = 0;
+      petalAt.set([p.x * wide * near + Math.sin(p.age * 0.9 + i) * 0.02 * wide, -0.25 + p.y * wide * near + t * t * 0.18, p.size && (0.007 + 0.036 * t * t), p.turn], i * 4);
+      petalFall.set([0, Math.max(0.16, (t - 0.55) * 2.2), 0.35 + 0.65 * Math.abs(Math.cos(p.age * 1.1 + i))], i * 3);
+    }
+  }
+  function clearPetals() {
+    for (const p of petals) p.size = 0;
+    petalAt.fill(0);
+  }
   function fallPetals(dt: number) {
     for (const [i, p] of petals.entries()) {
       if (!p.size) continue;
@@ -348,6 +374,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   }
 
   let time = 0, last = 0, raf = 0, sink = 0.95, stray = 7;
+  let rush = 0, was = 0, rising = 0;
   let open = 0, hurry = 1, struck = false;
   let dive = 0, depth = 0, up = 0, travel = 0;
   let px = 0, py = 0, gx = 0, gy = 0, sx = 9, sy = 9, ox = 9, oy = 9;
@@ -385,6 +412,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       gl!.uniform1f(at.uUp, up);
       gl!.uniform1f(at.uTravel, travel);
       gl!.uniform1f(at.uOpen, open);
+      gl!.uniform1f(at.uRush, rush);
       gl!.uniform2fv(at.uAt, rests);
       gl!.uniform3fv(at.uRose, roses);
       gl!.uniform4fv(at.uPetal, petalAt);
@@ -429,6 +457,9 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
           struck = true;
           drop(0, -0.02, 1.5);
         }
+      } else if (rising > 0) {
+        rising -= dt;
+        sink = Math.max(0.03, sink - dt * 0.62);
       } else sink = Math.min(0.84, sink + dt / 15);
       settle(dt);
       fallPetals(dt);
@@ -441,6 +472,19 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
         drop((Math.random() - 0.5) * (W / H) * 0.8, (Math.random() - 0.5) * 0.7, 0.45);
       }
     }
+    // gone before it had finished opening: have it open by the time they come back
+    if (dive >= 0.95 && open < 1) {
+      open = 1;
+      sink = 0.84;
+      struck = true;
+    }
+    if (up > 0.02 !== below) {
+      below = !below;
+      clearPetals();
+    }
+    if (below) sinkPetals(dt);
+    rush += (Math.min(1.6, Math.abs(travel - was) / Math.max(dt, 0.008) / 2.2) - rush) * Math.min(1, dt * 7);
+    was = travel;
     const k = 1 - Math.exp(-dt * 5);
     px += (gx - px) * k;
     py += (gy - py) * k;
@@ -490,6 +534,15 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   addEventListener('pointermove', touch, { passive: true });
   addEventListener('pointerdown', touch, { passive: true });
   addEventListener('scroll', scrolled, { passive: true });
+  // you come up for air, and so does the name
+  document.addEventListener('water:surface', () => {
+    if (still) return;
+    sink = 0.84;
+    rising = 1.5;
+    drop(0, -0.02, 1.5);
+    setTimeout(() => drop((W / H) * 0.22, 0.12, 0.7), 260);
+    setTimeout(() => drop((W / H) * -0.24, -0.14, 0.7), 430);
+  });
   document.addEventListener('visibilitychange', run);
   onMotionChange(() => {
     still = prefersReducedMotion();

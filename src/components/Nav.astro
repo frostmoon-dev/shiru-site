@@ -97,7 +97,8 @@ if (page === 'home') links.push({ href: workPath, label: 'Work', id: '' });
     text-shadow: 0 0 10px #060c0e, 0 0 3px #060c0e;
   }
   .bar.is-over {
-    background: var(--bg);
+    /* never quite solid: Chromium then skips what is behind it and leaves a strip of the page undrawn at the bottom */
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
   }
   .bar.is-away:not(:focus-within) {
     transform: translateY(-101%);

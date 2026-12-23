@@ -9,10 +9,10 @@ that are bleeding and a name that sinks when it's left alone. Scrolling takes yo
 | Depth | Section | What happens |
 | --- | --- | --- |
 | The surface | The name | One drop of blood falls and the name comes up after it. It sinks while nobody touches it; stirring the water brings it back. Petals fall, float and drown, and the roses give when you push them. Scroll, and you pass through it. |
-| The waterline | About | "By day" stands above the water. Its reflection is red, and says "By night". |
-| The deep | Hobbies | Nine drowned belongings, nearly black until you come close. |
-| The riverbed | Contact | A sheet of paper, and a hand. Send the letter and the ink lets go, and the paper floats up. |
-| Looking up | Footer | The light, and the roses around it, a long way away. |
+| The waterline | About | "By day" stands above the water, and at first so does its reflection. Then it turns red and says "By night". The line itself is water: touch it. |
+| The deep | Hobbies | Nine drowned belongings, nearly black until you come close. They give when you brush past, and each still has something going on: a candle in the house, a page turning, a hand behind the glass. |
+| The riverbed | Contact | A sheet of paper, and a hand. The ink runs as you write. Send the letter and the paper floats up, and the hand reaches after it too late. |
+| Looking up | Footer | The light, the roses around it a long way away, and their petals coming down to you. The way back up is a swim. |
 | Still water | The work page | The same water at first light, perfectly still. Here the reflection matches. Nothing personal, and no blood. |
 
 Astro 7 (static) and TypeScript. No framework and no animation library: one hand-written WebGL 2
@@ -80,6 +80,7 @@ src/
   content/site.ts      all copy
   styles/global.css    colours (.night personal, .dawn work), type, the button
   lib/water.ts         the water: surface, inside, and the view back up (soft pass, then a sharp one at full resolution)
+  lib/waterline.ts     the line between day and night, as a string of water
   lib/sound.ts         the underwater hum, the drips, and the switch for the site's sound
   components/          Title (letters that surface), Reflection (type turned over in water), Nav, Icon
   sections/            personal: Hero, Waterline, Deep, Letter; work: WorkTop, Record, Stack, History, Letter; Footer

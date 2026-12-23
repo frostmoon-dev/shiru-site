@@ -206,6 +206,24 @@ textarea {
   opacity: 0.7;
 }
 
+/* Words come up into view as you reach them. Never on anything near the end of a page: it might not get there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-rise] {
+      --along: view();
+      animation: rise linear both;
+      animation-timeline: var(--along);
+      animation-range: entry 5% cover 24%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.25rem);
+  }
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));

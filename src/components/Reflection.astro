@@ -39,10 +39,10 @@ const cut = (i: number) => ((i / strips) * 124 - 12).toFixed(2);
   }
   @keyframes lap {
     from {
-      transform: translateX(calc(var(--k) * -0.055em));
+      transform: translateX(calc(var(--k) * (-0.055em - var(--stir, 0) * 0.16em)));
     }
     to {
-      transform: translateX(calc(var(--k) * 0.055em));
+      transform: translateX(calc(var(--k) * (0.055em + var(--stir, 0) * 0.16em)));
     }
   }
 </style>
