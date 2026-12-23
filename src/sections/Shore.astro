@@ -11,7 +11,7 @@ import { hero, shore } from '../content/site';
   <div class="shore__feet">
     <form class="shore__write" data-write data-js data-done={shore.write.done('%')}>
       <label for="shore-word">{shore.write.label}</label>
-      <input id="shore-word" name="word" maxlength="16" autocomplete="off" enterkeyhint="done" required />
+      <input id="shore-word" name="word" maxlength="16" placeholder={shore.write.hint} autocomplete="off" enterkeyhint="done" required />
       <button class="btn" type="submit">{shore.write.button}</button>
       <span class="sr" role="status"></span>
     </form>
@@ -110,23 +110,54 @@ import { hero, shore } from '../content/site';
     color: var(--fg);
     font: italic 400 var(--t-lead) / 1.2 var(--fell);
   }
-  @media (max-width: 480px) {
+  @media (max-width: 600px) {
     .shore__write label {
       font-size: 1rem;
+    }
+    .shore__feet {
+      column-gap: 1.5rem;
     }
     .shore__write input {
       width: 6.5rem;
     }
   }
-  @media (max-width: 360px) {
+  @media (max-width: 385px) {
     .shore__title {
       font-size: 1.35rem;
     }
+  }
+  @media (max-width: 360px) {
     .shore__write {
       gap: 0.5rem;
     }
     .shore__write input {
       width: 5rem;
+    }
+  }
+  .shore__write input::placeholder {
+    color: transparent;
+  }
+  /* a small phone with the browser's bars showing: one line above the moon, one below the name */
+  @media (max-width: 480px) and (max-height: 620px) {
+    .shore__words > p {
+      display: none;
+    }
+    .shore__write label {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .shore__write input::placeholder {
+      color: var(--soft);
+      opacity: 1;
+    }
+    .shore__write input {
+      width: 5.5rem;
+    }
+    .shore__feet {
+      column-gap: 1.25rem;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

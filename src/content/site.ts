@@ -86,7 +86,7 @@ export const shore = {
   up: 'Or all the way up, to the shore',
   nav: 'Shore',
   /** Writing without a pointer. */
-  write: { label: 'A word for the sand', button: 'Write it', done: (word: string) => `“${word}” is in the sand.` },
+  write: { label: 'A word for the sand', hint: 'A word', button: 'Write it', done: (word: string) => `“${word}” is in the sand.` },
 };
 
 export const about = {
