@@ -12,14 +12,13 @@ interface Props {
   title?: string;
   description?: string;
   /** "work" pages carry the professional identity (name, OG card) and never the personal one. */
-  page?: 'home' | 'work' | 'shore' | 'other';
+  page?: 'home' | 'work' | 'other';
   /** Page ships no canonical (e.g. 404). */
   noindex?: boolean;
   ogImage?: string;
   ogImageAlt?: string;
-  footer?: boolean;
 }
-const { page = 'other', footer = true, title, noindex: noindexProp = false } = Astro.props;
+const { page = 'other', title, noindex: noindexProp = false } = Astro.props;
 // Work pages, and every page of the work-only site, speak as the professional identity.
 const asWork = page === 'work' || isWorkSite;
 const id = asWork ? work : site;
@@ -86,7 +85,7 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {footer && <Footer asWork={asWork} />}
+    <Footer asWork={asWork} />
     {
       /* The way back from the work page, for visitors who came from the personal one in this tab. It is
          never in the HTML of the page, and the work-only site leaves the script out entirely. */

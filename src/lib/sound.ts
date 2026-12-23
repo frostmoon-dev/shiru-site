@@ -1,6 +1,6 @@
 /**
- * What it sounds like, made in the browser. Down there: water pressing on the ears, a low hum that
- * never quite resolves, and a drop now and then. On the shore: the waves, and far out a horn. Off until the visitor asks for it, on every visit.
+ * What it sounds like down there, made in the browser: water pressing on the ears, a low hum that
+ * never quite resolves, and a drop now and then. Off until the visitor asks for it, on every visit.
  * The deeper the page, the less gets through.
  */
 let ctx: AudioContext | undefined;
@@ -10,9 +10,6 @@ let cave: ConvolverNode;
 let on = false;
 let deep = 0;
 let track: HTMLAudioElement | undefined;
-let surf: GainNode | undefined;
-let hiss: BiquadFilterNode;
-let ashore = false;
 
 const TRACK = '/media/theme.mp3'; // Teha's own piece, "The Tea Party That Never Ended"
 
@@ -68,14 +65,6 @@ function wake(): AudioContext {
     voice.connect(muffle);
     voice.connect(new GainNode(c, { gain: 0.12 })).connect(cave);
   }
-  if (ashore) {
-    // the waves: rough noise, brighter the further they come up the sand
-    const waves = new AudioBufferSourceNode(c, { buffer: noise(c, 6, (_, __, last) => last * 0.55 + (Math.random() * 2 - 1) * 0.3), loop: true });
-    hiss = new BiquadFilterNode(c, { type: 'lowpass', frequency: 400, Q: 0.2 });
-    surf = new GainNode(c, { gain: 0 });
-    waves.connect(hiss).connect(surf).connect(out);
-    waves.start();
-  }
   return c;
 }
 function lfo(c: AudioContext, rate: number, depth: number, to: AudioParam) {
@@ -104,37 +93,10 @@ export function drip(power = 0.5, pan = 0) {
   o.stop(t + 0.2);
 }
 
-/** The shore calls this for every frame: how far the wave has come, and how far it has gone back, 0 to 1. */
-export function swell(up: number, back: number) {
-  ashore = true;
-  if (!on || !ctx || !surf) return;
-  const t = ctx.currentTime;
-  surf.gain.setTargetAtTime(0.02 + 0.2 * up * (1 - 0.35 * back), t, 0.25);
-  hiss.frequency.setTargetAtTime(350 + 2600 * up * (1 - 0.6 * back), t, 0.3);
-}
-/** The lighthouse, when the big wave is coming. */
-export function horn() {
-  if (!on || !ctx || trackPlaying()) return;
-  const t = ctx.currentTime, g = new GainNode(ctx, { gain: 0 }), far = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 260 });
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.09, t + 0.5);
-  g.gain.setValueAtTime(0.09, t + 1.9);
-  g.gain.linearRampToValueAtTime(0, t + 3);
-  for (const f of [82.2, 97.8]) {
-    const o = new OscillatorNode(ctx, { type: 'sawtooth', frequency: f });
-    o.connect(far);
-    o.start(t);
-    o.stop(t + 3.1);
-  }
-  far.connect(g);
-  g.connect(cave);
-  g.connect(new GainNode(ctx, { gain: 0.35 })).connect(ctx.destination);
-}
-
 function mix() {
   if (!ctx) return;
   const t = ctx.currentTime;
-  bed.gain.setTargetAtTime(trackPlaying() ? 0.08 : ashore ? 0.22 : 0.5, t, 0.8);
+  bed.gain.setTargetAtTime(trackPlaying() ? 0.08 : 0.5, t, 0.8);
   muffle.frequency.setTargetAtTime(1200 * (1 - deep) ** 1.6 + 190, t, 0.6);
 }
 /** How far down the page is, 0 to 1. */
@@ -157,28 +119,6 @@ export function setSound(value: boolean) {
   }
   announce();
 }
-
-/** Sound that was on when you crossed between the water and the shore is still on when you arrive. */
-const KEY = 'site:sound';
-export const carry = {
-  pack() {
-    try {
-      sessionStorage.setItem(KEY, '1');
-    } catch {}
-  },
-  unpack() {
-    try {
-      if (!sessionStorage.getItem(KEY)) return;
-      sessionStorage.removeItem(KEY);
-    } catch {
-      return;
-    }
-    ashore = !!document.querySelector('[data-shore]');
-    setSound(true);
-    // a browser that won't have it stays quiet, and the switch says so
-    setTimeout(() => ctx?.state !== 'running' && setSound(false), 1500);
-  },
-};
 
 export const trackPlaying = () => !!track && !track.paused;
 export function toggleTrack() {

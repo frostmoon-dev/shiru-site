@@ -26,7 +26,9 @@ uniform vec2 uAt[3];
 uniform vec3 uRose[3], uFall[${PETALS}];
 uniform vec4 uPetal[${PETALS}];
 uniform vec4 uDrop[${DROPS}];
-uniform sampler2D uRoses, uHand, uMoon, uName, uSoft, uMore;
+uniform sampler2D uRoses, uRoses2, uRoses3, uHand, uMoon, uName, uSoft, uMore;
+uniform vec3 uRoseAr, uRoseW;
+uniform float uHandAr;
 
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -38,6 +40,10 @@ vec4 cut(sampler2D t,vec2 p,float w,float ar,float turn,float blur){
   float c=cos(turn),s=sin(turn);
   vec2 q=mat2(c,-s,s,c)*p/vec2(w,w/ar)+.5,e=step(vec2(0),q)*step(q,vec2(1));
   return textureLod(t,q,blur)*e.x*e.y;}
+vec4 cutRose(int idx,vec2 p,float w,float turn,float blur){
+  if(idx==0)return cut(uRoses,p,w,uRoseAr.x,turn,blur);
+  if(idx==1)return cut(uRoses2,p,w,uRoseAr.y,turn,blur);
+  return cut(uRoses3,p,w,uRoseAr.z,turn,blur);}
 vec3 rose(vec4 s){float l=dot(s.rgb,vec3(.3,.6,.1));
   return mix(vec3(l),s.rgb,.5)*vec3(.8,.86,.86)*(.3+.72*smoothstep(0.,.9,l/max(s.a,.01)));}
 
@@ -70,7 +76,7 @@ vec3 surface(vec2 p,float a,vec2 sw,out float red,out float plume){
   float narrow=min(1.,a*.95);
   // it follows you about, and comes up for the name once that has sunk far enough
   float reach=smoothstep(.3,.84,uSink)*uOpen;
-  vec4 hd=cut(uHand,w-vec2(.03*narrow+uPoint.x*.1,.37-.13*reach+.012*sin(uTime*.35)),(.5+.05*reach)*narrow,634./704.,.55+uPoint.x*.22+.04*sin(uTime*.27),2.-reach);
+  vec4 hd=cut(uHand,w-vec2(.03*narrow+uPoint.x*.1,.37-.13*reach+.012*sin(uTime*.35)),(.5+.05*reach)*narrow,uHandAr,.55+uPoint.x*.22+.04*sin(uTime*.27),2.-reach);
   c=mix(c,vec3(.32,.45,.44)*hd.rgb/max(hd.a,.01),hd.a*(.32+.3*reach)*smoothstep(.55,1.,uOpen));
   // a moon, in pieces
   vec4 mn=cut(uMoon,(p+g*.3+.05*vec2(fbm(vec2(p.x*3.,p.y*26.+uTime*.25))-.5,0))/zoom-vec2(.02,-.36),.15+.05*min(a,1.),1.,0.,1.);
@@ -146,12 +152,13 @@ vec3 surface(vec3 c,vec2 p,float a,vec4 m){
   // the roses: you pass them on the way in, and they grow, blur and slide out of sight
   float size=mix(1.,.72,fall(.6,1.2,a));
   for(int i=0;i<3;i++){float f=float(i),come=1.-smoothstep(.26+f*.07,.8+f*.1,uOpen);
-    float wd=(i==0?.54:i==1?.5:.36)*size*(1.+dive*1.1)*(1.+.025*sin(uTime*.5+f*2.1)),turn=(i==0?-.5:i==1?2.4:.9)+.09*sin(uTime*.21+f*2.)+(dive*.35+come*.9)*(i==1?-1.:1.)+uRose[i].z;
+    float wd=(i==0?.54:i==1?.5:.32)*size*(1.+dive*1.1)*(1.+.025*sin(uTime*.5+f*2.1)),turn=(i==0?-.5:i==1?2.4:.9)+.09*sin(uTime*.21+f*2.)+(dive*.35+come*.9)*(i==1?-1.:1.)+uRose[i].z;
     vec2 r=uAt[i]*(1.+dive*1.7+come*1.5)+.018*vec2(sin(uTime*.27+f),cos(uTime*.22+f*3.))+uRose[i].xy;
     vec2 away=abs(p-r);if(max(away.x,away.y)>wd*.62+.05)continue;
-    c*=1.-.75*cut(uRoses,p-r-vec2(.015,.026),wd,900./502.,turn,4.).a;
-    float px=max(0.,log2(900./(wd*uRes.y))-.4);
-    vec4 s=cut(uRoses,p-r,wd,900./502.,turn,px+dive*2.6);
+    c*=1.-.75*cutRose(i,p-r-vec2(.015,.026),wd,turn,4.).a;
+    float rw=i==0?uRoseW.x:i==1?uRoseW.y:uRoseW.z;
+    float px=max(0.,log2(rw/(wd*uRes.y))-.4);
+    vec4 s=cutRose(i,p-r,wd,turn,px+dive*2.6);
     c=c*(1.-s.a)+rose(s);}
   c=petals(c,p/(1.+dive*1.7),fall(.3,.8,dive));
   // the first drop, on its way down
@@ -172,7 +179,9 @@ vec3 below(vec3 c,vec2 p,float a,vec4 m){
   if(uUp>0.){vec2 v=(p-vec2(0,-.25))/min(1.,.45+a*.6)+(m.xy-.5)*.02;
     for(int i=0;i<5;i++){float f=float(i),an=f*1.257+.5+uTime*.012;vec2 r=vec2(cos(an),sin(an)*.9)*(.18+.025*sin(f*5.));
       float wd=.115+.03*sin(f*3.);if(length(v-r)>wd*.62)continue;
-      vec4 s=cut(uRoses,v-r,wd,900./502.,an+f,max(0.,log2(900./(wd*uRes.y))));
+      int ri=i-(i/3)*3;
+      float rw=ri==0?uRoseW.x:ri==1?uRoseW.y:uRoseW.z;
+      vec4 s=cutRose(ri,v-r,wd,an+f,max(0.,log2(rw/(wd*uRes.y))));
       c=mix(c,rose(s)/max(s.a,.01)*.62+vec3(.03,.0,.008),s.a*.92*uUp);}
     // what they let go of comes all the way down to you
     c=petals(c,p,uUp*.9);}
@@ -191,9 +200,10 @@ void main(){
   c+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.028;
   frag=vec4(c,1);}`;
 
-type Art = { roses: string; hand: string; moon: string };
-const UNITS = ['uRoses', 'uHand', 'uMoon', 'uName', 'uSoft', 'uMore'] as const;
-const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop'] as const;
+type Art = { roses: [string, string, string]; hand: string; moon: string };
+const UNITS = ['uRoses', 'uRoses2', 'uRoses3', 'uHand', 'uMoon', 'uName', 'uSoft', 'uMore'] as const;
+const U_NAME = 5, U_SOFT = 6, U_MORE = 7;
+const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uHandAr'] as const;
 
 export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, art: Art) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -222,10 +232,27 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     await im.decode();
     return im;
   };
-  await Promise.all([
-    ...[art.roses, art.hand, art.moon].map(async (src, i) => put(i, await image(src))),
+  const [loaded] = await Promise.all([
+    Promise.all([art.roses[0], art.roses[1], art.roses[2], art.hand, art.moon].map(async (src, i) => {
+      const im = await image(src);
+      put(i, im);
+      return im;
+    })),
     document.fonts.load('italic 80px Fell'),
   ]);
+  const roseImgs = [loaded[0]!, loaded[1]!, loaded[2]!];
+  const handImg = loaded[3]!;
+  const roseAr: [number, number, number] = [
+    roseImgs[0].naturalWidth / roseImgs[0].naturalHeight,
+    roseImgs[1].naturalWidth / roseImgs[1].naturalHeight,
+    roseImgs[2].naturalWidth / roseImgs[2].naturalHeight,
+  ];
+  const roseW: [number, number, number] = [
+    roseImgs[0].naturalWidth,
+    roseImgs[1].naturalWidth,
+    roseImgs[2].naturalWidth,
+  ];
+  const handAr = handImg.naturalWidth / handImg.naturalHeight;
 
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
   const smooth = (a: number, b: number, v: number) => ((v = clamp((v - a) / (b - a))), v * v * (3 - 2 * v));
@@ -237,14 +264,14 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     softW = Math.round(W * k);
     softH = Math.round(H * k);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, small);
-    for (const i of [4, 5]) {
+    for (const [n, i] of [U_SOFT, U_MORE].entries()) {
       gl!.activeTexture(gl!.TEXTURE0 + i);
       gl!.bindTexture(gl!.TEXTURE_2D, textures[i]!);
       gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, softW, softH, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, null);
       gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
       gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
       gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-      gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0 + i - 4, gl!.TEXTURE_2D, textures[i]!, 0);
+      gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0 + n, gl!.TEXTURE_2D, textures[i]!, 0);
     }
     gl!.drawBuffers([gl!.COLOR_ATTACHMENT0, gl!.COLOR_ATTACHMENT1]);
   }
@@ -264,7 +291,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     const px = Math.min(c.height * 0.3, (c.width * 0.58 * 100) / g.measureText(word).width);
     g.font = `italic ${px}px Fell`;
     g.fillText(word, c.width / 2, c.height / 2 + px * 0.24);
-    put(3, c);
+    put(U_NAME, c);
     // where the roses lie: spread out on a wide screen, closer in on a tall one
     const a = W / H, tall = 1 - smooth(0.6, 1.2, a);
     rests.set([-a * 0.37, -0.25 - 0.03 * tall, a * 0.385, 0.2 - 0.13 * tall, a * 0.3, -0.42]);
@@ -397,7 +424,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       const w = i ? canvas.width : softW, h = i ? canvas.height : softH;
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, i ? null : small);
       // the first pass must not be able to read what it is writing
-      for (const n of [4, 5]) {
+      for (const n of [U_SOFT, U_MORE]) {
         gl!.activeTexture(gl!.TEXTURE0 + n);
         gl!.bindTexture(gl!.TEXTURE_2D, i ? textures[n]! : null);
       }
@@ -418,6 +445,9 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       gl!.uniform4fv(at.uPetal, petalAt);
       gl!.uniform3fv(at.uFall, petalFall);
       gl!.uniform4fv(at.uDrop, drops);
+      gl!.uniform3f(at.uRoseAr, roseAr[0], roseAr[1], roseAr[2]);
+      gl!.uniform3f(at.uRoseW, roseW[0], roseW[1], roseW[2]);
+      gl!.uniform1f(at.uHandAr, handAr);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
   }

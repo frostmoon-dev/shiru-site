@@ -1,8 +1,9 @@
 ---
 /** Contact, on both pages. On the personal one it is a sheet of paper on the riverbed. */
-import handUrl from '../assets/water/hand.webp?url';
+import handUrl from '../assets/water/hand-letter.webp?url';
 import paper from '../assets/water/paper.webp?url';
-import fan from '../assets/water/fan.webp?url';
+import reedNear from '../assets/water/reed-near.webp?url';
+import reedFar from '../assets/water/reed-far.webp?url';
 import Icon from '../components/Icon.astro';
 import Title from '../components/Title.astro';
 import { homeChapters, letter, site, ui, work, workChapters, workContact } from '../content/site';
@@ -32,8 +33,8 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
       {
         !isWork && (
           <>
-            <img class="letter__fan letter__fan--far" src={fan} alt="" loading="lazy" width="460" height="538" />
-            <div class="letter__reach" data-hand><img class="letter__hand" src={handUrl} alt="" loading="lazy" width="576" height="640" /></div>
+            <img class="letter__fan letter__fan--far" src={reedFar} alt="" loading="lazy" width="462" height="640" />
+            <div class="letter__reach" data-hand><img class="letter__hand" src={handUrl} alt="" loading="lazy" width="704" height="289" /></div>
           </>
         )
       }
@@ -65,7 +66,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
       </form>
       </div>
       <p class="letter__status" role="status" data-status></p>
-      {!isWork && <img class="letter__fan" src={fan} alt="" loading="lazy" width="460" height="538" />}
+      {!isWork && <img class="letter__fan" src={reedNear} alt="" loading="lazy" width="459" height="640" />}
     </div>
 
     <div class="letter__else">
@@ -339,51 +340,51 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     --soft: #384a46;
     --blood: #84101f;
     position: relative;
-    padding: clamp(6.75rem, 11vw, 8.5rem) clamp(2.25rem, 7vw, 5rem) clamp(3.5rem, 8vw, 5.5rem);
+    padding: clamp(5rem, 9vw, 6.75rem) clamp(2.5rem, 7vw, 5.25rem) clamp(4rem, 8vw, 5.5rem);
     color: var(--fg);
     background: var(--paper) center / 100% 100% no-repeat;
     rotate: -1.2deg;
   }
   .letter__reach {
     position: absolute;
-    right: -10.5rem;
-    bottom: -7rem;
-    width: 21rem;
+    right: -11.5rem;
+    bottom: -4.2rem;
+    width: 24rem;
     pointer-events: none;
   }
   .letter__hand {
     width: 100%;
     height: auto;
-    transform: scaleX(-1) rotate(-6deg);
-    filter: brightness(0.62) sepia(0.25) hue-rotate(110deg);
+    rotate: -6deg;
+    filter: brightness(0.75);
   }
   .letter__fan {
     position: absolute;
-    left: -9rem;
-    bottom: -6rem;
+    left: -9.5rem;
+    bottom: -5.5rem;
     width: 17rem;
     height: auto;
-    filter: brightness(0.42);
+    filter: brightness(0.55);
     transform-origin: 50% 100%;
     pointer-events: none;
   }
   .letter__fan--far {
     left: auto;
-    right: -8rem;
-    bottom: 38%;
-    width: 13rem;
-    filter: brightness(0.24);
+    right: -8.5rem;
+    bottom: 36%;
+    width: 14rem;
+    filter: brightness(0.32);
   }
   @media (max-width: 1099px) {
     .letter__reach {
-      right: -3.5rem;
-      bottom: -8.5rem;
-      width: 15rem;
+      right: -5.5rem;
+      bottom: -4.5rem;
+      width: 17rem;
     }
     .letter__fan {
-      left: -5rem;
-      bottom: -8rem;
-      width: 11rem;
+      left: -4.5rem;
+      bottom: -9.5rem;
+      width: 9.5rem;
     }
     .letter--bed .letter__else {
       margin-top: 6.5rem;

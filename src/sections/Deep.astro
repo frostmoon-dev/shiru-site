@@ -2,7 +2,7 @@
 /** Hobbies, as nine things that sank. Each is nearly black until you come close to it. */
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
-import hand from '../assets/water/hand.webp?url';
+import handMirror from '../assets/water/hand-mirror.webp?url';
 import Title from '../components/Title.astro';
 import { curiosities, homeChapters, type Curiosity } from '../content/site';
 
@@ -11,11 +11,11 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/water/{cat
 const art = (n: string) => files[`../assets/water/${n}.webp`]!.default;
 /** Width in rem on a wide screen, and how it lies in the water. */
 const lie: Record<string, [number, number]> = {
-  cat: [19, -9], coffee: [13, 24], mirror: [22, -14], book: [27, 9], hat: [26, -17], heart: [20, 12], building: [27, -6], cassette: [23, 19], rose: [9.5, 13],
+  cat: [21, -8], coffee: [12.5, 21], mirror: [22, -13], book: [27, 9], hat: [25, -15], heart: [20, 12], building: [24, -5], cassette: [23, 18], rose: [16, 11],
 };
-// the pictures that parts are cut from again: the tape's reels, the page that turns
+// the pictures that parts are cut from again: the tape's reels, the page that turns, the hand behind the glass
 const url = async (n: string) => (await getImage({ src: art(n), width: art(n).width, quality: 90 })).src;
-const cut: Record<string, string> = { cassette: await url('cassette'), book: await url('book'), mirror: hand };
+const cut: Record<string, string> = { cassette: await url('cassette'), book: await url('book'), mirror: handMirror };
 ---
 
 <section id={ch.id} class="chapter deep" data-chapter aria-labelledby="deep-title">
@@ -240,10 +240,10 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     pointer-events: none;
   }
   .leak {
-    left: 18%;
-    bottom: 68%;
-    width: 60%;
-    height: 48%;
+    left: 6%;
+    bottom: 72%;
+    width: 82%;
+    height: 44%;
     background:
       radial-gradient(closest-side, rgb(120 78 44 / 0.5), transparent) 20% 90% / 70% 55% no-repeat,
       radial-gradient(closest-side, rgb(150 104 62 / 0.38), transparent) 80% 45% / 65% 60% no-repeat,
@@ -255,16 +255,16 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     position: absolute;
     z-index: 2;
     isolation: isolate;
-    inset: 19.5% 22% 19% 22.3%;
+    inset: 34% 33.5% 27.5% 33.5%;
     border-radius: 50%;
     overflow: clip;
     opacity: var(--lit);
     transition: opacity 0.7s;
   }
   .glass__hand {
-    inset: 34% 8% -14% 12%;
+    inset: 14% 12% 4% 12%;
     background: var(--art) center / contain no-repeat;
-    filter: brightness(0.42) contrast(1.15) blur(1.5px);
+    filter: brightness(0.55) contrast(1.1) blur(1px);
     opacity: 0;
   }
   .glass__light {
@@ -275,15 +275,15 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     opacity: 0;
   }
   .page {
-    inset: 1.2% 9% 2.4% 50.4%;
-    background: linear-gradient(90deg, rgb(20 34 32 / 0.55), transparent 22%), var(--art) 82% 40% / 247% auto;
+    inset: 2.5% 2.5% 2.5% 50%;
+    background: linear-gradient(90deg, rgb(20 34 32 / 0.55), transparent 22%), var(--art) 95.24% 50% / 210.53% auto;
     transform-origin: 0 50%;
     filter: brightness(calc(0.2 + 0.8 * var(--lit)));
     opacity: 0;
   }
   .jewel {
-    left: 34.2%;
-    top: 69.4%;
+    left: 44.8%;
+    top: 31.8%;
     width: 4.5rem;
     height: 4.5rem;
     margin: -2.25rem;
@@ -294,8 +294,8 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     scale: 0;
   }
   .candle {
-    left: 10%;
-    top: 66%;
+    left: 16.5%;
+    top: 52.5%;
     width: 13%;
     aspect-ratio: 1;
     translate: -50% -50%;
@@ -304,22 +304,22 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     opacity: 0;
   }
   .reel {
-    left: 18.9%;
-    top: 30.6%;
-    width: 21%;
+    left: 21.9%;
+    top: 35.8%;
+    width: 11.8%;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--art) 23.9% 45% / 476% auto;
+    background: var(--art) 24.8% 44.1% / 847.5% auto;
     filter: brightness(calc(0.2 + 0.8 * var(--lit)));
   }
   .reel--right {
-    left: 59.5%;
-    top: 29.2%;
-    background-position: 75.3% 42.9%;
+    left: 65.7%;
+    top: 35.8%;
+    background-position: 74.5% 44.1%;
   }
   .fallen {
-    left: 38%;
-    top: 12%;
+    left: 58%;
+    top: 24%;
     width: 1.35rem;
     height: 1.8rem;
     border-radius: 70% 30% 65% 35% / 60% 45% 55% 40%;
@@ -327,12 +327,12 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     opacity: 0;
   }
   .half {
-    clip-path: polygon(-5% -5%, 50.9% -5%, 50.9% 15%, 53.7% 105%, -5% 105%);
-    transform-origin: 53% 100%;
+    clip-path: polygon(-5% -5%, 50% -5%, 50% 105%, -5% 105%);
+    transform-origin: 50% 98%;
   }
   .half--right {
     --way: -1;
-    clip-path: polygon(105% -5%, 50.9% -5%, 50.9% 15%, 53.7% 105%, 105% 105%);
+    clip-path: polygon(105% -5%, 50% -5%, 50% 105%, 105% 105%);
   }
   .thing__text {
     position: relative;
@@ -573,74 +573,57 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
   /* somebody is walking through the house */
   @keyframes candle {
     0% {
-      left: 10%;
+      left: 16.5%;
       opacity: 0;
     }
-    2%,
-    9% {
-      left: 10%;
-      opacity: calc(var(--lit) * 0.95);
-    }
-    11%,
+    3%,
     12% {
-      left: 14%;
-      opacity: 0;
-    }
-    14%,
-    21% {
-      left: 19%;
-      opacity: calc(var(--lit) * 0.85);
-    }
-    24%,
-    26% {
-      left: 26%;
-      opacity: 0;
-    }
-    28%,
-    34% {
-      left: 30.5%;
+      left: 16.5%;
       opacity: calc(var(--lit) * 0.95);
     }
-    36% {
-      left: 35%;
+    15%,
+    18% {
+      left: 24.5%;
       opacity: 0;
     }
-    38%,
-    46% {
-      left: 39.3%;
-      opacity: calc(var(--lit) * 0.8);
+    21%,
+    30% {
+      left: 33%;
+      opacity: calc(var(--lit) * 0.88);
     }
-    49%,
-    55% {
-      left: 58%;
+    33%,
+    37% {
+      left: 41.5%;
       opacity: 0;
     }
-    57%,
-    64% {
-      left: 62.6%;
+    40%,
+    50% {
+      left: 50%;
       opacity: calc(var(--lit) * 0.95);
     }
-    66% {
+    53%,
+    57% {
+      left: 58.5%;
+      opacity: 0;
+    }
+    60%,
+    70% {
       left: 67%;
+      opacity: calc(var(--lit) * 0.86);
+    }
+    73%,
+    77% {
+      left: 75.5%;
       opacity: 0;
     }
-    68%,
-    73% {
-      left: 71.4%;
-      opacity: calc(var(--lit) * 0.85);
-    }
-    76% {
-      left: 78%;
-      opacity: 0;
-    }
-    78%,
-    88% {
-      left: 82%;
+    80%,
+    90% {
+      left: 83.5%;
       opacity: calc(var(--lit) * 0.95);
     }
-    90%,
+    93%,
     100% {
-      left: 82%;
+      left: 83.5%;
       opacity: 0;
     }
   }
