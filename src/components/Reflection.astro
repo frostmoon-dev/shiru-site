@@ -1,0 +1,48 @@
+---
+/**
+ * Words standing on water, and what the water shows underneath. The reflection is the same line of
+ * type turned over and cut into thin strips; each strip slides sideways a little out of step with
+ * the last, further from the surface, further out. Only transforms move, so it costs next to nothing.
+ */
+interface Props {
+  /** What the water shows. */
+  text: string;
+  strips?: number;
+}
+const { text, strips = 16 } = Astro.props;
+const cut = (i: number) => ((i / strips) * 124 - 12).toFixed(2);
+---
+
+<div class="reflection" aria-hidden="true">
+  {
+    Array.from({ length: strips }, (_, i) => (
+      <span style={`clip-path:inset(${i ? cut(i) : -20}% -10% ${i === strips - 1 ? -20 : (100 - Number(cut(i + 1))).toFixed(2)}%);--k:${((strips - i) / strips).toFixed(3)};--d:${(-i * 0.42).toFixed(2)}s`}>{text}</span>
+    ))
+  }
+</div>
+
+<style>
+  .reflection {
+    display: grid;
+    transform: scaleY(-0.92);
+    transform-origin: 50% 50%;
+    user-select: none;
+  }
+  .reflection span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reflection span {
+      animation: lap 4.6s ease-in-out var(--d) infinite alternate;
+    }
+  }
+  @keyframes lap {
+    from {
+      transform: translateX(calc(var(--k) * -0.055em));
+    }
+    to {
+      transform: translateX(calc(var(--k) * 0.055em));
+    }
+  }
+</style>

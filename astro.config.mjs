@@ -10,7 +10,7 @@ const workOnlyCleanup = {
   hooks: {
     'astro:build:done': ({ dir }) => {
       if (process.env.PUBLIC_SITE_MODE !== 'work') return;
-      for (const file of ['og.png', 'media/theme.mp3', 'media/sand']) rmSync(new URL(file, dir), { force: true, recursive: true });
+      for (const file of ['og.png', 'media/theme.mp3']) rmSync(new URL(file, dir), { force: true });
     },
   },
 };

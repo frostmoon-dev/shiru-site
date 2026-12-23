@@ -1,8 +1,13 @@
-/* Imbue: a condensed didone whose hairlines are as thin as wire. Schibsted Grotesk: everything you read. */
+/* IM Fell Double Pica: seventeenth-century type, cut by hand, a little water-damaged. Schibsted: the work page's reading face. */
 @font-face {
-  font-family: 'Imbue';
-  src: url('../assets/fonts/imbue.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Fell';
+  src: url('../assets/fonts/fell.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fell';
+  src: url('../assets/fonts/fell-italic.woff2') format('woff2');
+  font-style: italic;
   font-display: swap;
 }
 @font-face {
@@ -11,58 +16,43 @@
   font-weight: 400 900;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Schibsted';
-  src: url('../assets/fonts/schibsted-italic.woff2') format('woff2');
-  font-weight: 400 900;
-  font-style: italic;
-  font-display: swap;
-}
 
-/* A plucked string: overshoots, comes back, overshoots a little less. */
 :root {
-  --ring: linear(0.000, 0.372, 1.000, 1.496, 1.623, 1.392, 1.000, 0.691, 0.612, 0.756, 1.000, 1.193, 1.242, 1.152, 1.000, 0.880, 0.849, 0.905, 1.000, 1.074, 1.093, 1.058, 1.000, 0.954, 0.943, 0.964, 1.000, 1.028, 1.034, 1.021, 1.000, 0.984, 0.981, 0.988, 1.000, 1.008, 1.010, 1.006, 1.000, 0.996, 0.996, 0.998, 1.000, 1.001, 1.000);
-}
-:root {
-  /* daylight above the river, and the water under it */
-  --mist: #dbe2e2;
-  --mist-raised: #eef2f1;
-  --ink: #12252d;
-  --deep: #10232b;
-  --deep-raised: #18313b;
-  --bed: #0a181e;
-  --fog: #e6ecea;
-  --copper: #b98263;
+  --fell: 'Fell', 'IM Fell Double Pica', 'Hoefler Text', Garamond, Georgia, serif;
+  --settle: cubic-bezier(0.16, 0.8, 0.2, 1);
 
-  --display: 'Imbue', 'Bodoni 72', 'Didot', Georgia, serif;
-  --body: 'Schibsted', 'Helvetica Neue', Arial, sans-serif;
-
-  --t-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --t-lead: clamp(1.25rem, 1.08rem + 0.75vw, 1.6rem);
-  --t-small: 0.9375rem;
-  --t-title: clamp(3.5rem, 1.7rem + 7.6vw, 8.5rem);
-  --t-sub: clamp(2.1rem, 1.5rem + 2.2vw, 3.4rem);
+  --t-lead: clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem);
+  --t-small: 1.0625rem;
+  --t-title: clamp(3.1rem, 1.7rem + 6.4vw, 7.5rem);
+  --t-sub: clamp(2rem, 1.5rem + 1.9vw, 3.1rem);
 
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --chapter: clamp(6rem, 13vw, 12rem);
   --bar: 4.25rem;
-  --page: 94rem;
-
-  --bg: var(--mist);
-  --fg: var(--ink);
-  --soft: #3d545d;
-  --line: rgb(18 37 45 / 0.28);
-  --felt: #93263b; /* the strip of red felt under a piano's keys */
+  --page: 88rem;
 }
-.water {
-  --bg: var(--deep);
-  --fg: var(--fog);
-  --soft: #a9bcc0;
-  --line: rgb(230 236 234 / 0.26);
-  --felt: #ee9690;
+/* The personal page: under black water. */
+.night {
+  color-scheme: dark;
+  --bg: #060c0e;
+  --fg: #e8e6db;
+  --soft: #a9b7b2;
+  --line: rgb(232 230 219 / 0.24);
+  --blood: #e4707b; /* light enough to read; the real thing is darker */
+  --body: var(--fell);
+  --t-body: clamp(1.1875rem, 1.12rem + 0.3vw, 1.3125rem);
 }
-.bed {
-  --bg: var(--bed);
+/* The work page: the same water at first light, perfectly still. */
+.dawn {
+  color-scheme: light;
+  --bg: #d5ddda;
+  --fg: #10201f;
+  --soft: #3f5350;
+  --line: rgb(16 32 31 / 0.3);
+  --blood: #8a1122;
+  --body: 'Schibsted', 'Helvetica Neue', Arial, sans-serif;
+  --t-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --t-small: 0.9375rem;
 }
 
 *,
@@ -74,18 +64,24 @@
   margin: 0;
 }
 html {
-  background: var(--deep);
+  background: #060c0e;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--bar) + 1rem);
   interpolate-size: allow-keywords;
 }
+html:has(.dawn) {
+  background: #d5ddda;
+}
+/* no background on the body: it would cover the water, which lies behind everything */
 body {
-  background: var(--mist);
   color: var(--fg);
-  font: 400 var(--t-body) / 1.62 var(--body);
+  font: 400 var(--t-body) / 1.55 var(--body);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+.dawn {
+  background: var(--bg);
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -97,7 +93,7 @@ body {
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.45s;
+  animation-duration: 0.8s;
 }
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
@@ -105,11 +101,6 @@ body {
   }
 }
 
-.water,
-.mist {
-  background: var(--bg);
-  color: var(--fg);
-}
 .wrap {
   width: 100%;
   max-width: var(--page);
@@ -121,10 +112,8 @@ body {
   padding-block: var(--chapter);
 }
 .lead {
-  font-size: var(--t-lead);
-  line-height: 1.45;
-  letter-spacing: -0.008em;
-  max-width: 34em;
+  font: 400 var(--t-lead) / 1.38 var(--fell);
+  max-width: 32em;
   text-wrap: pretty;
 }
 p {
@@ -134,7 +123,7 @@ p {
   max-width: 62ch;
 }
 .sub {
-  font: 380 var(--t-sub) / 1.02 var(--display);
+  font: italic 400 var(--t-sub) / 1.05 var(--fell);
   text-wrap: balance;
 }
 ul,
@@ -145,20 +134,20 @@ ol {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.24em;
+  text-underline-offset: 0.22em;
   text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
   transition: text-decoration-color 0.2s;
 }
 a:hover {
-  text-decoration-color: var(--felt);
+  text-decoration-color: var(--blood);
 }
 :focus-visible {
-  outline: 2px solid var(--felt);
+  outline: 2px solid var(--blood);
   outline-offset: 4px;
 }
 ::selection {
-  background: var(--felt);
-  color: var(--bg);
+  background: #8a1122;
+  color: #fff;
 }
 img,
 svg,
@@ -176,62 +165,43 @@ textarea {
   display: none !important;
 }
 
-/* The one button: words on a string. The string is plucked when you touch it. */
+/* The one button: words lying on a waterline. Touch it and the line fills with red. */
 .btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.6em;
+  gap: 0.55em;
   min-height: 3rem;
-  padding: 0.35rem 0 0.5rem;
+  padding: 0.35rem 0 0.4rem;
   border: 0;
   background: none;
-  font-weight: 600;
+  font: italic 400 var(--t-lead) / 1.2 var(--fell);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
-.btn > .string {
+.btn::after,
+.btn::before {
+  content: '';
   position: absolute;
-  inset: auto 0 -0.62rem;
-  height: 1.5rem;
+  inset: auto 0 0.2rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
 }
-.btn[aria-pressed='true'] {
-  color: var(--felt);
+.btn::before {
+  height: 2px;
+  background: var(--blood);
+  opacity: 1;
+  scale: 0 1;
+  transition: scale 0.7s var(--settle);
+}
+.btn:is(:hover, :focus-visible, [aria-pressed='true'])::before {
+  scale: 1 1;
 }
 .btn:disabled {
   cursor: progress;
   opacity: 0.7;
-}
-
-.string {
-  display: block;
-  width: 100%;
-  height: 2.5rem;
-  overflow: visible;
-  pointer-events: none;
-}
-.string path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--gauge, 1px);
-  vector-effect: non-scaling-stroke;
-  transform-origin: 50% 50%;
-  transform: scaleY(0.01);
-}
-@media (prefers-reduced-motion: no-preference) {
-  :is(.btn, .pluckable):is(:hover, :focus-visible) > .string path,
-  .string.is-struck path {
-    animation: ring var(--ring-for, 1.5s) var(--ring);
-  }
-}
-@keyframes ring {
-  from {
-    transform: scaleY(1);
-  }
-  to {
-    transform: scaleY(0.01);
-  }
 }
 
 .facts {
@@ -241,11 +211,7 @@ textarea {
 }
 .facts dt {
   color: var(--soft);
-  font-size: var(--t-small);
-}
-.facts dd {
-  font-weight: 600;
-  line-height: 1.45;
+  font-style: italic;
 }
 
 .skip {
@@ -253,8 +219,8 @@ textarea {
   inset: 0.5rem auto auto 0.5rem;
   z-index: 30;
   padding: 0.75rem 1.25rem;
-  background: var(--ink);
-  color: var(--fog);
+  background: #060c0e;
+  color: #e8e6db;
   transform: translateY(-200%);
 }
 .skip:focus {

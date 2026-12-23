@@ -1,7 +1,9 @@
 ---
-/** Contact, on both pages. Every letter typed plucks its own string. */
+/** Contact, on both pages. On the personal one it is a sheet of paper on the riverbed. */
+import handUrl from '../assets/water/hand.webp?url';
+import paper from '../assets/water/paper.webp?url';
+import fan from '../assets/water/fan.webp?url';
 import Icon from '../components/Icon.astro';
-import StringLine from '../components/StringLine.astro';
 import Title from '../components/Title.astro';
 import { homeChapters, letter, site, ui, work, workChapters, workContact } from '../content/site';
 
@@ -19,13 +21,23 @@ const f = letter.fields;
 const copy = { sending: letter.sending, success: letter.success, successMailto: letter.successMailto, error: letter.error(email), email };
 ---
 
-<section id={ch.id} class="chapter mist letter" data-ground="mist" data-chapter aria-labelledby="letter-title">
-  <canvas class="letter__strings" data-harp aria-hidden="true"></canvas>
+<section id={ch.id} class:list={['chapter', 'letter', isWork ? 'letter--still' : 'letter--bed']} data-chapter aria-labelledby="letter-title">
   <div class="wrap letter__wrap">
-    <div class="letter__main">
-      <Title id="letter-title" text={ch.title} harmonic={ch.harmonic} />
-      <p class="lead letter__lead">{intro}</p>
+    <div class="letter__head">
+      <Title id="letter-title" text={ch.title} />
+      <p class="lead">{intro}</p>
+    </div>
 
+    <div class="letter__main">
+      {
+        !isWork && (
+          <>
+            <img class="letter__fan letter__fan--far" src={fan} alt="" loading="lazy" width="460" height="538" />
+            <img class="letter__hand" src={handUrl} alt="" loading="lazy" width="576" height="640" />
+          </>
+        )
+      }
+      <div class="sheet" data-sheet={!isWork || undefined} style={isWork ? undefined : `--paper:url(${paper})`}>
       <form action={endpoint || `mailto:${email}`} method="post" enctype={mode === 'mailto' ? 'text/plain' : undefined} novalidate data-form data-mode={mode} data-copy={JSON.stringify(copy)}>
         <div class="field">
           <label for="f-name">{f.name.label}</label>
@@ -47,16 +59,17 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
           <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
         <div>
-          <button class="btn letter__send" type="submit" data-submit aria-describedby={mode === 'mailto' ? 'submit-note' : undefined}>
-            <span>{letter.submit}</span>
-            <StringLine />
-          </button>
+          <button class="btn" type="submit" data-submit aria-describedby={mode === 'mailto' ? 'submit-note' : undefined}>{letter.submit}</button>
           {mode === 'mailto' && <p class="letter__note" id="submit-note">{letter.submitMailtoNote}</p>}
         </div>
-        <p class="letter__status" role="status" data-status></p>
       </form>
+      </div>
+      <p class="letter__status" role="status" data-status></p>
+      {!isWork && <img class="letter__fan" src={fan} alt="" loading="lazy" width="460" height="538" />}
+    </div>
 
-      <h3 class="sub letter__find">{letter.linksTitle}</h3>
+    <div class="letter__else">
+      <h3 class="sub ">{letter.linksTitle}</h3>
       <ul class="links">
         {
           links.map((l) => (
@@ -78,86 +91,13 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
 </section>
 
 <script>
-  import { dpr, prefersReducedMotion, whileVisible } from '../lib/env';
-  import { degree, note } from '../lib/piano';
+  import { prefersReducedMotion } from '../lib/env';
+  import { drip } from '../lib/sound';
 
-  /* ---- twenty-six strings, one per letter ---- */
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-harp]')!;
-  const g = canvas.getContext('2d')!;
-  const N = 26;
-  const strings = Array.from({ length: N }, () => ({ amp: 0, phase: 0, where: 0.5 }));
-  let visible = false, raf = 0, last = 0;
-
-  function draw(t: number) {
-    const dt = Math.min(0.05, (t - last) / 1000);
-    last = t;
-    const w = canvas.clientWidth, h = canvas.clientHeight, k = dpr();
-    if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) {
-      canvas.width = Math.round(w * k);
-      canvas.height = Math.round(h * k);
-    }
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.clearRect(0, 0, w, h);
-    let busy = false;
-    strings.forEach((s, i) => {
-      const x = ((i + 0.5) / N) * w;
-      s.phase += dt * (30 + i);
-      s.amp *= Math.exp(-dt * (1.3 + i * 0.05));
-      if (s.amp < 0.004) s.amp = 0;
-      else busy = true;
-      const wide = (w / N) * 0.9 * s.amp, peak = s.where * h;
-      g.lineWidth = 1.9 - (i / N) * 1.2;
-      g.strokeStyle = s.amp > 0.05 ? '#93263b' : 'rgb(18 37 45 / .5)';
-      if (wide > 0.6) {
-        g.fillStyle = `rgb(147 38 59 / ${0.1 + 0.14 * s.amp})`;
-        g.beginPath();
-        g.moveTo(x, 0);
-        g.quadraticCurveTo(x - wide * 2, peak, x, h);
-        g.quadraticCurveTo(x + wide * 2, peak, x, 0);
-        g.fill();
-      }
-      g.beginPath();
-      g.moveTo(x, 0);
-      g.quadraticCurveTo(x + Math.sin(s.phase) * wide * 2, peak, x, h);
-      g.stroke();
-    });
-    raf = visible && busy ? requestAnimationFrame(draw) : 0;
-  }
-  const wake = () => {
-    if (raf) return;
-    last = performance.now();
-    raf = requestAnimationFrame(draw);
-  };
-  function pluck(i: number, power = 1, where = 0.3 + Math.random() * 0.4) {
-    const s = strings[i];
-    if (!s) return;
-    note(degree(i + 2), 0.28 + power * 0.22, 0, (i / N) * 2 - 1);
-    if (prefersReducedMotion()) return;
-    Object.assign(s, { amp: power, phase: 1.2, where });
-    wake();
-  }
-  new ResizeObserver(wake).observe(canvas);
-  whileVisible(canvas, (v) => {
-    visible = v;
-    if (v) wake();
-  });
-  let px = -1;
-  canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * N;
-    if (px >= 0 && Math.floor(x + 0.5) !== Math.floor(px + 0.5)) pluck(Math.floor(Math.max(x, px) - 0.5), 0.7, (e.clientY - r.top) / r.height);
-    px = x;
-  });
-  canvas.addEventListener('pointerdown', (e) => {
-    const r = canvas.getBoundingClientRect();
-    pluck(Math.floor(((e.clientX - r.left) / r.width) * N), 1, (e.clientY - r.top) / r.height);
-  });
-  canvas.addEventListener('pointerleave', () => (px = -1));
-
-  /* ---- the form ---- */
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const form = document.querySelector<HTMLFormElement>('[data-form]')!;
   const copy = JSON.parse(form.dataset.copy!) as Record<'sending' | 'success' | 'successMailto' | 'error' | 'email', string>;
-  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
   const fields = {
     name: form.querySelector<HTMLInputElement>('#f-name')!,
@@ -167,11 +107,6 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
   type Key = keyof typeof fields;
   const names = Object.keys(fields) as Key[];
   let attempted = false, busy = false;
-
-  form.addEventListener('input', (e) => {
-    const ch = ((e as InputEvent).data ?? '').slice(-1).normalize('NFD').toLowerCase().charCodeAt(0);
-    if (ch >= 97 && ch < 123) pluck(ch - 97);
-  });
 
   const valid: Record<Key, () => boolean> = {
     name: () => !!fields.name.value.trim(),
@@ -200,7 +135,34 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     submit.disabled = b;
     names.forEach((n) => (fields[n].readOnly = b));
   };
-  const chord = () => [1, 5, 8, 10, 12, 15, 19, 22].forEach((i, k) => setTimeout(() => pluck(i, 0.9), k * 70));
+
+  /* The letter leaves: its ink lets go of the paper, and the paper goes up towards the light. */
+  function float() {
+    const sheet = document.querySelector<HTMLElement>('[data-sheet]');
+    if (!sheet || prefersReducedMotion()) return;
+    const r = sheet.getBoundingClientRect();
+    const ghost = sheet.cloneNode(true) as HTMLElement;
+    ghost.inert = true;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    names.forEach((n) => ((ghost.querySelector(`[name="${n}"]`) as HTMLInputElement).value = fields[n].value));
+    Object.assign(ghost.style, { position: 'fixed', zIndex: '15', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none' });
+    document.body.append(ghost);
+    ghost.querySelector('form')!.animate([{ filter: 'blur(0)', opacity: 1 }, { filter: 'blur(2px)', opacity: 0.9, offset: 0.35 }, { filter: 'blur(9px)', opacity: 0 }], { duration: 2600, easing: 'ease-in', fill: 'forwards' });
+    ghost
+      .animate(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: 'translate(2vw, -6vh) rotate(-3deg)', opacity: 1, offset: 0.3 },
+          { transform: 'translate(-3vw, -55vh) rotate(5deg) scale(0.8)', opacity: 0.9, offset: 0.68 },
+          { transform: `translate(1vw, ${-r.bottom - 160}px) rotate(-7deg) scale(0.55)`, opacity: 0.2 },
+        ],
+        { duration: 5200, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' },
+      )
+      .finished.finally(() => ghost.remove());
+    sheet.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 5600 });
+    [0, 180, 420].forEach((ms, i) => setTimeout(() => drip(1 - i * 0.25, i * 0.4 - 0.4), ms));
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -217,7 +179,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
       setBusy(true);
       location.href = `mailto:${copy.email}?subject=${encodeURIComponent(`A letter from ${data.name}`)}&body=${encodeURIComponent(`${data.message}\n\n${data.name} (${data.email})`)}`;
       say('success', copy.successMailto);
-      chord();
+      float();
       setTimeout(() => setBusy(false), 2500);
       return;
     }
@@ -232,7 +194,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
       });
       if (!res.ok) throw new Error(String(res.status));
       say('success', copy.success);
-      chord();
+      float();
       form.reset();
       attempted = false;
     } catch {
@@ -244,69 +206,62 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
 </script>
 
 <style>
-  .letter {
-    padding-top: 0;
-    overflow: clip;
+  .letter__wrap {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 7vw, 7rem);
   }
-  .letter__strings {
-    width: 100%;
-    height: 11rem;
-    touch-action: pan-y;
+  .letter__head {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
   .letter__main {
-    padding-top: 4rem;
-  }
-  .letter__lead {
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    position: relative;
+    max-width: 46rem;
+    width: 100%;
   }
   form {
     display: grid;
-    gap: 1.75rem;
-    max-width: 40rem;
-    margin-top: 3rem;
+    gap: 1.5rem;
   }
   .field {
     display: grid;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
   .field label {
-    font-weight: 600;
+    font: italic 400 1.3rem / 1.2 var(--fell);
   }
   .field :is(input, textarea) {
     width: 100%;
-    min-height: 3.25rem;
-    padding: 0.75rem 1rem;
-    background: var(--mist-raised);
-    border: 1px solid #5d747c;
-    font-size: max(1rem, 16px);
+    min-height: 3.1rem;
+    padding: 0.6rem 0.8rem;
+    background: rgb(255 255 255 / 0.28);
+    border: 0;
+    border-bottom: 1.5px solid #4a5a56;
+    font-size: max(1.1rem, 16px);
   }
   .field textarea {
     resize: vertical;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .field :is(input, textarea):focus-visible {
     outline-offset: 0;
-    border-color: var(--felt);
+    border-color: var(--blood);
   }
   .field [aria-invalid='true'] {
-    border-color: var(--felt);
+    border-color: var(--blood);
   }
   .field__error {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--felt);
-    font-weight: 500;
+    color: var(--blood);
   }
   .field--trap {
     position: absolute;
     left: -9999px;
   }
-  .letter__send {
-    font-size: var(--t-lead);
-  }
   .letter__note {
-    margin-top: 0.6rem;
+    margin-top: 0.4rem;
     color: var(--soft);
     font-size: var(--t-small);
   }
@@ -314,14 +269,95 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     display: none;
   }
   .letter__status {
-    font-weight: 600;
+    position: relative;
+    z-index: 1;
+    margin-top: 1.5rem;
+    font: 400 var(--t-lead) / 1.35 var(--fell);
+    max-width: 28em;
   }
   .letter__status[data-kind='error'] {
-    color: var(--felt);
+    color: var(--blood);
   }
-  .letter__find {
-    margin-top: clamp(3.5rem, 7vw, 6rem);
+
+  /* the sheet on the riverbed */
+  .sheet[data-sheet] {
+    --fg: #14211f;
+    --soft: #384a46;
+    --blood: #84101f;
+    position: relative;
+    padding: clamp(6.75rem, 11vw, 8.5rem) clamp(2.25rem, 7vw, 5rem) clamp(3.5rem, 8vw, 5.5rem);
+    color: var(--fg);
+    background: var(--paper) center / 100% 100% no-repeat;
+    rotate: -1.2deg;
   }
+  .letter__hand {
+    position: absolute;
+    right: -10.5rem;
+    bottom: -7rem;
+    width: 21rem;
+    height: auto;
+    transform: scaleX(-1) rotate(-6deg);
+    filter: brightness(0.62) sepia(0.25) hue-rotate(110deg);
+  }
+  .letter__fan {
+    position: absolute;
+    left: -9rem;
+    bottom: -6rem;
+    width: 17rem;
+    height: auto;
+    filter: brightness(0.42);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+  }
+  .letter__fan--far {
+    left: auto;
+    right: -8rem;
+    bottom: 38%;
+    width: 13rem;
+    filter: brightness(0.24);
+  }
+  @media (max-width: 1099px) {
+    .letter__hand {
+      right: -3.5rem;
+      bottom: -8.5rem;
+      width: 15rem;
+    }
+    .letter__fan {
+      left: -5rem;
+      bottom: -8rem;
+      width: 11rem;
+    }
+    .letter--bed .letter__else {
+      margin-top: 6.5rem;
+    }
+  }
+  @media (max-width: 639px) {
+    .letter--bed .letter__main {
+      width: calc(100% + 1.5rem);
+      margin-inline: -0.75rem;
+    }
+  }
+  .letter--bed {
+    overflow: clip;
+    background: linear-gradient(transparent, rgb(4 8 10 / 0.7) 60%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .letter__fan {
+      animation: current 9s ease-in-out infinite alternate;
+    }
+    .letter__fan--far {
+      animation-duration: 12s;
+    }
+  }
+  @keyframes current {
+    from {
+      transform: rotate(-4deg) skewX(-2deg);
+    }
+    to {
+      transform: rotate(5deg) skewX(3deg);
+    }
+  }
+
   .links {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -341,19 +377,28 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
-  .links a:hover strong {
-    color: var(--felt);
+  .links strong {
+    font: italic 400 1.35em / 1.2 var(--fell);
   }
-  @media (min-width: 1000px) {
-    .letter__strings {
-      position: absolute;
-      inset: 0 0 0 auto;
-      width: 36vw;
-      height: 100%;
+  .links a > span > span {
+    color: var(--soft);
+  }
+  .links a:hover strong {
+    color: var(--blood);
+  }
+  @media (min-width: 1100px) {
+    .letter__wrap {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
     }
     .letter__main {
-      width: 56%;
-      padding-top: var(--chapter);
+      grid-area: 1 / 2 / span 2;
+    }
+    .letter--bed .letter__main {
+      margin-top: 2rem;
+    }
+    .links {
+      grid-template-columns: 1fr;
     }
   }
 </style>

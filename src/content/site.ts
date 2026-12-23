@@ -13,9 +13,9 @@ export const site = {
   locale: 'en',
   title: 'Teha · ERP by day, words by night',
   description:
-    'Teha: an ERP developer by day who wanders into peculiar projects by night. A site you can play: every string on it sounds.',
+    'Teha: an ERP developer by day who wanders into peculiar projects by night. A site that sinks as you read it.',
   ogImage: '/og.png',
-  ogImageAlt: 'The name Teha, spelled out by vibrating piano strings above a dark river.',
+  ogImageAlt: 'The name Teha lying under black water, among white roses that are bleeding.',
 } as const;
 
 /**
@@ -30,7 +30,7 @@ export const work = {
   description:
     'Nurfatihah Muhammad: Microsoft Dynamics 365 Finance & Operations developer in Malaysia. X++, SSRS reports and extensions. Résumé, employment history and contact.',
   ogImage: '/og-work.png',
-  ogImageAlt: 'The name Nurfatihah, spelled out by vibrating piano strings on a pale ground.',
+  ogImageAlt: 'The name Nurfatihah standing on still, pale water, with its reflection below.',
   lead: 'Microsoft Dynamics 365 Finance & Operations developer. X++, SSRS reports and extensions; requirements in, working solutions out.',
   linkedinLabel: 'LinkedIn',
   emailLabel: 'Email',
@@ -38,24 +38,21 @@ export const work = {
   cta: 'See my work',
 } as const;
 
-/**
- * The page is one string, and each chapter is a harmonic of it: the first divides it once, the
- * second twice, and so on. `harmonic` decides which letters of a title are heavy (where the string
- * swings) and which are thin (where it is still).
- */
-export type Chapter = { id: string; nav: string; title: string; harmonic: number };
+export type Chapter = { id: string; nav: string; title: string };
 
+/** The personal page goes down: the surface, the waterline, the deep, the riverbed. */
 export const homeChapters = {
-  hands: { id: 'hands', nav: 'About', title: 'Left hand, right hand', harmonic: 2 },
-  figures: { id: 'figures', nav: 'Nine notes', title: 'Nine notes in sand', harmonic: 3 },
-  letter: { id: 'letter', nav: 'Write', title: 'Sympathetic strings', harmonic: 4 },
+  waterline: { id: 'waterline', nav: 'About', title: 'Above and below' },
+  deep: { id: 'deep', nav: 'Belongings', title: 'What the water kept' },
+  letter: { id: 'letter', nav: 'Write', title: 'Leave it with the river' },
 } satisfies Record<string, Chapter>;
 
+/** The work page never leaves the surface. */
 export const workChapters = {
-  record: { id: 'record', nav: 'Résumé', title: 'On the record', harmonic: 2 },
-  stack: { id: 'stack', nav: 'Tools', title: 'The full range', harmonic: 3 },
-  history: { id: 'history', nav: 'Experience', title: 'The long score', harmonic: 4 },
-  contact: { id: 'contact', nav: 'Contact', title: 'Leave a message', harmonic: 5 },
+  record: { id: 'record', nav: 'Résumé', title: 'On the record' },
+  stack: { id: 'stack', nav: 'Tools', title: 'How deep it goes' },
+  history: { id: 'history', nav: 'Experience', title: 'The long way here' },
+  contact: { id: 'contact', nav: 'Contact', title: 'Leave a message' },
 } satisfies Record<string, Chapter>;
 
 export const ui = {
@@ -72,24 +69,23 @@ export const hero = {
   name: 'Teha',
   lines: 'A dreamer. An overthinker. A creator.',
   tagline: 'I make a living out of things that make sense. The rest keeps me awake.',
-  listen: 'Turn the sound on',
-  listening: 'Now run across the strings',
+  /** Under the name. */
+  sinking: 'Some things don’t leave. They sink.',
+  listen: 'Listen underwater',
+  listening: 'Back to silence',
 };
 
 export const about = {
   /** Lead under the title. */
   lead: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
-  howTo: 'Play one hand, then the other, then both. The left hand keeps to its pattern. The right never plays the same thing twice.',
-  left: {
-    title: 'By day, the left',
-    play: 'Play the left hand',
-    stop: 'Rest the left hand',
+  /** Stands above the waterline. */
+  day: {
+    title: 'By day',
     body: 'By day, I’m an ERP developer. I spend my time shaping business logic, extending existing systems, and bringing new functionality into existence. I have a particular fondness for starting with a requirement, following its logic, and turning an idea into something tangible. There’s a certain pleasure in creating order where there was once only possibility.',
   },
-  right: {
-    title: 'By night, the right',
-    play: 'Play the right hand',
-    stop: 'Rest the right hand',
+  /** What the water shows instead of its reflection. */
+  night: {
+    title: 'By night',
     body: 'By night, I tend to wander a little further into my own imagination. I have a habit of collecting interests, entertaining peculiar ideas, and turning passing thoughts into projects. Some become websites, some become experiments, and others remain little fragments of something I haven’t quite figured out yet. I enjoy the process of bringing an idea into existence, even if I occasionally leave a trail of unfinished things behind me.',
   },
   facts: [
@@ -140,8 +136,8 @@ export const record = {
 export type Curiosity = {
   id: string;
   title: string;
-  /** The sand drawing in public/media/sand (made from Teha's own cut-outs by scripts/art/make_art.py). */
-  sand: string;
+  /** A drowned cut-out in src/assets/water (made from Teha's own by scripts/art/drown.py). */
+  image: string;
   body: string;
   items?: string[];
   links?: { label: string; href: string }[];
@@ -149,67 +145,66 @@ export type Curiosity = {
   playsMusic?: boolean;
 };
 
-/** Hobbies, one per white key. Everything here is from Teha. */
+/** Hobbies, as things that sank. Everything here is from Teha. */
 export const curiosities = {
-  lead: 'Scatter sand on a metal plate and make it sing: the sand runs to wherever the plate holds still, and every note draws its own figure. These are the nine things I keep when nobody is paying me to. Each one gets a note.',
-  keys: 'Play a note',
+  lead: 'These are the nine things I keep when nobody is paying me to. Come close and they remember the light.',
   play: 'Play the tea party',
   pause: 'Stop the music',
   cards: [
     {
       id: 'cats',
-      sand: 'cat',
+      image: 'cat',
       title: 'Cats',
       body: 'Cats, always. The best colleagues: quiet, warm, and they never ask for a status update.',
     },
     {
       id: 'coffee',
-      sand: 'coffee',
+      image: 'coffee',
       title: 'Iced coffee',
       body: 'The official fuel. Always iced, at any hour, in any weather.',
     },
     {
       id: 'worlds',
-      sand: 'mirror',
+      image: 'mirror',
       title: 'Worlds I play in',
       body: 'Where my evenings go, and where half my characters come from.',
       items: ['Fate/Grand Order', 'Genshin Impact', 'Honkai: Star Rail', 'Wuthering Waves'],
     },
     {
       id: 'characters',
-      sand: 'book',
+      image: 'book',
       title: 'Characters & AUs',
       body: 'Taking someone I love and asking who they’d be somewhere else. Half my side projects exist so they have somewhere to talk.',
     },
     {
       id: 'cosplay',
-      sand: 'hat',
+      image: 'hat',
       title: 'Cosplay',
       body: 'I buy my cosplays rather than sew them. The craft I care about is choosing who to be for a day.',
     },
     {
       id: 'translation',
-      sand: 'heart',
+      image: 'heart',
       title: 'Between two tongues',
       body: 'I translate between English and Malay. Some words have no twin on the other side; you learn to walk around them politely.',
     },
     {
       id: 'building',
-      sand: 'building',
+      image: 'building',
       title: 'Things I build for fun',
       body: 'Chat apps where my characters can answer back, a messenger for two, a tracker that judges my spending, and over a hundred VS Code colour themes.',
       links: [{ label: 'All of it on GitHub', href: 'https://github.com/frostmoon-dev' }],
     },
     {
       id: 'music',
-      sand: 'cassette',
+      image: 'cassette',
       title: 'Dark lullabies',
       body: 'Music boxes, ticking clocks and things that sound slightly wrong. The tea party playing on this site is my own, made with Suno.',
       playsMusic: true,
     },
     {
       id: 'aesthetic',
-      sand: 'rose',
+      image: 'rose',
       title: 'The aesthetic',
       body: 'American Horror Story, Alice in Wonderland and a little Violet Harmon. Lately, Agnes Obel. You may have noticed.',
     },
@@ -217,12 +212,12 @@ export const curiosities = {
 };
 
 /**
- * The work page's tech stack, from the lowest strings to the highest. From Teha's earlier portfolio
- * (frostmoon-dev/my-portfolio, content/skills.ts): no bars, no percentages, just what's in each register.
+ * The work page's tech stack, from the deepest water to the shallowest. From Teha's earlier portfolio
+ * (frostmoon-dev/my-portfolio, content/skills.ts): no bars, no percentages, just what's at each depth.
  */
 export const techStack = {
-  lead: 'From the heaviest strings to the lightest. The two lowest registers pay the bills; the rest is how I build everything else.',
-  registers: [
+  lead: 'From the deepest water up. The two deepest layers pay the bills; the rest is how I build everything else.',
+  layers: [
     { name: 'Enterprise applications', note: 'Where the day job lives.', items: ['Dynamics 365 Finance & Operations', 'Business Central (AL)', 'SSRS', 'Data entities', 'Workflow'] },
     { name: 'Core development', note: 'The languages I think in.', items: ['X++', 'TypeScript', 'JavaScript', 'SQL Server'] },
     { name: 'Frontend', note: 'Web apps, built properly.', items: ['Next.js', 'React', 'Tailwind CSS', 'PWA', 'Supabase', 'Prisma', 'PostgreSQL'] },
@@ -255,7 +250,7 @@ export type Job = {
  * the details follow LinkedIn and the CV. Durations are worked out from the dates at build time.
  */
 export const history = {
-  lead: 'Every note held for as long as it lasted. Pick any line to read that movement; the jobs are written out in full below.',
+  lead: 'Each line lasts as long as the thing itself did. Pick one to read about it; the jobs are written out in full below.',
   jobsTitle: 'The jobs, in full',
   open: 'Details',
   present: 'present',
@@ -349,7 +344,7 @@ export type Movement = {
   /** Machine-readable start (for <time datetime>), when known. */
   date?: string;
   /**
-   * Where the note sits on the score, as [start, end] in "YYYY-MM". No end: still sounding.
+   * Where the line sits on the chart, as [start, end] in "YYYY-MM". No end: still going.
    * `loose` marks a span whose exact dates aren't on the record, so it is drawn dashed.
    */
   span: [string, string?];
@@ -360,7 +355,7 @@ export type Movement = {
 
 /** The career, in the order it happened. Each becomes /movements/<slug>/. Facts come from the CV and LinkedIn. */
 export const movements = {
-  back: 'Back to the score',
+  back: 'Back to the history',
   previous: 'Previous',
   next: 'Next',
   entries: [
@@ -478,7 +473,7 @@ export const movements = {
 export type ContactLink = { label: string; icon: 'mail' | 'linkedin' | 'github' | 'instagram'; href: string; detail: string };
 
 export const letter = {
-  intro: 'Sing near an open piano and the strings that share your note will answer, untouched. Write to me. Every letter you type finds its string.',
+  intro: 'Write to me. The ink will run and the paper won’t last, but the words will reach me.',
   fields: {
     name: { label: 'Your name', error: 'I need something to call you.' },
     email: { label: 'Your email', error: 'That address won’t reach you. Check it?' },
@@ -512,17 +507,18 @@ export const workContact = {
 };
 
 export const footer = {
-  line: 'Let it ring',
+  line: 'It’s quiet down here',
   privacy: 'No cookies, no trackers, no analytics. Nothing leaves your device unless you send me a letter.',
   copyright: (year: number, name: string) => `© ${year} ${name}. Text and artwork all rights reserved.`,
   /** Personal page only. */
-  after: 'Built after “Philharmonics” by Agnes Obel. The piano here is synthesised in your browser and plays its own music, not hers.',
-  fonts: 'Set in Imbue by Tyler Finck and Schibsted Grotesk by Bakken & Bæck and Henrik Kongsvoll (both SIL OFL).',
-  top: 'Back to the top',
+  after: 'Built after the feeling of “Philharmonics” by Agnes Obel. The water you hear is made in your browser; none of her music is used here.',
+  fonts: 'Set in IM Fell Double Pica, digitally reproduced by Igino Marini, and Schibsted Grotesk by Bakken & Bæck and Henrik Kongsvoll (both SIL OFL).',
+  top: 'Swim back up',
+  topWork: 'Back to the top',
 };
 
 export const notFound = {
-  title: 'A string has snapped',
+  title: 'Nothing down here',
   body: 'There is no page at this address. It may have moved, or the link may be missing a letter.',
-  back: 'Go back to the beginning',
+  back: 'Go back to the surface',
 };

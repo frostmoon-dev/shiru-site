@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import imbue from '../assets/fonts/imbue.woff2?url';
+import fell from '../assets/fonts/fell.woff2?url';
+import fellItalic from '../assets/fonts/fell-italic.woff2?url';
 import schibsted from '../assets/fonts/schibsted.woff2?url';
 import Nav from '../components/Nav.astro';
 import { site, ui, work } from '../content/site';
@@ -42,8 +43,8 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#dbe2e2" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content={asWork ? '#d5ddda' : '#060c0e'} />
+    <meta name="color-scheme" content={asWork ? 'light' : 'dark'} />
 
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -65,8 +66,8 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <meta name="twitter:image" content={ogUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="preload" href={imbue} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={schibsted} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fellItalic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={asWork ? schibsted : fell} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js');
       // A page transition can be cut short (a redirect, a quick second click). That is fine, not an error.
@@ -78,7 +79,7 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     </script>
     <noscript><style is:inline>[data-js] { display: none !important; }</style></noscript>
   </head>
-  <body>
+  <body class={asWork ? 'dawn' : 'night'}>
     <a class="skip" href="#main">{ui.skip}</a>
     <Nav page={asWork ? 'work' : page} />
     <main id="main" tabindex="-1">

@@ -1,0 +1,127 @@
+---
+/** About. Day stands above the water; what looks back up from under it is somebody else. */
+import Reflection from '../components/Reflection.astro';
+import Title from '../components/Title.astro';
+import { about, homeChapters } from '../content/site';
+
+const ch = homeChapters.waterline;
+---
+
+<section id={ch.id} class="line" data-chapter aria-labelledby="line-title">
+  <div class="wrap line__head">
+    <Title id="line-title" text={ch.title} />
+    <p class="lead">{about.lead}</p>
+  </div>
+
+  <div class="day" data-pale>
+    <div class="wrap line__row">
+      <h3 class="line__word">{about.day.title}</h3>
+      <p class="line__text">{about.day.body}</p>
+    </div>
+  </div>
+
+  <div class="dusk">
+    <div class="wrap line__row">
+      <div class="line__word line__word--under"><Reflection text={about.night.title} /></div>
+      <div class="line__text">
+        <h3 class="sub">{about.night.title}</h3>
+        <p>{about.night.body}</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <dl class="facts line__facts">
+        {
+          about.facts.map((f) => (
+            <div>
+              <dt>{f.term}</dt>
+              <dd>{f.href ? <a href={f.href}>{f.detail}</a> : f.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .line {
+    overflow-x: clip;
+  }
+  .line__head {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    padding-block: var(--chapter) clamp(3rem, 7vw, 6rem);
+  }
+  .line__row {
+    display: grid;
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  }
+  .line__word {
+    font: italic 400 clamp(5rem, 24vw, 21rem) / 0.8 var(--fell);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .day {
+    --fg: #0b1514;
+    --blood: #8a1122;
+    color: var(--fg);
+    background: linear-gradient(transparent, #7e928d 9rem, #a9bab5 17rem, #c3cfca);
+    padding-top: 18rem;
+  }
+  .day .line__word {
+    /* sits on the water */
+    order: 1;
+    margin-bottom: -0.03em;
+    color: #0a1413;
+  }
+  .dusk {
+    position: relative;
+    background: linear-gradient(#93a6a1, #4d615e 7rem, #16211f 17rem, rgb(6 12 14 / 0.96) 26rem, rgb(6 12 14 / 0));
+    padding-bottom: var(--chapter);
+  }
+  /* the line itself */
+  .dusk::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #eef4f1 18%, #eef4f1 70%, transparent);
+    opacity: 0.75;
+  }
+  .line__word--under {
+    width: max-content;
+    padding-right: 0.2em;
+    padding-top: 0.05em;
+    color: #6d0b18;
+    mask: linear-gradient(#000 35%, rgb(0 0 0 / 0.55) 100%);
+  }
+  .dusk .line__text {
+    display: grid;
+    gap: 1rem;
+  }
+  .line__text {
+    max-width: 36em;
+  }
+  .line__facts {
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+  @media (min-width: 1000px) {
+    .line__row {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+    .day .line__word {
+      order: 0;
+      align-self: end;
+    }
+    .day .line__text {
+      align-self: end;
+      padding-bottom: 3.5rem;
+    }
+    .dusk .line__text {
+      padding-top: 15rem;
+    }
+    .line__word {
+      font-size: clamp(9rem, 20vw, 20rem);
+    }
+  }
+</style>

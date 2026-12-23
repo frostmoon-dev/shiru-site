@@ -1,5 +1,5 @@
 // Screenshots at three widths, with console errors and horizontal overflow reported.
-// Usage: node scripts/shots.mjs [baseUrl] [path] [name] [--reduced] [--w=1440,390] [--at=#hands,#figures]
+// Usage: node scripts/shots.mjs [baseUrl] [path] [name] [--reduced] [--w=1440,390] [--at=#waterline,#deep,footer]
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -18,12 +18,12 @@ await Promise.all(
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text()) && (errors++, console.log(`[${w}] ${m.type()}: ${m.text()}`)));
     page.on('pageerror', (e) => (errors++, console.log(`[${w}] pageerror: ${e.message}`)));
     await page.goto(base + path, { waitUntil: 'load' });
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(3500);
     await page.screenshot({ path: `tmp-shots/${name}-${w}-top.png` });
     for (const at of (flag('at') ?? '').split(',').filter(Boolean)) {
       const [sel, off = '0'] = at.split('+');
       await page.evaluate(([s, o]) => window.scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY + Number(o), behavior: 'instant' }), [sel, off]);
-      await page.waitForTimeout(5200);
+      await page.waitForTimeout(2600);
       await page.screenshot({ path: `tmp-shots/${name}-${w}-${at.replace(/\W+/g, '')}.png` });
     }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

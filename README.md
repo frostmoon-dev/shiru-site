@@ -1,23 +1,22 @@
 # Teha
 
-Shiru's personal site and portfolio, built after *Philharmonics* by Agnes Obel.
+Shiru's personal site and portfolio, built after the feeling of *Philharmonics* by Agnes Obel: gothic,
+melancholy, and beautiful in the way of something that already knows how it ends.
 
-**The idea.** The word means a love of harmony, and it has *harmonics* in it: the ways a single string
-divides itself when it sounds. So the site is a piano with the lid off, beside a river. Everything is a
-string, and everything drawn here is drawn by something vibrating.
+**The idea.** The whole site is one slow drowning. You start above black water, looking down at white roses
+that are bleeding and a name that sinks when it's left alone. Scrolling takes you through the surface and all the way down.
 
-| Where | What happens |
-| --- | --- |
-| The name | Piano strings run the height of the screen and vibrate only where they pass through a letter. Move across them to pluck them. The river reflects it all, and rises as you scroll. |
-| Titles | Set as standing waves: heavy where the string swings, hairline where it is still. Each chapter is the next harmonic. |
-| Left hand, right hand | Day and night as the two hands of one piece. The left repeats; the right is composed as it plays, and never the same twice. |
-| Nine notes in sand | Chladni figures. Each hobby has a key; its note shakes 12,000 grains into the figure for that pitch, and they settle into one of Teha's own cut-outs. |
-| Sympathetic strings | Twenty-six strings beside the letter form. Each letter you type plucks its own. |
-| Work: The full range | Tools by register, from copper-wound bass strings to bare treble wire. |
-| Work: The long score | The career on a time axis. Every note is held for as long as it lasted; dashed means the exact dates aren't on the record. |
+| Depth | Section | What happens |
+| --- | --- | --- |
+| The surface | The name | It sinks while nobody touches it. Stirring the water brings it back up. Scroll, and you pass through it. |
+| The waterline | About | "By day" stands above the water. Its reflection is red, and says "By night". |
+| The deep | Hobbies | Nine drowned belongings, nearly black until you come close. |
+| The riverbed | Contact | A sheet of paper, and a hand. Send the letter and the ink lets go, and the paper floats up. |
+| Looking up | Footer | The light, and the roses around it, a long way away. |
+| Still water | The work page | The same water at first light, perfectly still. Here the reflection matches. Nothing personal, and no blood. |
 
-Astro 7 (static) and TypeScript. No framework and no animation library: hand-written WebGL 2, canvas, Web Audio and
-CSS (scroll-driven animation, `linear()` springs, cross-document view transitions, popover). About 35 kB of JavaScript.
+Astro 7 (static) and TypeScript. No framework and no animation library: one hand-written WebGL 2
+shader, Web Audio and CSS (scroll-driven animation, cross-document view transitions, popover). The work page has no canvas at all.
 
 ## Run it
 
@@ -78,22 +77,22 @@ All copy is in **`src/content/site.ts`**.
 
 ```
 src/
-  content/site.ts      all copy         content/glyphs.json   outlines of the two names
-  styles/global.css    colours, type, the string button
-  lib/strings.ts       the string field and the river (fragment shader)
-  lib/sand.ts          the singing plate
-  lib/piano.ts         the synthesised piano, the hall, and the switch for the site's sound
-  components/          Title (standing wave), StringLine (a rule that can be plucked), StringField, Nav, Icon
-  sections/            personal: Hero, Hands, Figures, Letter; work: WorkHeader, Record, Stack, History, Letter; Footer
+  content/site.ts      all copy
+  styles/global.css    colours (.night personal, .dawn work), type, the button
+  lib/water.ts         the water: surface, inside, and the view back up (one fragment shader)
+  lib/sound.ts         the underwater hum, the drips, and the switch for the site's sound
+  components/          Title (letters that surface), Reflection (type turned over in water), Nav, Icon
+  sections/            personal: Hero, Waterline, Deep, Letter; work: WorkTop, Record, Stack, History, Letter; Footer
+  assets/water/        Teha's cut-outs, drowned
   pages/               index, [...work] (/work/), movements/[slug], 404, robots.txt, site.webmanifest
 scripts/
-  art/make_art.py      regenerates the sand drawings and the name outlines
+  art/drown.py         regenerates src/assets/water from the original cut-outs
   make-brand.mjs       regenerates the social cards and icons from the running site
   check.mjs, shots.mjs tests and screenshots
 ```
 
-To change a hobby's drawing, point its entry in `scripts/art/make_art.py` at another cut-out in `src/assets/collage/`
-and run `python3 scripts/art/make_art.py <name>`.
+To change a hobby's picture, point its entry in `scripts/art/drown.py` at another cut-out in `src/assets/collage/`
+and run `python3 scripts/art/drown.py`.
 
 ## Checks
 
@@ -107,24 +106,24 @@ npm test          # uses every interactive piece once, then axe-core (WCAG 2.2 A
 
 ## Sound
 
-Off on every visit until someone asks for it. The piano is synthesised in the browser, so there is nothing to download and
-no recording of Agnes Obel's music anywhere on the site; what it plays is its own. *The Tea Party That Never Ended*
-(Teha's track, made with Suno, `public/media/theme.mp3`) plays from the "Dark lullabies" note.
+Off on every visit until someone asks for it. The water is synthesised in the browser and gets duller the deeper you go.
+There is no recording of Agnes Obel's music anywhere on the site. *The Tea Party That Never Ended*
+(Teha's track, made with Suno, `public/media/theme.mp3`) plays from "Dark lullabies".
 Before launch, confirm that your Suno plan's current terms allow public use of the track.
 
 ## Accessibility
 
 - Everything works by keyboard and without sound. All text is real text; the canvases are decoration.
-- `prefers-reduced-motion`: the strings, the river and the titles hold still, and the sand goes straight to its drawing.
-- Without WebGL 2 or JavaScript the name is drawn plainly and all the words are readable.
+- `prefers-reduced-motion`: the water, the titles and everything drifting in it hold still. Scrolling still takes you down.
+- Without WebGL 2 or JavaScript the name is set as plain type, everything is lit, and all the words are readable.
 - No cookies, analytics or trackers. `sessionStorage` holds one mark: that this tab has seen the personal page.
 
 ## Fonts
 
-Imbue (Tyler Finck) and Schibsted Grotesk (Bakken & Bæck, Henrik Kongsvoll), both SIL OFL, self-hosted from
+IM Fell Double Pica (digitally reproduced by Igino Marini, www.iginomarini.com) and Schibsted Grotesk (Bakken & Bæck, Henrik Kongsvoll), both SIL OFL, self-hosted from
 `src/assets/fonts/` with their licences.
 
 ## Left over from earlier themes
 
-`src/assets/` (apart from `collage/`, `cv/` and the fonts above), `public/media/sfx/`, `public/fonts/` and `design/canva/`
+`src/assets/` (apart from `collage/`, `coloratura/sea-fan.png`, `cv/`, `water/` and the fonts above), `public/media/sfx/`, `public/fonts/` and `design/canva/`
 hold artwork from earlier versions. The site doesn't use it.

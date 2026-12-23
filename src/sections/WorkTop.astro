@@ -1,0 +1,73 @@
+---
+/** The still surface. Here the reflection says exactly what stands above it. */
+import Icon from '../components/Icon.astro';
+import Reflection from '../components/Reflection.astro';
+import { record, ui, work } from '../content/site';
+
+const first = work.name.split(' ')[0]!;
+---
+
+<section id="top" class="still" aria-labelledby="work-name">
+  <h1 id="work-name" class="sr">{work.name}</h1>
+  <div class="still__air" aria-hidden="true"><p class="wrap still__name">{first}</p></div>
+  <div class="still__water">
+    <div class="wrap still__name still__name--under"><Reflection text={first} strips={14} /></div>
+    <div class="wrap still__text">
+      <p class="lead">{work.lead}</p>
+      <p class="still__acts">
+        <a class="btn" href={record.pdf.href} download={record.pdf.filename}><Icon name="down" />{record.download}</a>
+        <a class="btn" href={work.linkedin} rel="noopener" target="_blank"><Icon name="linkedin" />{work.linkedinLabel}<span class="sr"> {ui.newTab}</span></a>
+        <a class="btn" href={`mailto:${work.email}`}><Icon name="mail" />{work.email}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .still__air {
+    display: grid;
+    align-items: end;
+    height: clamp(17rem, 46svh, 34rem);
+    background: linear-gradient(#b3c1bd, #e4eae6 88%);
+    overflow: clip;
+  }
+  .still__name {
+    font: italic 400 min(20.5vw, 21rem) / 0.8 var(--fell);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .still__air .still__name {
+    margin-bottom: -0.02em;
+  }
+  .still__water {
+    position: relative;
+    background: linear-gradient(#c6d1cd, #aebdb8 9rem, var(--bg) 26rem);
+    overflow: clip;
+  }
+  .still__water::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #fff 20%, #fff 75%, transparent);
+  }
+  .still__name--under {
+    padding-top: 0.04em;
+    color: #26413d;
+    opacity: 0.42;
+    mask: linear-gradient(#000 20%, transparent 96%);
+  }
+  .still__text {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: clamp(1.5rem, 3vw, 3rem);
+  }
+  .still__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2.5rem;
+  }
+  .still__acts .btn {
+    overflow-wrap: anywhere;
+  }
+</style>

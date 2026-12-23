@@ -18,36 +18,50 @@ async function open(path, opts = {}) {
   await page.goto(base + path);
   return page;
 }
+const appears = (l) => l.waitFor({ timeout: 8000 }).then(() => true, () => false);
 const pressed = (l) => l.getAttribute('aria-pressed');
 
 async function personal() {
   const page = await open('/');
   await page.waitForTimeout(800);
-  ok('the name is drawn by the strings', await page.locator('.field.is-live').count() === 1);
+  ok('the water is there, with the name in it', await page.locator('html.has-water').waitFor({ timeout: 8000, state: 'attached' }).then(() => true, () => false));
+  await page.waitForTimeout(2500);
+  // the white roses must actually be on the screen, not just drawn somewhere behind it
+  const shot = await page.screenshot({ clip: { x: 0, y: 80, width: 420, height: 320 } });
+  const pale = await page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = new OffscreenCanvas(im.width, im.height).getContext('2d');
+    c.drawImage(im, 0, 0);
+    const d = c.getImageData(0, 0, im.width, im.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) n += d[i] > 110;
+    return n / (d.length / 4);
+  }, shot.toString('base64'));
+  ok('and can be seen', pale > 0.08, `${(pale * 100).toFixed(1)}% of the corner is rose`);
   ok('one h1, "Teha"', (await page.locator('h1').allTextContents()).join() === 'Teha');
   const sound = page.locator('header [data-sound]');
   ok('sound is off to begin with', (await pressed(sound)) === 'false');
-  await page.getByRole('button', { name: 'Turn the sound on' }).click();
+  await page.getByRole('button', { name: 'Listen underwater' }).click();
   ok('one sound switch moves both', (await pressed(sound)) === 'true');
   await page.mouse.move(200, 300);
   await page.mouse.move(900, 320, { steps: 12 });
-  const left = page.locator('[data-hand=left] button'), right = page.locator('[data-hand=right] button');
-  await left.click();
-  await right.click();
-  ok('both hands play', (await pressed(left)) === 'true' && (await pressed(right)) === 'true');
-  await sound.focus();
-  await sound.click();
-  ok('sound off rests both hands', (await pressed(left)) === 'false' && (await pressed(right)) === 'false');
-  await page.locator('[data-key="6"]').click();
-  await page.waitForTimeout(2200);
-  ok('a key brings its note', await page.locator('#building.is-sounding').count() === 1);
-  await left.click();
+  await page.evaluate(() => document.querySelector('#cats').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(400);
+  const litness = () => page.locator('#cats').evaluate((e) => Number(e.style.getPropertyValue('--lit')));
+  const away = await litness();
+  const box = await page.locator('#cats .thing__art').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(400);
+  ok('a drowned thing lights up when you come close', (await litness()) > 0.95 && away < 0.6, `${away} -> ${await litness()}`);
   const track = page.locator('[data-track]');
   await track.click();
-  await page.waitForTimeout(500);
-  ok('the tea party plays and the duet stops for it', (await pressed(track)) === 'true' && (await pressed(left)) === 'false');
-  await track.click();
-  ok('and stops', (await pressed(track)) === 'false');
+  ok('the tea party plays', await appears(page.locator('[data-track][aria-pressed=true]')));
+  await sound.focus();
+  await sound.click();
+  ok('sound off stops everything', (await pressed(track)) === 'false' && (await pressed(sound)) === 'false');
   const send = page.locator('[data-submit]');
   await send.click();
   ok('an empty letter shows three errors', (await page.locator('.field__error:not([hidden])').count()) === 3);
@@ -63,6 +77,9 @@ async function personal() {
   await send.click();
   const said = await page.locator('[data-status][data-kind=success]').waitFor({ timeout: 8000 }).then(() => true, () => false);
   ok('a good letter is sent, and says so', said, await page.locator('[data-status]').textContent());
+  ok('the paper floats away', await page.locator('body > .sheet').count() === 1);
+  await page.waitForTimeout(6500);
+  ok('and leaves a clean sheet', await page.locator('.sheet').count() === 1 && (await page.inputValue('#f-message')) === '');
   // every tab stop is visible
   await page.goto(`${base}/`);
   await page.keyboard.press('Tab');
@@ -89,13 +106,12 @@ async function workPage() {
   ok('no way back for anyone else', await page.getByRole('link', { name: 'Back to Teha' }).count() === 0);
   ok('noindex on the personal domain', await page.locator('meta[name=robots][content=noindex]').count() === 1);
   await page.locator('details summary').nth(1).click();
-  await page.waitForTimeout(700);
-  ok('a job opens', await page.getByText('Goldbell Group (Singapore)').isVisible());
+  ok('a job opens', await appears(page.getByText('Goldbell Group (Singapore)')));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download the résumé' }).first().click()]);
   ok('the résumé downloads', dl.suggestedFilename() === 'Nurfatihah-Muhammad-CV.pdf');
-  await page.locator('.score__row').first().click();
+  await page.locator('.spans .span').first().click();
   await page.waitForURL('**/movements/the-engineering-years/');
-  ok('a line of the score opens its movement', await page.locator('h1').count() === 1);
+  ok('a line of the history opens its page', await page.locator('h1').count() === 1);
   await page.goto(`${base}/grimoire/the-migration/`);
   await page.waitForURL(/movements\/the-migration/, { timeout: 5000 }).catch(() => {});
   ok('old grimoire links still arrive', /\/movements\/the-migration\/?$/.test(page.url()), page.url());
@@ -105,13 +121,13 @@ async function workPage() {
 async function phone() {
   const page = await open('/', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true });
   await page.getByRole('button', { name: 'Menu' }).click();
-  ok('the phone menu opens', await page.getByRole('link', { name: 'Nine notes' }).isVisible());
-  await page.getByRole('link', { name: 'Nine notes' }).click();
-  await page.waitForTimeout(1500);
-  ok('and goes where it says, closing behind it', (await page.evaluate(() => Math.abs(document.querySelector('#figures').getBoundingClientRect().top))) < 120 && !(await page.locator('[data-menu]').isVisible()));
+  ok('the phone menu opens', await page.getByRole('link', { name: 'Belongings' }).isVisible());
+  await page.getByRole('link', { name: 'Belongings' }).click();
+  const arrived = await page.waitForFunction(() => Math.abs(document.querySelector('#deep').getBoundingClientRect().top) < 120, null, { timeout: 8000 }).then(() => true, () => false);
+  ok('and goes where it says, closing behind it', arrived && !(await page.locator('[data-menu]').isVisible()));
   await page.context().close();
   const bare = await open('/', { javaScriptEnabled: false });
-  ok('without JavaScript the name, every note and the form are there', (await bare.locator('.field__name svg').isVisible()) && (await bare.locator('.note').count()) === 9 && !(await bare.locator('[data-key]').first().isVisible()));
+  ok('without JavaScript the name, every belonging and the form are there', (await bare.locator('h1').isVisible()) && (await bare.locator('.thing').count()) === 9 && !(await bare.locator('[data-track]').isVisible()));
   await bare.context().close();
 }
 
