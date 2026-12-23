@@ -81,6 +81,7 @@ src/
   styles/global.css    colours (.night personal, .dawn work), type, the button
   lib/water.ts         the water: surface, inside, and the view back up (soft pass, then a sharp one at full resolution)
   lib/shore.ts         the beach at /shore/: tide, lighthouse, and sand that can be written on; no pictures, all drawn
+  lib/crossing.ts      the way between the water and the shore (links marked data-cross)
   lib/waterline.ts     the line between day and night, as a string of water
   lib/sound.ts         the underwater hum, the drips, and the switch for the site's sound
   components/          Title (letters that surface), Reflection (type turned over in water), Nav, Icon

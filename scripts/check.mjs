@@ -1,5 +1,5 @@
 // Uses every interactive piece of the site once, then runs axe-core (WCAG 2.2 AA) on each page.
-// Usage: node scripts/check.mjs [baseUrl] [--only=motion,home,shore]
+// Usage: node scripts/check.mjs [baseUrl] [--only=motion,home,crossing,shore]
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -239,11 +239,32 @@ async function shore() {
   await page.mouse.move(145, 460, { steps: 8 });
   await page.mouse.up();
   const dug = await brightness(page, patch);
-  ok('you can write in the sand', dug < smooth * 0.93, `${smooth.toFixed(1)} -> ${dug.toFixed(1)}`);
+  ok('you can write in the sand', dug > smooth * 1.15, `${smooth.toFixed(1)} -> ${dug.toFixed(1)}`);
+  const name = { x: 200, y: 370, width: 300, height: 110 };
+  const was = await page.screenshot({ clip: name });
+  await page.getByLabel('A word for the sand').fill('Mara');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  ok('or with the keyboard', !was.equals(await page.screenshot({ clip: name })) && (await page.getByRole('status').textContent()).includes('Mara'));
   await page.context().close();
   const bare = await open('/shore/', { javaScriptEnabled: false });
-  ok('without JavaScript the beach still has its words and the way back', (await bare.locator('h1').isVisible()) && (await bare.locator('.shore__back a').isVisible()));
+  ok('without JavaScript the beach still has its words and the way back', (await bare.locator('h1').isVisible()) && (await bare.locator('a[data-cross]').isVisible()));
   await bare.context().close();
+}
+
+/** Up out of the water and down again. */
+async function crossing() {
+  const cross = await open('/', { viewport: { width: 600, height: 500 } });
+  await cross.locator('[data-sound]').first().click();
+  await cross.getByRole('link', { name: 'Rise to the shore' }).click();
+  await cross.waitForURL('**/shore/', { timeout: 20000 }).catch(() => {});
+  ok('you can rise from the water to the shore', /\/shore\/$/.test(cross.url()), cross.url());
+  await cross.waitForTimeout(2500);
+  ok('and the sound comes along', (await cross.locator('.bar__sound').getAttribute('aria-pressed')) === 'true');
+  await cross.getByRole('link', { name: 'Go back under' }).click({ timeout: 20000 });
+  await cross.waitForURL((u) => u.pathname === '/', { timeout: 20000 }).catch(() => {});
+  ok('and go back under', new URL(cross.url()).pathname === '/', cross.url());
+  await cross.context().close();
 }
 
 async function audit(path, opts, label) {
@@ -268,6 +289,7 @@ const audits = (paths) => async () => {
 const parts = {
   motion: [motion, workPage],
   home: [personal, phone, audits(['/', '/work/'])],
+  crossing: [crossing],
   shore: [shore, swim, audits(['/shore/', '/movements/the-developer/', '/404.html'])],
 };
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? Object.keys(parts);

@@ -8,13 +8,31 @@ import { hero, shore } from '../content/site';
     <h1 id="shore-title" class="shore__title">{shore.title}</h1>
     <p data-js>{shore.lead}</p>
   </div>
-  <p class="shore__back"><a class="btn" href="/">{shore.back}</a></p>
+  <div class="shore__feet">
+    <form class="shore__write" data-write data-js data-done={shore.write.done('%')}>
+      <label for="shore-word">{shore.write.label}</label>
+      <input id="shore-word" name="word" maxlength="16" autocomplete="off" enterkeyhint="done" required />
+      <button class="btn" type="submit">{shore.write.button}</button>
+      <span class="sr" role="status"></span>
+    </form>
+    <a class="btn" href="/" data-cross>{shore.back}</a>
+  </div>
 </section>
 
 <script>
   import { mountShore } from '../lib/shore';
   const canvas = document.querySelector<HTMLCanvasElement>('[data-shore]')!;
   void mountShore(canvas, canvas.dataset.word!).catch(() => {});
+
+  const form = document.querySelector<HTMLFormElement>('[data-write]')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector('input')!, word = input.value.trim();
+    if (!word) return;
+    document.dispatchEvent(new CustomEvent('shore:write', { detail: word }));
+    form.querySelector('[role=status]')!.textContent = form.dataset.done!.replace('%', () => word);
+    input.value = '';
+  });
 </script>
 
 <style>
@@ -26,8 +44,8 @@ import { hero, shore } from '../content/site';
     min-height: max(100svh, 34rem);
     padding: calc(var(--bar) + 0.75rem) 0 clamp(1rem, 3.5svh, 2.25rem);
     text-align: center;
-    /* the same evening, for browsers that can't draw it */
-    background: linear-gradient(#1d2629, #4f5b5b 30%, #8d9690 36%, #1b2628 36.2%, #33403f 58%, #2b2c2a 60%, #141616);
+    /* the same night, for browsers that can't draw it */
+    background: linear-gradient(#070e11, #10201f 34%, #1b3233 36%, #071013 37%, #0b1719 60%, #0a1012 64%, #050809);
   }
   .shore__beach {
     position: absolute;
@@ -35,7 +53,7 @@ import { hero, shore } from '../content/site';
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 1.6s;
+    transition: opacity 0.5s;
     cursor: crosshair;
     touch-action: none;
   }
@@ -43,15 +61,15 @@ import { hero, shore } from '../content/site';
     opacity: 1;
   }
   .shore__words,
-  .shore__back {
+  .shore__feet {
     position: relative;
     pointer-events: none;
+    text-shadow: 0 0 18px #060c0e, 0 0 6px #060c0e;
   }
   .shore__words {
     display: grid;
     justify-items: center;
     gap: 0.35rem;
-    text-shadow: 0 0 16px rgb(14 20 22 / 0.7), 0 0 4px rgb(14 20 22 / 0.5);
   }
   .shore__words p {
     max-width: 30em;
@@ -60,11 +78,75 @@ import { hero, shore } from '../content/site';
   .shore__title {
     font: italic 400 var(--t-sub) / 1.15 var(--fell);
   }
-  .shore__back {
+  .shore__feet {
     align-self: end;
-    text-shadow: 0 0 14px #0c1011, 0 0 4px #0c1011;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0 clamp(1.75rem, 5vw, 4rem);
+    padding-inline: var(--gutter);
   }
-  .shore__back a {
+  .shore__feet > *,
+  .shore__write {
     pointer-events: auto;
+  }
+  .shore__write {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .shore__write > * {
+    white-space: nowrap;
+  }
+  .shore__write input {
+    width: 8.5rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--soft);
+    border-radius: 0;
+    background: none;
+    color: var(--fg);
+    font: italic 400 var(--t-lead) / 1.2 var(--fell);
+  }
+  @media (max-width: 480px) {
+    .shore__write label {
+      font-size: 1rem;
+    }
+    .shore__write input {
+      width: 6.5rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .shore__title {
+      font-size: 1.35rem;
+    }
+    .shore__write {
+      gap: 0.5rem;
+    }
+    .shore__write input {
+      width: 5rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* you come up first */
+    .shore__words > *,
+    .shore__feet {
+      animation: ashore 1.6s 2.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .shore__words > p {
+      animation-delay: 2.7s;
+    }
+    .shore__feet {
+      animation-delay: 3.4s;
+    }
+  }
+  @keyframes ashore {
+    from {
+      opacity: 0;
+      transform: translateY(1.1rem);
+      filter: blur(7px);
+    }
   }
 </style>

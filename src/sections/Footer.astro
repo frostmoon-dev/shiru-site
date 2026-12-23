@@ -1,6 +1,6 @@
 ---
 import Title from '../components/Title.astro';
-import { footer, site, work } from '../content/site';
+import { footer, shore, site, work } from '../content/site';
 
 interface Props {
   asWork: boolean;
@@ -13,6 +13,7 @@ const { email, name } = asWork ? work : site;
   <div class="wrap">
     {!asWork && <Title as="p" text={footer.line} class="foot__line" />}
     {!asWork && <p><a class="btn" href="#top" data-swim>{footer.top}</a></p>}
+    {!asWork && <p><a class="foot__up" href="/shore/" data-cross>{shore.up}</a></p>}
     <div class="foot__small">
       <p><a href={`mailto:${email}`}>{email}</a></p>
       <p>{footer.privacy}</p>
@@ -55,6 +56,12 @@ const { email, name } = asWork ? work : site;
 <style>
   .foot {
     padding-block: 3rem 4rem;
+  }
+  .foot__up {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font: italic 400 var(--t-body) / 1.2 var(--fell);
   }
   .foot__small {
     display: grid;

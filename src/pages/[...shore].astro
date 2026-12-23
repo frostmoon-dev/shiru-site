@@ -9,6 +9,6 @@ import Shore from '../sections/Shore.astro';
 export const getStaticPaths = (() => (isWorkSite ? [] : [{ params: { shore: 'shore' } }])) satisfies GetStaticPaths;
 ---
 
-<Base title={shore.name} description={shore.lead} footer={false}>
+<Base title={shore.name} description={shore.lead} page="shore" footer={false}>
   <Shore />
 </Base>

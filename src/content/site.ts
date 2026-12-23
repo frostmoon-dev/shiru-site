@@ -81,6 +81,12 @@ export const shore = {
   title: 'Some things come back with the tide.',
   lead: 'Write in the sand. The sea will read it, and then it will be gone.',
   back: 'Go back under',
+  /** The ways up to it: from the opening, from the bottom, and in the menu. */
+  rise: 'Rise to the shore',
+  up: 'Or all the way up, to the shore',
+  nav: 'Shore',
+  /** Writing without a pointer. */
+  write: { label: 'A word for the sand', button: 'Write it', done: (word: string) => `“${word}” is in the sand.` },
 };
 
 export const about = {
