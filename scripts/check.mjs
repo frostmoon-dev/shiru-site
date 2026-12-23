@@ -21,14 +21,10 @@ async function open(path, opts = {}) {
 const appears = (l) => l.waitFor({ timeout: 8000 }).then(() => true, () => false);
 const pressed = (l) => l.getAttribute('aria-pressed');
 
-async function personal() {
-  const page = await open('/');
-  await page.waitForTimeout(800);
-  ok('the water is there, with the name in it', await page.locator('html.has-water').waitFor({ timeout: 8000, state: 'attached' }).then(() => true, () => false));
-  await page.waitForTimeout(2500);
-  // the white roses must actually be on the screen, not just drawn somewhere behind it
+/** How much of the top left corner is as light as a white rose. */
+async function paleness(page) {
   const shot = await page.screenshot({ clip: { x: 0, y: 80, width: 420, height: 320 } });
-  const pale = await page.evaluate(async (b64) => {
+  return page.evaluate(async (b64) => {
     const im = new Image();
     im.src = `data:image/png;base64,${b64}`;
     await im.decode();
@@ -39,7 +35,39 @@ async function personal() {
     for (let i = 0; i < d.length; i += 4) n += d[i] > 110;
     return n / (d.length / 4);
   }, shot.toString('base64'));
-  ok('and can be seen', pale > 0.08, `${(pale * 100).toFixed(1)}% of the corner is rose`);
+}
+
+/** The movement itself. A build step once dropped every scroll animation without a word. */
+async function motion() {
+  const scrolled = (page, name) => page.evaluate((n) => document.getAnimations().filter((a) => a.animationName === n && !(a.timeline instanceof DocumentTimeline)).length, name);
+  const page = await open('/', { deviceScaleFactor: 2, viewport: { width: 1000, height: 700 } });
+  await page.locator('html.has-water').waitFor({ state: 'attached' });
+  ok('the water is drawn at the full resolution of the screen', (await page.locator('[data-water]').evaluate((c) => c.width / c.clientWidth)) >= 2);
+  for (const name of ['surface', 'sinkpast', 'go-under', 'along']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
+  await page.context().close();
+  const work = await open('/work/');
+  ok('the lines of the history are drawn by the scroll', (await scrolled(work, 'hold')) > 0);
+  await work.context().close();
+  const still = await open('/', { reducedMotion: 'reduce', viewport: { width: 600, height: 500 } });
+  await still.locator('html.has-water').waitFor({ state: 'attached' });
+  await still.waitForTimeout(2200);
+  const one = await still.screenshot();
+  await still.waitForTimeout(700);
+  ok('nothing moves for people who ask for less motion', one.equals(await still.screenshot()));
+  await still.context().close();
+}
+
+async function personal() {
+  const page = await open('/');
+  await page.waitForTimeout(800);
+  ok('the water is there, with the name in it', await page.locator('html.has-water').waitFor({ timeout: 8000, state: 'attached' }).then(() => true, () => false));
+  // the white roses must actually be on the screen, not just drawn somewhere behind it; the opening brings them in
+  let pale = 0;
+  for (let n = 0; n < 12 && pale < 0.08; n++) {
+    await page.waitForTimeout(1000);
+    pale = await paleness(page);
+  }
+  ok('and the roses can be seen once it has opened', pale >= 0.08, `${(pale * 100).toFixed(1)}% of the corner is rose`);
   ok('one h1, "Teha"', (await page.locator('h1').allTextContents()).join() === 'Teha');
   const sound = page.locator('header [data-sound]');
   ok('sound is off to begin with', (await pressed(sound)) === 'false');
@@ -143,7 +171,7 @@ async function audit(path, opts, label) {
 }
 const small = { viewport: { width: 375, height: 800 } };
 await Promise.all([
-  personal(),
+  personal(), motion(),
   workPage(),
   phone(),
   (async () => {

@@ -11,7 +11,10 @@ import { workPath } from '../lib/mode';
 <section id="top" class="hero" aria-labelledby="hero-name">
   <h1 id="hero-name" class="hero__name">{hero.name}</h1>
   <div class="wrap hero__under">
-    <p class="hero__sinking">{hero.sinking}</p>
+    <p class="hero__sinking">
+      <span class="sr">{hero.sinking}</span>
+      <span aria-hidden="true">{hero.sinking.split(' ').map((w, i) => <>{i > 0 && ' '}<span style={`--i:${i}`}><span>{w}</span></span></>)}</span>
+    </p>
     <p class="hero__tag">{hero.lines} {hero.tagline}</p>
     <p class="hero__acts">
       <button class="btn" type="button" aria-pressed="false" data-js data-sound data-on={hero.listening} data-off={hero.listen}>{hero.listen}</button>
@@ -50,7 +53,7 @@ import { workPath } from '../lib/mode';
     align-self: center;
     text-align: center;
     padding-top: 4svh;
-    font: italic 400 min(44svh, 40vw) / 1 var(--fell);
+    font: italic 400 min(30svh, 29vw) / 1 var(--fell);
     transition: opacity 0.3s;
   }
   /* once the water is there, the name is in it */
@@ -65,10 +68,63 @@ import { workPath } from '../lib/mode';
     text-shadow: 0 0 18px #060c0e, 0 0 6px #060c0e;
   }
   .hero__sinking {
-    font: italic 400 clamp(1.7rem, 1.3rem + 1.7vw, 2.7rem) / 1.1 var(--fell);
+    font: italic 400 var(--t-sub) / 1.15 var(--fell);
   }
   .hero__tag {
-    max-width: 30em;
+    max-width: 25em;
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the words come up once the drop has fallen, then never quite lie still */
+    .hero__sinking [style] {
+      display: inline-block;
+      animation: come-up 1.5s calc(1.7s + var(--i) * 0.16s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .hero__sinking [style] > span {
+      display: inline-block;
+      animation: bob 6.5s calc(var(--i) * -1.15s) ease-in-out infinite alternate;
+    }
+    .hero__tag,
+    .hero__acts {
+      animation: come-up 1.5s 2.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .hero__acts {
+      animation-delay: 3.2s;
+    }
+    /* and go under before they reach the name */
+    @supports (animation-timeline: view()) {
+      .hero {
+        view-timeline: --hero;
+      }
+      .hero__under:not(:focus-within) {
+        animation: go-under linear both;
+        --along: --hero;
+        animation-timeline: var(--along);
+        animation-range: exit 6% exit 36%;
+      }
+    }
+  }
+  @keyframes come-up {
+    from {
+      opacity: 0;
+      transform: translateY(1.1rem);
+      filter: blur(7px);
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(-0.05em) rotate(-0.7deg);
+    }
+    to {
+      transform: translateY(0.09em) rotate(0.9deg);
+    }
+  }
+  @keyframes go-under {
+    to {
+      opacity: 0;
+      transform: translateY(3rem) scale(0.94);
+      filter: blur(8px);
+    }
   }
   .hero__acts {
     display: flex;

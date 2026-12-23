@@ -27,8 +27,8 @@ const lie: Record<string, [number, number]> = {
             <li id={c.id} class="thing" data-thing style={`--w:${w}rem;--turn:${turn}deg;--late:${-i * 2.3}s`}>
               <div class="thing__art" aria-hidden="true">
                 <div class="thing__drift">
-                  <Image src={art(c.image)} alt="" widths={[280, 480, art(c.image).width]} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__dark" />
-                  <Image src={art(c.image)} alt="" widths={[280, 480, art(c.image).width]} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__lit" />
+                  <Image src={art(c.image)} alt="" widths={[360, 560, art(c.image).width]} quality={90} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__dark" />
+                  <Image src={art(c.image)} alt="" widths={[360, 560, art(c.image).width]} quality={90} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__lit" />
                 </div>
               </div>
               <div class="thing__text">
@@ -110,6 +110,8 @@ const lie: Record<string, [number, number]> = {
   }
   .thing {
     --lit: 1;
+    --from: -2rem;
+    --to: 0.25rem; /* on a phone the words are right underneath */
     display: grid;
     gap: 1.75rem;
   }
@@ -136,6 +138,8 @@ const lie: Record<string, [number, number]> = {
     transition: opacity 0.7s ease-out;
   }
   .thing__text {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: 0.75rem;
     justify-items: start;
@@ -150,6 +154,8 @@ const lie: Record<string, [number, number]> = {
       gap: 0;
     }
     .thing {
+      --from: -5rem;
+      --to: 5rem;
       grid-template-columns: var(--w) minmax(15rem, 25rem);
       align-items: center;
       gap: clamp(2.5rem, 5vw, 5rem);
@@ -188,7 +194,8 @@ const lie: Record<string, [number, number]> = {
     @supports (animation-timeline: view()) {
       .thing__art {
         animation: sinkpast linear both;
-        animation-timeline: view();
+        --along: view();
+        animation-timeline: var(--along);
       }
     }
   }
@@ -202,10 +209,10 @@ const lie: Record<string, [number, number]> = {
   }
   @keyframes sinkpast {
     from {
-      transform: translateY(-5rem) rotate(-7deg);
+      transform: translateY(var(--from)) rotate(-7deg);
     }
     to {
-      transform: translateY(5rem) rotate(7deg);
+      transform: translateY(var(--to)) rotate(7deg);
     }
   }
 </style>

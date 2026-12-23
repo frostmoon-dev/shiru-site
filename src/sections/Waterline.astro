@@ -57,7 +57,7 @@ const ch = homeChapters.waterline;
     gap: 1.5rem clamp(2rem, 6vw, 6rem);
   }
   .line__word {
-    font: italic 400 clamp(5rem, 24vw, 21rem) / 0.8 var(--fell);
+    font: italic 400 var(--t-name) / 0.8 var(--fell);
     letter-spacing: -0.03em;
     white-space: nowrap;
   }
@@ -107,7 +107,7 @@ const ch = homeChapters.waterline;
   }
   @media (min-width: 1000px) {
     .line__row {
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     }
     .day .line__word {
       order: 0;
@@ -118,10 +118,7 @@ const ch = homeChapters.waterline;
       padding-bottom: 3.5rem;
     }
     .dusk .line__text {
-      padding-top: 15rem;
-    }
-    .line__word {
-      font-size: clamp(9rem, 20vw, 20rem);
+      padding-top: 11rem;
     }
   }
 </style>

@@ -14,7 +14,7 @@ async function card(path, out, css) {
   if (path === '/') await page.locator('html.has-water').waitFor({ state: 'attached' });
   await page.waitForTimeout(2200);
   // chat apps skip a card that is too heavy, and film grain compresses badly
-  await sharp(await page.screenshot()).png({ palette: true, quality: 82, dither: 0.6 }).toFile(out);
+  await sharp(await page.screenshot()).png({ palette: true, quality: 100, dither: 0.8 }).toFile(out);
   await page.close();
 }
 await Promise.all([
