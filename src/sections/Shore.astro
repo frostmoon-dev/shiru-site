@@ -1,14 +1,12 @@
 ---
-import house from '../assets/water/building.webp?url';
-import roses from '../assets/water/roses.webp?url';
 import { hero, shore } from '../content/site';
 ---
 
 <section class="shore" aria-labelledby="shore-title">
-  <canvas class="shore__beach" data-shore data-word={hero.name} data-art={JSON.stringify({ roses, house })} aria-hidden="true"></canvas>
+  <canvas class="shore__beach" data-shore data-word={hero.name} aria-hidden="true"></canvas>
   <div class="wrap shore__words">
     <h1 id="shore-title" class="shore__title">{shore.title}</h1>
-    <p>{shore.lead}</p>
+    <p data-js>{shore.lead}</p>
   </div>
   <p class="shore__back"><a class="btn" href="/">{shore.back}</a></p>
 </section>
@@ -16,7 +14,7 @@ import { hero, shore } from '../content/site';
 <script>
   import { mountShore } from '../lib/shore';
   const canvas = document.querySelector<HTMLCanvasElement>('[data-shore]')!;
-  void mountShore(canvas, canvas.dataset.word!, JSON.parse(canvas.dataset.art!)).catch(() => {});
+  void mountShore(canvas, canvas.dataset.word!).catch(() => {});
 </script>
 
 <style>

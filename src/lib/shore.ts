@@ -4,7 +4,7 @@
  * Every pixel under the horizon is a point on the ground, (x, z) = (p.x, 1) / (p.y - horizon), so the
  * waves, the wet sand and the writing all live in the same metres. The writing is an ordinary 2D
  * canvas laid on the sand. Four waves make a tide: three small ones, then one that comes far enough
- * to take what is written there.
+ * to take what is written there. Everything in it is drawn here; there are no pictures to load.
  */
 import { compile, onMotionChange, prefersReducedMotion } from './env';
 
@@ -20,7 +20,7 @@ const FS = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
 uniform float uTime, uWave, uWash, uBack, uWet;
-uniform sampler2D uMarks, uRoses, uHouse;
+uniform sampler2D uMarks;
 out vec4 frag;
 const float HZ=${HORIZON.toFixed(3)}, EDGE=${EDGE.toFixed(2)};
 
@@ -29,10 +29,17 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
 float fall(float a,float b,float x){return 1.-smoothstep(a,b,x);}
-vec4 cut(sampler2D t,vec2 p,vec2 size,float turn,float blur){
-  float c=cos(turn),s=sin(turn);
-  vec2 q=mat2(c,-s,s,c)*p/size+.5,e=step(vec2(0),q)*step(q,vec2(1));
-  return textureLod(t,q,blur)*e.x*e.y;}
+// inside a shape whose edge is at 0, with an edge one pixel wide
+float solid(float d,float px){return clamp(.5-d/px,0.,1.);}
+// a lighthouse on its rock, one unit tall, standing on y=0; a little crooked by now
+float tower(vec2 q,float px){
+  float rock=q.y-.2*fall(.1,.52,abs(q.x+.05))*(.55+.75*noise(q.xx*vec2(9.,5.)+3.))+.012;
+  q.x-=q.y*.035;
+  float x=abs(q.x),d=max(x-mix(.078,.05,clamp(q.y/.78,0.,1.)),q.y-.78);
+  d=min(d,max(x-.085,abs(q.y-.785)-.014));
+  d=min(d,max(x-.043,abs(q.y-.85)-.055));
+  d=min(d,max(x-.055*(1.-(q.y-.9)/.09),abs(q.y-.945)-.045));
+  return max(solid(rock,px),solid(d,px));}
 // the lace the sea leaves: walls between bubbles, thick where there is much foam and torn where there is little
 float lace(vec2 p,float much){p+=.9*vec2(fbm(p*.8),fbm(p*.8+9.))+.18*vec2(noise(p*5.),noise(p*5.+9.));vec2 i=floor(p),f=fract(p);float a=9.,b=9.;
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(x,y);float d=length(o+vec2(hash(i+o),hash(i+o+4.7))-f);if(d<a){b=a;a=d;}else b=min(b,d);}
@@ -56,12 +63,19 @@ void main(){
   vec2 p=(uv-.5)*vec2(a,1);
   float dy=p.y-HZ,px=1./uRes.y,wide=min(1.,.35+a*.5);
   vec3 c;
-  vec2 hs=vec2(.17,.17*818./900.)*wide,ha=vec2(-.3*min(a,1.5),HZ-hs.y*.24);
+  float tall_=.132*wide;vec2 rock=vec2(-.31*min(a,1.5),HZ),lamp=rock+tall_*vec2(.03,-.85);
+  // its light goes round: sideways through the mist, then for a moment straight at you
+  float turn=uTime*.42,side=cos(turn),flash=pow(max(0.,sin(turn)),24.);
+  vec3 warm=vec3(1.,.83,.56);
   if(dy<0.){
     c=sky(p,-dy);
-    // a house that did not get out in time
-    vec4 h=cut(uHouse,p-ha,hs,-.09,max(0.,log2(900.*px/hs.x)));
-    c=mix(c,mix(vec3(.12,.155,.16),h.rgb/max(h.a,.01),.12)+vec3(.13)*smoothstep(-.05,0.,dy),h.a*.9);
+    float t=tower((p-rock)*vec2(1,-1)/tall_,px/tall_);
+    c=mix(c,vec3(.085,.11,.115)+vec3(.12,.12,.11)*smoothstep(-.03,0.,dy)+vec3(.05)*smoothstep(0.,.07,(p.x-rock.x)/tall_),t*.94);
+    vec2 v=p-lamp;
+    for(int i=0;i<2;i++){float k=i==0?side:-side,along=v.x*sign(k),w=.0035+along*.055;
+      if(along>0.)c+=warm*.34*exp(-pow(v.y/w,2.))*exp(-along*3.2/(.12+abs(k)))*smoothstep(0.,.35,abs(k))*(.6+.6*fbm(v*vec2(5.,14.)+uTime*.05));}
+    float l=length(v);
+    c+=warm*(.9*fall(.0,.011*wide,l)*(.35+flash)+exp(-l*46.)*(.16+.9*flash)+.2*exp(-l*7.)*flash);
   }else{
     float z=1./max(dy,.002),x=p.x*z;
     // the ground it stands on: sand
@@ -83,12 +97,15 @@ void main(){
     vec3 soaked=dry*vec3(.4,.43,.44);
     float shine=(.34+.52*fall(.05,.5,dy))*(.78+.35*lay)*(1.-.35*m);
     c=mix(dry,mix(soaked,up,shine),wet);
-    // red, let go of by the roses, drawn down to the sea
-    float stain=0.;
-    vec3 rp[3];rp[0]=vec3(-.46*min(a,1.7),.275,.2);rp[1]=vec3(.47*min(a,1.7),.17,.13);rp[2]=vec3(.33*min(a,1.5),.41,.24);
-    for(int i=0;i<3;i++){float rz=1./(rp[i].y-HZ),rx=rp[i].x*rz,d=z-rz;
-      stain+=fall(.0,.3+.1*max(d,0.),abs(x-rx+.12*sin(z*4.+float(i))*d))*smoothstep(-.12,.1,d)*fall(.2,1.5,d)*smoothstep(.25,.7,fbm(vec2(x*5.,z*2.)+float(i)*5.));}
-    c=mix(c,vec3(.2,.02,.03)+up*.1,min(stain,1.)*.6);
+    // petals, left at the tide line; the big wave takes them and brings others
+    float lot=floor((uTime/${EVERY.toFixed(1)}+.63)/4.);
+    for(int i=0;i<16;i++){float f=float(i);vec2 o=vec2(hash(vec2(f,lot+1.3)),hash(vec2(lot+4.1,f)));
+      vec2 at=vec2((o.x-.5)*a*2.3*(1.7+1.6*o.y),1.62+1.75*o.y*o.y),d=g-at;if(dot(d,d)>.02)continue;
+      float an=o.x*40.,big=.028+.022*hash(o*9.);mat2 m=mat2(cos(an),-sin(an),sin(an),cos(an));
+      vec2 k=m*(d+vec2(.0,-.016))/big;c*=1.-.5*fall(.7,1.25,length(k*vec2(1.5,1.)));
+      k=m*d/big;k.x+=.2*k.y*k.y;float e=length(k*vec2(1.55+.5*k.y,1.))-1.;
+      vec3 t=mix(vec3(.4,.03,.05),vec3(.17,.012,.022),smoothstep(-.7,.8,k.y))*(.75+.5*smoothstep(-.5,.6,k.x))+up*.07;
+      c=mix(c,t,solid(e,.12+z*px*z/big));}
     // the sheet of water that runs up, and slides back
     float in_=z-edge;
     if(in_>0.){
@@ -107,9 +124,19 @@ void main(){
       c*=1.-.3*fall(0.,.03,-in_);
     } else c*=1.-.3*fall(0.,.05,-in_);
     // the open sea, and what is on its way in, the farthest first
-    c=haze(c,z);
-    if(abs(p.x-ha.x)<hs.x*.6&&dy<hs.y){float w=(noise(vec2(p.x*30.,z*1.5+uTime*.6))-.5)*.014*(1.+dy*22.);
-      vec4 h=cut(uHouse,vec2(p.x-ha.x+w,-dy*1.05-ha.y+HZ),hs,-.09,3.);c=mix(c,vec3(.13,.17,.175),h.a*.5*fall(.02,hs.y*.8,dy));}
+    c=haze(c,z);float front=99.;
+    c+=warm*flash*.16*exp(-pow((p.x-lamp.x)/(.012+dy*.16),2.))*smoothstep(.42,.75,noise(vec2(p.x*40.,z*3.+uTime)))*fall(.05,.5,dy);
+    if(dy<tall_){float w=(noise(vec2(p.x*30.,z*1.5+uTime*.6))-.5)*.014*(1.+dy*22.);
+      c=mix(c,vec3(.1,.13,.135),tower(vec2(p.x-rock.x+w,dy*1.05)/tall_,px*4./tall_)*.6*fall(.01,tall_*.9,dy));}
+    // someone's letter, folded into a boat
+    float bz=6.6+.5*sin(uTime*.05);vec2 bp=vec2(.2*min(a,1.2)*sin(uTime*.028+.9)+.04,HZ+1./bz-.004+.0035*sin(uTime*1.1));
+    vec3 boat=vec3(0);float bm=0.;
+    {float bs=.042*wide,tip=.09*sin(uTime*.8);vec2 q=mat2(cos(tip),-sin(tip),sin(tip),cos(tip))*(p-bp)*vec2(1,-1)/bs;
+      if(max(abs(q.x),abs(q.y))<1.6){
+        float hull=max(max(-q.y,q.y-.42-.16*abs(q.x)),abs(q.x)-.52-q.y*.85),sail=max(-q.y+.2,abs(q.x)-.46*(1.-(q.y-.2)/.72));
+        bm=max(solid(hull,px*1.3/bs),solid(sail,px*1.3/bs));
+        boat=vec3(.72,.73,.67)*(hull<0.?.62+.2*smoothstep(-.6,.7,q.x):q.x>0.?1.:.7);
+        c=mix(c,vec3(.42,.45,.43),solid(max(abs(q.x)-.5-q.y*.3,abs(q.y+.32)-.32),.35)*.4*(.5+noise(vec2(q.x*2.,q.y*9.+uTime))));}}
     for(int i=0;i<${COMING};i++){
       float ph=(uWave+float(i))/${COMING}.,seed=float(i)-floor(uTime/${EVERY.toFixed(1)});
       float bend=noise(vec2(x*.22+seed*7.,1.))-.5,at=mix(20.,EDGE+.1,1.-pow(1.-ph,1.7))+bend*(2.6-1.9*ph);
@@ -126,19 +153,24 @@ void main(){
       float foam=max(broke*smoothstep(.25,.62,run+.45*t-.05),smoothstep(.84,1.,t+.12*curl)*smoothstep(.2,.5,ph)*.9);
       w=mix(w,vec3(.78,.82,.79)*(.62+.45*run),clamp(foam,0.,1.));
       float on=smoothstep(0.,.12,t)*fall(.96,1.02+.1*curl*broke,t)*smoothstep(.02,.012*at,tall*8.);
-      c=mix(c,haze(w,at),clamp(on,0.,1.));}
+      c=mix(c,haze(w,at),clamp(on,0.,1.));if(on>.5){front=at;if(at<bz)bm*=1.-on;}}
+    c=mix(c,haze(boat,bz),bm);
     // spray and sea-smoke along the horizon
     c=mix(c,sky(p,0.),fall(0.,.012,dy)*.6);
-    for(int i=0;i<3;i++){vec3 r=rp[i];float s=r.z*wide*1.3,turn=(i==0?.35:i==1?2.7:-.5);
-      // a wave that gets this far lifts them, and tugs
-      float rz=1./(r.y-HZ),lift=smoothstep(0.,.5,rz-edge);
-      vec2 d=p-r.xy-vec2(.006*sin(uTime*.9+float(i)),-.012)*lift;
-      if(max(abs(d.x),abs(d.y))>s)continue;
-      vec2 sz=vec2(s,s*502./900.*.82);
-      c*=1.-.6*cut(uRoses,d-vec2(-.004,.016),sz*1.03,turn,4.5).a;
-      vec4 k=cut(uRoses,d,sz,turn,max(0.,log2(900.*px/s)-.4));
-      vec3 ink=k.rgb/max(k.a,.01);float l=dot(ink,vec3(.3,.6,.1));
-      c=mix(c,mix(vec3(l),ink,.45)*vec3(.74,.77,.75)*(.24+.68*smoothstep(0.,.95,l)),k.a);}
+    // what is left of a breakwater, going out to sea
+    float z0=a<.8?3.25:2.15,row=.43*min(a,1.75)*z0;
+    for(int i=8;i>=0;i--){float f=float(i),pz=z0+f*(.34+.09*f),h1=hash(vec2(f,3.7)),high=(.13+.2*h1)*(1.-.035*f),bx=(row+.05*(h1-.5))/pz;
+      if(abs(p.x-bx)>.12/pz)continue;
+      float foot=1./pz,t=(foot-dy)*pz/high,x=(p.x-bx)*pz+t*high*.16*(h1-.45),w=.034*(1.+.25*noise(vec2(f,t*3.)))*(1.-.12*t);
+      if(front<pz-.05&&t<1.2)continue;
+      if(t<0.){c*=1.-.5*solid(abs(x)-w,.02)*fall(0.,1.3,-t);continue;}
+      float ragged=1.-.12*noise(vec2(x*70.+f*9.,f)),on=solid(max((abs(x)-w)/pz,(t-ragged)*high/pz),px*1.4);
+      vec3 wood=vec3(.075,.078,.074)*(.6+.8*noise(vec2(x*110.+f*7.,t*3.)));
+      wood+=vec3(.2,.2,.18)*smoothstep(-.1,-1.,x/w)*(.5+.5*noise(vec2(f,t*9.)))+up*.12*fall(.0,.4,t);
+      wood=mix(wood,vec3(.1,.13,.1),fall(.25,.55,t+.2*noise(vec2(x*60.,f)))*.5);
+      c=mix(c,haze(wood,pz),on);
+      if(pz>edge)c=mix(c,vec3(.68,.72,.69),fall(.0,.16,t)*on*.7*noise(vec2(x*80.,uTime*1.5+f)));}
+    c*=1.+.12*flash;
     // the light doesn't reach your feet
     c*=1.-.45*smoothstep(.25,.7,dy);
   }
@@ -146,35 +178,24 @@ void main(){
   c+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.026;
   frag=vec4(c,1);}`;
 
-type Art = { roses: string; house: string };
 const NAMES = ['uRes', 'uTime', 'uWave', 'uWash', 'uBack', 'uWet'] as const;
 
-export async function mountShore(canvas: HTMLCanvasElement, word: string, art: Art) {
+export async function mountShore(canvas: HTMLCanvasElement, word: string) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
   const prog = gl && compile(gl, VS, FS);
   if (!gl || !prog) return;
   gl.useProgram(prog);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const at = Object.fromEntries(NAMES.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof NAMES)[number], WebGLUniformLocation | null>;
-  const textures = ['uMarks', 'uRoses', 'uHouse'].map((n, i) => (gl.uniform1i(gl.getUniformLocation(prog, n), i), gl.createTexture()));
-  const put = (i: number, image: TexImageSource) => {
-    gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, textures[i]!);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  const put = (image: TexImageSource) => {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   };
-  await Promise.all([
-    ...[art.roses, art.house].map(async (src, i) => {
-      const im = new Image();
-      im.src = src;
-      await im.decode();
-      put(i + 1, im);
-    }),
-    document.fonts.load('italic 80px Fell'),
-  ]);
+  await document.fonts.load('italic 80px Fell');
 
   // The sand that can be written on, and the name waiting to be written on it.
   const layer = () => Object.assign(document.createElement('canvas'), { width: 2048, height: 1024 });
@@ -249,7 +270,7 @@ export async function mountShore(canvas: HTMLCanvasElement, word: string, art: A
   function paint() {
     if (!W || !H) return;
     if (changed && time - upload > (still ? -1 : 0.05)) {
-      put(0, sand);
+      put(sand);
       changed = false;
       upload = time;
     }
