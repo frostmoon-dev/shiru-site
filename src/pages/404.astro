@@ -1,55 +1,81 @@
 ---
-import Base from '../layouts/Base.astro';
-import { Image } from 'astro:assets';
-import { ahs } from '../content/photos';
+import StringLine from '../components/StringLine.astro';
+import Title from '../components/Title.astro';
 import { notFound } from '../content/site';
+import Base from '../layouts/Base.astro';
 ---
 
 <Base title={notFound.title} description={notFound.body} noindex>
-  <section class="section lost" data-tone="hotel" aria-labelledby="lost-title">
-    <div class="container lost__grid">
-      <header class="section-head">
-        <p class="kicker">{notFound.label}</p>
-        <h1 id="lost-title" class="display-2" data-effect="ghost-title">{notFound.title}</h1>
-        <p class="lead">{notFound.body}</p>
-        <p><a class="btn btn--solid" href="/">{notFound.back}</a></p>
-      </header>
-      <div class="lost__key" aria-hidden="true">
-        <Image src={ahs.hotelKey64} alt="" width={340} loading="eager" decoding="async" />
-      </div>
+  <section class="mist lost" data-ground="mist" aria-labelledby="lost-title">
+    <svg class="lost__strings" viewBox="0 0 700 1000" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+      {Array.from({ length: 11 }, (_, i) => i !== 6 && <path d={`M${40 + i * 60} 0V1000`} style={`stroke-width:${2.4 - i * 0.17}`} />)}
+      <path class="lost__end lost__end--top" d="M400 0C400 180 402 250 392 330c-12 96-92 96-86 30 5-50 66-46 62 4-3 34-38 32-36 8" />
+      <path class="lost__end lost__end--low" d="M400 1000C400 860 398 800 410 730c14-84 84-76 76-18-7 44-60 36-54-6 4-26 30-24 28-4" />
+    </svg>
+    <div class="wrap">
+      <Title as="h1" id="lost-title" text={notFound.title} harmonic={3} />
+      <p class="lead">{notFound.body}</p>
+      <p><a class="btn" href="/">{notFound.back}<StringLine /></a></p>
     </div>
   </section>
 </Base>
 
 <style>
   .lost {
-    min-height: 100svh;
+    position: relative;
     display: grid;
     align-items: center;
-    background: var(--bg);
-    color: var(--fg);
+    min-height: 100svh;
+    padding-block: 7rem;
+    overflow: clip;
   }
-  .lost__grid {
+  .lost .wrap {
+    position: relative;
     display: grid;
-    gap: var(--space-6);
+    gap: 2rem;
   }
-  .lost__grid::before {
-    grid-column: 1 / -1;
+  .lost :global(.title) {
+    max-width: 6em;
   }
-  .lost__key {
-    justify-self: center;
-    width: clamp(190px, 24vw, 310px);
+  .lost .lead {
+    max-width: 24em;
   }
-  .lost__key :global(img) {
-    width: 100%;
-    height: auto;
-    rotate: -8deg;
-    filter: drop-shadow(0 24px 36px rgb(0 0 0 / 0.72));
+  .lost__strings {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(46vw, 40rem);
+    height: 100%;
+    fill: none;
+    stroke: var(--ink);
+    opacity: 0.55;
   }
-  @media (min-width: 960px) {
-    .lost__grid {
-      grid-template-columns: 8fr 4fr;
-      align-items: center;
+  .lost__end {
+    stroke: var(--felt);
+    stroke-width: 1.8;
+    transform-box: fill-box;
+  }
+  .lost__end--top {
+    transform-origin: 80% 0;
+  }
+  .lost__end--low {
+    transform-origin: 10% 100%;
+  }
+  @media (max-width: 719px) {
+    .lost__strings {
+      opacity: 0.16;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lost__end {
+      animation: sway 4s var(--ring) both;
+    }
+    @keyframes sway {
+      from {
+        rotate: 14deg;
+      }
+      to {
+        rotate: 0deg;
+      }
     }
   }
 </style>

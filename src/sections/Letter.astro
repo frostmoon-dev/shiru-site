@@ -1,0 +1,359 @@
+---
+/** Contact, on both pages. Every letter typed plucks its own string. */
+import Icon from '../components/Icon.astro';
+import StringLine from '../components/StringLine.astro';
+import Title from '../components/Title.astro';
+import { homeChapters, letter, site, ui, work, workChapters, workContact } from '../content/site';
+
+interface Props {
+  variant?: 'home' | 'work';
+}
+const { variant = 'home' } = Astro.props;
+const isWork = variant === 'work';
+const ch = isWork ? workChapters.contact : homeChapters.letter;
+const { intro, links } = isWork ? workContact : letter;
+const email = isWork ? work.email : site.email;
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT?.trim() || '';
+const mode = endpoint ? 'endpoint' : 'mailto';
+const f = letter.fields;
+const copy = { sending: letter.sending, success: letter.success, successMailto: letter.successMailto, error: letter.error(email), email };
+---
+
+<section id={ch.id} class="chapter mist letter" data-ground="mist" data-chapter aria-labelledby="letter-title">
+  <canvas class="letter__strings" data-harp aria-hidden="true"></canvas>
+  <div class="wrap letter__wrap">
+    <div class="letter__main">
+      <Title id="letter-title" text={ch.title} harmonic={ch.harmonic} />
+      <p class="lead letter__lead">{intro}</p>
+
+      <form action={endpoint || `mailto:${email}`} method="post" enctype={mode === 'mailto' ? 'text/plain' : undefined} novalidate data-form data-mode={mode} data-copy={JSON.stringify(copy)}>
+        <div class="field">
+          <label for="f-name">{f.name.label}</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name" />
+          <p class="field__error" id="e-name" hidden><Icon name="warn" size={18} />{f.name.error}</p>
+        </div>
+        <div class="field">
+          <label for="f-email">{f.email.label}</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email" />
+          <p class="field__error" id="e-email" hidden><Icon name="warn" size={18} />{f.email.error}</p>
+        </div>
+        <div class="field">
+          <label for="f-message">{f.message.label}</label>
+          <textarea id="f-message" name="message" rows="6" required aria-describedby="e-message"></textarea>
+          <p class="field__error" id="e-message" hidden><Icon name="warn" size={18} />{f.message.error}</p>
+        </div>
+        <div class="field--trap" aria-hidden="true">
+          <label for="f-website">{f.honeypot}</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div>
+          <button class="btn letter__send" type="submit" data-submit aria-describedby={mode === 'mailto' ? 'submit-note' : undefined}>
+            <span>{letter.submit}</span>
+            <StringLine />
+          </button>
+          {mode === 'mailto' && <p class="letter__note" id="submit-note">{letter.submitMailtoNote}</p>}
+        </div>
+        <p class="letter__status" role="status" data-status></p>
+      </form>
+
+      <h3 class="sub letter__find">{letter.linksTitle}</h3>
+      <ul class="links">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} rel={l.href.startsWith('http') ? 'me noopener' : undefined} target={l.href.startsWith('http') ? '_blank' : undefined}>
+                <Icon name={l.icon} size={26} />
+                <span>
+                  <strong>{l.label}</strong>
+                  <span>{l.detail}</span>
+                </span>
+                {l.href.startsWith('http') && <span class="sr"> {ui.newTab}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { dpr, prefersReducedMotion, whileVisible } from '../lib/env';
+  import { degree, note } from '../lib/piano';
+
+  /* ---- twenty-six strings, one per letter ---- */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-harp]')!;
+  const g = canvas.getContext('2d')!;
+  const N = 26;
+  const strings = Array.from({ length: N }, () => ({ amp: 0, phase: 0, where: 0.5 }));
+  let visible = false, raf = 0, last = 0;
+
+  function draw(t: number) {
+    const dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    const w = canvas.clientWidth, h = canvas.clientHeight, k = dpr();
+    if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) {
+      canvas.width = Math.round(w * k);
+      canvas.height = Math.round(h * k);
+    }
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, w, h);
+    let busy = false;
+    strings.forEach((s, i) => {
+      const x = ((i + 0.5) / N) * w;
+      s.phase += dt * (30 + i);
+      s.amp *= Math.exp(-dt * (1.3 + i * 0.05));
+      if (s.amp < 0.004) s.amp = 0;
+      else busy = true;
+      const wide = (w / N) * 0.9 * s.amp, peak = s.where * h;
+      g.lineWidth = 1.9 - (i / N) * 1.2;
+      g.strokeStyle = s.amp > 0.05 ? '#93263b' : 'rgb(18 37 45 / .5)';
+      if (wide > 0.6) {
+        g.fillStyle = `rgb(147 38 59 / ${0.1 + 0.14 * s.amp})`;
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.quadraticCurveTo(x - wide * 2, peak, x, h);
+        g.quadraticCurveTo(x + wide * 2, peak, x, 0);
+        g.fill();
+      }
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.quadraticCurveTo(x + Math.sin(s.phase) * wide * 2, peak, x, h);
+      g.stroke();
+    });
+    raf = visible && busy ? requestAnimationFrame(draw) : 0;
+  }
+  const wake = () => {
+    if (raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(draw);
+  };
+  function pluck(i: number, power = 1, where = 0.3 + Math.random() * 0.4) {
+    const s = strings[i];
+    if (!s) return;
+    note(degree(i + 2), 0.28 + power * 0.22, 0, (i / N) * 2 - 1);
+    if (prefersReducedMotion()) return;
+    Object.assign(s, { amp: power, phase: 1.2, where });
+    wake();
+  }
+  new ResizeObserver(wake).observe(canvas);
+  whileVisible(canvas, (v) => {
+    visible = v;
+    if (v) wake();
+  });
+  let px = -1;
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * N;
+    if (px >= 0 && Math.floor(x + 0.5) !== Math.floor(px + 0.5)) pluck(Math.floor(Math.max(x, px) - 0.5), 0.7, (e.clientY - r.top) / r.height);
+    px = x;
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    pluck(Math.floor(((e.clientX - r.left) / r.width) * N), 1, (e.clientY - r.top) / r.height);
+  });
+  canvas.addEventListener('pointerleave', () => (px = -1));
+
+  /* ---- the form ---- */
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const copy = JSON.parse(form.dataset.copy!) as Record<'sending' | 'success' | 'successMailto' | 'error' | 'email', string>;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const fields = {
+    name: form.querySelector<HTMLInputElement>('#f-name')!,
+    email: form.querySelector<HTMLInputElement>('#f-email')!,
+    message: form.querySelector<HTMLTextAreaElement>('#f-message')!,
+  };
+  type Key = keyof typeof fields;
+  const names = Object.keys(fields) as Key[];
+  let attempted = false, busy = false;
+
+  form.addEventListener('input', (e) => {
+    const ch = ((e as InputEvent).data ?? '').slice(-1).normalize('NFD').toLowerCase().charCodeAt(0);
+    if (ch >= 97 && ch < 123) pluck(ch - 97);
+  });
+
+  const valid: Record<Key, () => boolean> = {
+    name: () => !!fields.name.value.trim(),
+    email: () => EMAIL.test(fields.email.value.trim()),
+    message: () => !!fields.message.value.trim(),
+  };
+  function check(focus: boolean) {
+    const bad = names.filter((n) => !valid[n]());
+    for (const n of names) {
+      fields[n].setAttribute('aria-invalid', String(bad.includes(n)));
+      document.getElementById(`e-${n}`)!.hidden = !bad.includes(n);
+    }
+    if (focus && bad[0]) fields[bad[0]].focus();
+    return !bad.length;
+  }
+  // Re-check while typing, never on blur: an error that vanishes on blur moves the button out from
+  // under the very click that caused it.
+  names.forEach((n) => fields[n].addEventListener('input', () => attempted && check(false)));
+
+  const say = (kind: string, text: string) => {
+    status.dataset.kind = kind;
+    status.textContent = text;
+  };
+  const setBusy = (b: boolean) => {
+    busy = b;
+    submit.disabled = b;
+    names.forEach((n) => (fields[n].readOnly = b));
+  };
+  const chord = () => [1, 5, 8, 10, 12, 15, 19, 22].forEach((i, k) => setTimeout(() => pluck(i, 0.9), k * 70));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    attempted = true;
+    if (!check(true)) return;
+    if (form.querySelector<HTMLInputElement>('#f-website')!.value) {
+      say('success', copy.success); // a bot filled the trap: send nothing
+      form.reset();
+      return;
+    }
+    const data = Object.fromEntries(names.map((n) => [n, fields[n].value.trim()])) as Record<Key, string>;
+    if (form.dataset.mode === 'mailto') {
+      setBusy(true);
+      location.href = `mailto:${copy.email}?subject=${encodeURIComponent(`A letter from ${data.name}`)}&body=${encodeURIComponent(`${data.message}\n\n${data.name} (${data.email})`)}`;
+      say('success', copy.successMailto);
+      chord();
+      setTimeout(() => setBusy(false), 2500);
+      return;
+    }
+    setBusy(true);
+    say('sending', copy.sending);
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      say('success', copy.success);
+      chord();
+      form.reset();
+      attempted = false;
+    } catch {
+      say('error', copy.error);
+    } finally {
+      setBusy(false);
+    }
+  });
+</script>
+
+<style>
+  .letter {
+    padding-top: 0;
+    overflow: clip;
+  }
+  .letter__strings {
+    width: 100%;
+    height: 11rem;
+    touch-action: pan-y;
+  }
+  .letter__main {
+    padding-top: 4rem;
+  }
+  .letter__lead {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  form {
+    display: grid;
+    gap: 1.75rem;
+    max-width: 40rem;
+    margin-top: 3rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .field label {
+    font-weight: 600;
+  }
+  .field :is(input, textarea) {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--mist-raised);
+    border: 1px solid #5d747c;
+    font-size: max(1rem, 16px);
+  }
+  .field textarea {
+    resize: vertical;
+    line-height: 1.55;
+  }
+  .field :is(input, textarea):focus-visible {
+    outline-offset: 0;
+    border-color: var(--felt);
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--felt);
+  }
+  .field__error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--felt);
+    font-weight: 500;
+  }
+  .field--trap {
+    position: absolute;
+    left: -9999px;
+  }
+  .letter__send {
+    font-size: var(--t-lead);
+  }
+  .letter__note {
+    margin-top: 0.6rem;
+    color: var(--soft);
+    font-size: var(--t-small);
+  }
+  .letter__status:empty {
+    display: none;
+  }
+  .letter__status {
+    font-weight: 600;
+  }
+  .letter__status[data-kind='error'] {
+    color: var(--felt);
+  }
+  .letter__find {
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.5rem 2.5rem;
+    max-width: 46rem;
+    margin-top: 1rem;
+  }
+  .links a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4rem;
+    text-decoration: none;
+  }
+  .links a > span {
+    display: grid;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .links a:hover strong {
+    color: var(--felt);
+  }
+  @media (min-width: 1000px) {
+    .letter__strings {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 36vw;
+      height: 100%;
+    }
+    .letter__main {
+      width: 56%;
+      padding-top: var(--chapter);
+    }
+  }
+</style>

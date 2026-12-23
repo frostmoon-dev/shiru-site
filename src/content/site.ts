@@ -13,9 +13,9 @@ export const site = {
   locale: 'en',
   title: 'Teha · ERP by day, words by night',
   description:
-    'Teha: an ERP developer by day who wanders into peculiar projects by night. Cats, iced coffee, characters and the occasional moth. Case No. 0: subject unknown.',
+    'Teha: an ERP developer by day who wanders into peculiar projects by night. A site you can play: every string on it sounds.',
   ogImage: '/og.png',
-  ogImageAlt: 'The name TEHA in cocoa lettering on parchment, under the line Case No. 0, Subject: unknown.',
+  ogImageAlt: 'The name Teha, spelled out by vibrating piano strings above a dark river.',
 } as const;
 
 /**
@@ -30,125 +30,81 @@ export const work = {
   description:
     'Nurfatihah Muhammad: Microsoft Dynamics 365 Finance & Operations developer in Malaysia. X++, SSRS reports and extensions. Résumé, employment history and contact.',
   ogImage: '/og-work.png',
-  ogImageAlt: 'Nurfatihah Muhammad, Dynamics 365 Finance & Operations developer, in cocoa lettering on parchment.',
-  kicker: 'Anthology dossier · Profession',
-  /** The big name at the top of the work page. */
-  heading: 'Nurfatihah',
+  ogImageAlt: 'The name Nurfatihah, spelled out by vibrating piano strings on a pale ground.',
   lead: 'Microsoft Dynamics 365 Finance & Operations developer. X++, SSRS reports and extensions; requirements in, working solutions out.',
   linkedinLabel: 'LinkedIn',
   emailLabel: 'Email',
-  /** On the personal site's hero and About: the way into the work page. */
-  cta: 'Open the dossier',
+  /** On the personal site: the way into the work page. */
+  cta: 'See my work',
 } as const;
 
-export type ChapterId = 'rabbit-hole' | 'curiosities' | 'tea' | 'record' | 'stack' | 'history' | 'grimoire' | 'contact';
-export type Chapter = { id: ChapterId; numeral: string; label: string; title: string };
+/**
+ * The page is one string, and each chapter is a harmonic of it: the first divides it once, the
+ * second twice, and so on. `harmonic` decides which letters of a title are heavy (where the string
+ * swings) and which are thin (where it is still).
+ */
+export type Chapter = { id: string; nav: string; title: string; harmonic: number };
 
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const numbered = (list: Omit<Chapter, 'numeral'>[]): Chapter[] => list.map((c, i) => ({ ...c, numeral: NUMERALS[i]! }));
+export const homeChapters = {
+  hands: { id: 'hands', nav: 'About', title: 'Left hand, right hand', harmonic: 2 },
+  figures: { id: 'figures', nav: 'Nine notes', title: 'Nine notes in sand', harmonic: 3 },
+  letter: { id: 'letter', nav: 'Write', title: 'Sympathetic strings', harmonic: 4 },
+} satisfies Record<string, Chapter>;
 
-/** Chapters of the personal anthology: each chapter channels an AHS season. */
-export const homeChapters: Chapter[] = [
-  { id: 'rabbit-hole', numeral: 'II', label: 'Season II · Asylum', title: 'Ward notes' },
-  { id: 'curiosities', numeral: 'III', label: 'Season III · Coven', title: 'The seven wonders' },
-  { id: 'tea', numeral: 'V', label: 'Season V · Hotel', title: 'Check in after midnight' },
-];
-
-/** Chapters of the work dossier. */
-export const workChapters: Chapter[] = numbered([
-  { id: 'record', label: 'Exhibit I · Résumé', title: 'On the record' },
-  { id: 'stack', label: 'Exhibit II · Instruments', title: 'The tool cabinet' },
-  { id: 'history', label: 'Exhibit III · Chronology', title: 'The paper trail' },
-  { id: 'grimoire', label: 'Exhibit IV · Anthology', title: 'The grimoire' },
-  { id: 'contact', label: 'Room 64 · Front desk', title: 'Leave a message' },
-]);
-
-/** Every chapter, for lookups by id. */
-export const chapters: Chapter[] = [...homeChapters, ...workChapters];
+export const workChapters = {
+  record: { id: 'record', nav: 'Résumé', title: 'On the record', harmonic: 2 },
+  stack: { id: 'stack', nav: 'Tools', title: 'The full range', harmonic: 3 },
+  history: { id: 'history', nav: 'Experience', title: 'The long score', harmonic: 4 },
+  contact: { id: 'contact', nav: 'Contact', title: 'Leave a message', harmonic: 5 },
+} satisfies Record<string, Chapter>;
 
 export const ui = {
-  skip: 'Skip to the story',
-  navLabel: 'Seasons',
-  menuOpen: 'Open the anthology index.',
-  menuClose: 'Close the index',
-  menuTitle: 'Anthology index',
-  /** Kicker above each section title. */
-  caseNo: (_numeral: string, label: string) => label,
+  skip: 'Skip to the content',
+  navLabel: 'Chapters',
+  menu: 'Menu',
   soundOn: 'Sound on',
   soundOff: 'Sound off',
-  soundLabel: 'Score',
-  close: 'Close',
-  backToStory: 'Back to the anthology',
-  loading: 'Developing the negative…',
-  noWebgl: 'This volume won’t open here. The chapters still read fine.',
-};
-
-/**
- * Quiet marginalia whispered in the edges of each season.
- */
-export const haunt = {
-  notes: {
-    hero: 'you can never really leave this house.',
-    about: 'the records say she checked herself in.',
-    hobbies: 'one of these is still warm.',
-    tea: 'room 64 is never empty.',
-    footer: 'every season ends where it began.',
-  },
-  release: '',
-  recall: '',
-  freed: '',
-  /** The browser tab's title while the visitor is looking at another tab. */
-  awayTitle: 'Normal people scare me…',
-};
-
-export const intro = {
-  skip: 'Skip title sequence',
-  label: 'Normal people scare me.',
-  frames: [
-    { src: 'intro-1', alt: '' },
-    { src: 'intro-2', alt: '' },
-    { src: 'intro-3', alt: '' },
-    { src: 'intro-4', alt: '' },
-    { src: 'intro-5', alt: '' },
-  ],
+  backHome: 'Back to Teha',
+  newTab: '(opens in a new tab)',
 };
 
 export const hero = {
   name: 'Teha',
-  kicker: 'Season I · Murder House',
-  /** Typed out one line at a time. */
-  lines: ['A dreamer.', 'An overthinker.', 'A creator.'],
-  /** Highlighted phrase. */
-  tagline: { before: 'I make a living out of things that make sense. The rest ', glitch: 'keeps me awake', after: '.' },
-  /** Label above the brass skeleton key dock on the hero. */
-  navigate: 'Index.',
+  lines: 'A dreamer. An overthinker. A creator.',
+  tagline: 'I make a living out of things that make sense. The rest keeps me awake.',
+  listen: 'Turn the sound on',
+  listening: 'Now run across the strings',
 };
 
 export const about = {
-  title: 'Ward notes',
   /** Lead under the title. */
-  card: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
-  sweet: 'Archival corridor plate. Note the single chair left at the end of the hall.',
-  sweetAlt: 'Archival 1964 black-and-white photograph of an empty brick sanitarium arched corridor.',
-  body: [
-    'By day, I’m an ERP developer. I spend my time shaping business logic, extending existing systems, and bringing new functionality into existence. I have a particular fondness for starting with a requirement, following its logic, and turning an idea into something tangible. There’s a certain pleasure in creating order where there was once only possibility.',
-    'By night, I tend to wander a little further into my own imagination. I have a habit of collecting interests, entertaining peculiar ideas, and turning passing thoughts into projects. Some become websites, some become experiments, and others remain little fragments of something I haven’t quite figured out yet. I enjoy the process of bringing an idea into existence, even if I occasionally leave a trail of unfinished things behind me.',
-  ],
+  lead: 'I build and fix systems to keep everything in balance. Some things, however, refuse to be fixed. Perhaps that is the difference between the sentient and the lifeless.',
+  howTo: 'Play one hand, then the other, then both. The left hand keeps to its pattern. The right never plays the same thing twice.',
+  left: {
+    title: 'By day, the left',
+    play: 'Play the left hand',
+    stop: 'Rest the left hand',
+    body: 'By day, I’m an ERP developer. I spend my time shaping business logic, extending existing systems, and bringing new functionality into existence. I have a particular fondness for starting with a requirement, following its logic, and turning an idea into something tangible. There’s a certain pleasure in creating order where there was once only possibility.',
+  },
+  right: {
+    title: 'By night, the right',
+    play: 'Play the right hand',
+    stop: 'Rest the right hand',
+    body: 'By night, I tend to wander a little further into my own imagination. I have a habit of collecting interests, entertaining peculiar ideas, and turning passing thoughts into projects. Some become websites, some become experiments, and others remain little fragments of something I haven’t quite figured out yet. I enjoy the process of bringing an idea into existence, even if I occasionally leave a trail of unfinished things behind me.',
+  },
   facts: [
     { term: 'Hours', detail: 'Late nights, quiet rooms' },
     { term: 'Lives in', detail: 'Malaysia' },
     { term: 'Curiosities', detail: 'An unreasonable number' },
-    { term: 'By day', detail: 'ERP developer · open the dossier', href: '/work/' },
+    { term: 'By day', detail: 'ERP developer', href: '/work/' },
   ] as { term: string; detail: string; href?: string }[],
-  warning: 'Careful. Looks can deceive.',
 };
 
 /**
- * Chapter II: the résumé. Roles and dates follow LinkedIn (newer than the PDF); the PDF is
+ * The résumé. Roles and dates follow LinkedIn (newer than the PDF); the PDF is
  * public/media/Nurfatihah-Muhammad-CV.pdf.
  */
 export const record = {
-  title: 'On the record',
   lead: 'A Microsoft Dynamics 365 Finance & Operations and Business Central technical developer with over four years of experience. X++, SSRS reports and extensions; requirements in, working solutions out.',
   facts: [
     { term: 'Now', detail: 'D365 F&O Associate Developer, LOGISTEED Solutions Asia-Pacific Sdn. Bhd. (Feb 2026 – present)' },
@@ -179,135 +135,99 @@ export const record = {
   download: 'Download the résumé',
   view: 'Or read it in the browser',
   previewAlt: 'The first page of the résumé: Nurfatihah Muhammad, professional summary, skills, experience and education.',
-  more: 'The long version is in the grimoire',
 };
 
 export type Curiosity = {
   id: string;
-  numeral: string;
   title: string;
-  /** A small line drawing on the card's face (see Curiosities.astro), used when there's no cut-out. */
-  glyph: 'cat' | 'cup' | 'moon' | 'mask' | 'quill' | 'tongues' | 'key' | 'music' | 'rose';
-  /** One of Teha's cut-outs for the card's face (src/content/photos.ts → cutouts). */
-  image?: 'mirror' | 'openBook' | 'witchHat' | 'mapHeart' | 'building' | 'cassette' | 'driedRose' | 'cat' | 'icedCoffee';
-  /** Playing-card suit for the corners. */
-  suit: '♥' | '♠' | '♦' | '♣';
+  /** The sand drawing in public/media/sand (made from Teha's own cut-outs by scripts/art/make_art.py). */
+  sand: string;
   body: string;
   items?: string[];
   links?: { label: string; href: string }[];
-  /** The music card can switch the site's music on and off. */
+  /** Carries the button for Teha's own track. */
   playsMusic?: boolean;
 };
 
-/** Chapter II of the personal page: hobbies, as a tarot deck. Everything here is from Teha. */
+/** Hobbies, one per white key. Everything here is from Teha. */
 export const curiosities = {
-  title: 'The seven wonders',
-  lead: 'What I keep when nobody is paying me to: pressed, catalogued, slightly haunted. Turn a card.',
-  turn: 'Turn the card',
-  turnBack: 'Turn it back',
+  lead: 'Scatter sand on a metal plate and make it sing: the sand runs to wherever the plate holds still, and every note draws its own figure. These are the nine things I keep when nobody is paying me to. Each one gets a note.',
+  keys: 'Play a note',
   play: 'Play the tea party',
   pause: 'Stop the music',
   cards: [
     {
       id: 'cats',
-      suit: '♥',
-      image: 'cat',
-      numeral: 'I',
+      sand: 'cat',
       title: 'Cats',
-      glyph: 'cat',
       body: 'Cats, always. The best colleagues: quiet, warm, and they never ask for a status update.',
     },
     {
       id: 'coffee',
-      suit: '♠',
-      image: 'icedCoffee',
-      numeral: 'II',
+      sand: 'coffee',
       title: 'Iced coffee',
-      glyph: 'cup',
       body: 'The official fuel. Always iced, at any hour, in any weather.',
     },
     {
       id: 'worlds',
-      suit: '♦',
-      image: 'mirror',
-      numeral: 'III',
+      sand: 'mirror',
       title: 'Worlds I play in',
-      glyph: 'moon',
       body: 'Where my evenings go, and where half my characters come from.',
       items: ['Fate/Grand Order', 'Genshin Impact', 'Honkai: Star Rail', 'Wuthering Waves'],
     },
     {
       id: 'characters',
-      suit: '♣',
-      image: 'openBook',
-      numeral: 'IV',
+      sand: 'book',
       title: 'Characters & AUs',
-      glyph: 'quill',
       body: 'Taking someone I love and asking who they’d be somewhere else. Half my side projects exist so they have somewhere to talk.',
     },
     {
       id: 'cosplay',
-      suit: '♥',
-      image: 'witchHat',
-      numeral: 'V',
+      sand: 'hat',
       title: 'Cosplay',
-      glyph: 'mask',
       body: 'I buy my cosplays rather than sew them. The craft I care about is choosing who to be for a day.',
     },
     {
       id: 'translation',
-      suit: '♠',
-      image: 'mapHeart',
-      numeral: 'VI',
+      sand: 'heart',
       title: 'Between two tongues',
-      glyph: 'tongues',
       body: 'I translate between English and Malay. Some words have no twin on the other side; you learn to walk around them politely.',
     },
     {
       id: 'building',
-      suit: '♦',
-      image: 'building',
-      numeral: 'VII',
+      sand: 'building',
       title: 'Things I build for fun',
-      glyph: 'key',
       body: 'Chat apps where my characters can answer back, a messenger for two, a tracker that judges my spending, and over a hundred VS Code colour themes.',
       links: [{ label: 'All of it on GitHub', href: 'https://github.com/frostmoon-dev' }],
     },
     {
       id: 'music',
-      suit: '♣',
-      image: 'cassette',
-      numeral: 'VIII',
+      sand: 'cassette',
       title: 'Dark lullabies',
-      glyph: 'music',
       body: 'Music boxes, ticking clocks and things that sound slightly wrong. The tea party playing on this site is my own, made with Suno.',
       playsMusic: true,
     },
     {
       id: 'aesthetic',
-      suit: '♥',
-      image: 'driedRose',
-      numeral: 'IX',
+      sand: 'rose',
       title: 'The aesthetic',
-      glyph: 'rose',
-      body: 'American Horror Story, Alice in Wonderland and a little Violet Harmon. You may have noticed.',
+      body: 'American Horror Story, Alice in Wonderland and a little Violet Harmon. Lately, Agnes Obel. You may have noticed.',
     },
   ] satisfies Curiosity[],
 };
 
 /**
- * The work page's tech stack, shelf by shelf. From Teha's earlier portfolio
- * (frostmoon-dev/my-portfolio, content/skills.ts): no bars, no percentages, just what's on each shelf.
+ * The work page's tech stack, from the lowest strings to the highest. From Teha's earlier portfolio
+ * (frostmoon-dev/my-portfolio, content/skills.ts): no bars, no percentages, just what's in each register.
  */
 export const techStack = {
-  title: 'The tool cabinet',
-  lead: 'What I reach for, shelf by shelf. The top two pay the bills; the rest is how I build everything else.',
-  shelves: [
-    { mark: 'A', name: 'Enterprise applications', note: 'Where the day job lives.', items: ['Dynamics 365 Finance & Operations', 'Business Central (AL)', 'SSRS', 'Data entities', 'Workflow'] },
-    { mark: 'B', name: 'Core development', note: 'The languages I think in.', items: ['X++', 'TypeScript', 'JavaScript', 'SQL Server'] },
-    { mark: 'C', name: 'Frontend', note: 'Web apps, built properly.', items: ['Next.js', 'React', 'Tailwind CSS', 'PWA', 'Supabase', 'Prisma', 'PostgreSQL'] },
-    { mark: 'D', name: 'Motion & interface', note: 'Motion, colour and rooms like this one.', items: ['GSAP', 'Framer Motion', 'Three.js / React Three Fiber', 'UI / UX'] },
-    { mark: 'E', name: 'Tools & workflow', note: 'What keeps the work honest.', items: ['Git & GitHub', 'Vitest', 'Playwright', 'Figma', 'Canva'] },
+  lead: 'From the heaviest strings to the lightest. The two lowest registers pay the bills; the rest is how I build everything else.',
+  registers: [
+    { name: 'Enterprise applications', note: 'Where the day job lives.', items: ['Dynamics 365 Finance & Operations', 'Business Central (AL)', 'SSRS', 'Data entities', 'Workflow'] },
+    { name: 'Core development', note: 'The languages I think in.', items: ['X++', 'TypeScript', 'JavaScript', 'SQL Server'] },
+    { name: 'Frontend', note: 'Web apps, built properly.', items: ['Next.js', 'React', 'Tailwind CSS', 'PWA', 'Supabase', 'Prisma', 'PostgreSQL'] },
+    { name: 'Motion & interface', note: 'Motion, colour and places like this one.', items: ['GSAP', 'Framer Motion', 'Three.js / React Three Fiber', 'UI / UX'] },
+    { name: 'Tools & workflow', note: 'What keeps the work honest.', items: ['Git & GitHub', 'Vitest', 'Playwright', 'Figma', 'Canva'] },
   ],
 };
 
@@ -331,18 +251,16 @@ export type Job = {
 };
 
 /**
- * Chapter III: employment history, oldest first. Roles, dates and places follow LinkedIn;
+ * Employment history, oldest first. Roles, dates and places follow LinkedIn;
  * the details follow LinkedIn and the CV. Durations are worked out from the dates at build time.
  */
 export const history = {
-  title: 'The paper trail',
-  lead: 'Every job, in the order it happened. Follow the thread; open any file for the details.',
-  hint: 'Each card opens.',
-  open: 'Open the file',
-  close: 'Close the file',
+  lead: 'Every note held for as long as it lasted. Pick any line to read that movement; the jobs are written out in full below.',
+  jobsTitle: 'The jobs, in full',
+  open: 'Details',
   present: 'present',
   now: 'Now',
-  projectsLabel: 'Cases worked',
+  projectsLabel: 'Client projects',
   skillsLabel: 'Tools',
   jobs: [
     {
@@ -423,34 +341,33 @@ export const history = {
   ] satisfies Job[],
 };
 
-export type GrimoireEntry = {
+export type Movement = {
   slug: string;
-  numeral: string;
   title: string;
   /** Shown as written, e.g. "2022 – present". */
   when: string;
   /** Machine-readable start (for <time datetime>), when known. */
   date?: string;
+  /**
+   * Where the note sits on the score, as [start, end] in "YYYY-MM". No end: still sounding.
+   * `loose` marks a span whose exact dates aren't on the record, so it is drawn dashed.
+   */
+  span: [string, string?];
+  loose?: boolean;
   excerpt: string;
   body: string[];
 };
 
-export const grimoire = {
-  title: 'The grimoire',
-  intro: 'Where I have worked, what I built there, and what it taught me. Bound in something that might be leather.',
-  open: 'Open the grimoire',
-  close: 'Close the grimoire',
-  prev: 'Previous page',
-  next: 'Next page',
-  hint: 'Use ← → to turn the pages',
-  binding: 'Binding the pages…',
-  readEntry: 'Read this chapter',
-  pageOf: (a: number, b: number) => `Pages ${a} of ${b}`,
-  /** The career, in the order it happened. Each becomes /grimoire/<slug>. Facts come from the CV and LinkedIn. */
+/** The career, in the order it happened. Each becomes /movements/<slug>/. Facts come from the CV and LinkedIn. */
+export const movements = {
+  back: 'Back to the score',
+  previous: 'Previous',
+  next: 'Next',
   entries: [
     {
       slug: 'the-engineering-years',
-      numeral: 'I',
+      span: ['2016-01', '2020-12'],
+      loose: true,
       title: 'The engineering years',
       when: '2016 – 2020',
       date: '2016',
@@ -462,7 +379,7 @@ export const grimoire = {
     },
     {
       slug: 'the-apprenticeship',
-      numeral: 'II',
+      span: ['2019-10', '2019-10'],
       title: 'The apprenticeship',
       when: 'October 2019',
       date: '2019-10',
@@ -474,7 +391,7 @@ export const grimoire = {
     },
     {
       slug: 'the-junior-consultant',
-      numeral: 'III',
+      span: ['2022-02', '2023-02'],
       title: 'The junior consultant',
       when: 'Feb 2022 – Feb 2023',
       date: '2022-02',
@@ -486,7 +403,7 @@ export const grimoire = {
     },
     {
       slug: 'the-developer',
-      numeral: 'IV',
+      span: ['2023-02', '2026-04'],
       title: 'The developer',
       when: 'Feb 2023 – Apr 2026',
       date: '2023-02',
@@ -498,7 +415,7 @@ export const grimoire = {
     },
     {
       slug: 'the-certificate',
-      numeral: 'V',
+      span: ['2023-06', '2023-06'],
       title: 'The certificate',
       when: 'June 2023',
       date: '2023-06',
@@ -507,7 +424,8 @@ export const grimoire = {
     },
     {
       slug: 'the-migration',
-      numeral: 'VI',
+      span: ['2023-02', '2024-12'],
+      loose: true,
       title: 'The migration',
       when: '2023 – 2024',
       date: '2023',
@@ -519,7 +437,8 @@ export const grimoire = {
     },
     {
       slug: 'the-expansion',
-      numeral: 'VII',
+      span: ['2024-01', '2026-04'],
+      loose: true,
       title: 'The expansion',
       when: 'From 2024',
       date: '2024',
@@ -531,7 +450,8 @@ export const grimoire = {
     },
     {
       slug: 'business-central',
-      numeral: 'VIII',
+      span: ['2023-02', '2026-04'],
+      loose: true,
       title: 'Business Central',
       when: 'At COMM-iT',
       excerpt: 'JG Containers: a new system, new training, custom reports.',
@@ -542,7 +462,7 @@ export const grimoire = {
     },
     {
       slug: 'the-next-door',
-      numeral: 'IX',
+      span: ['2026-02'],
       title: 'The next door',
       when: 'Feb 2026 – present',
       date: '2026-02',
@@ -552,30 +472,27 @@ export const grimoire = {
         'X++ and SQL Server Reporting Services: the same craft, a new house.',
       ],
     },
-  ] satisfies GrimoireEntry[],
+  ] satisfies Movement[],
 };
 
-export const tea = {
-  title: 'Check in after midnight',
-  intro: 'Room 64 is open. Leave a note with the night clerk.',
-  sealHint: 'Turn the Room 64 key',
-  sealLabel: 'Turn the Room 64 key to open the front-desk dispatch',
-  closeEnvelope: 'Fold the letter away',
-  formTitle: 'Leave a dispatch',
+export type ContactLink = { label: string; icon: 'mail' | 'linkedin' | 'github' | 'instagram'; href: string; detail: string };
+
+export const letter = {
+  intro: 'Sing near an open piano and the strings that share your note will answer, untouched. Write to me. Every letter you type finds its string.',
   fields: {
     name: { label: 'Your name', error: 'I need something to call you.' },
     email: { label: 'Your email', error: 'That address won’t reach you. Check it?' },
     message: { label: 'Your letter', error: 'The page is blank. Write something, even a line.' },
     honeypot: 'Leave this empty',
   },
-  submit: 'Leave at the desk',
-  submitMailto: 'Leave at the desk',
+  submit: 'Send the letter',
   /** Shown under the button when the form falls back to the visitor's mail app. */
-  submitMailtoNote: 'Opens your mail app with the dispatch ready.',
-  sending: 'Sending to the front desk…',
-  success: 'Logged at the front desk. Expect a reply by morning.',
-  successMailto: 'Your mail app should be open with the dispatch ready. Press send there and it will reach the desk.',
-  error: (email: string) => `The dispatch went missing. Try again, or email me directly at ${email}.`,
+  submitMailtoNote: 'Opens your mail app with the letter ready.',
+  sending: 'Sending…',
+  success: 'It arrived. I’ll write back.',
+  successMailto: 'Your mail app should be open with the letter ready. Press send there and it will reach me.',
+  error: (email: string) => `The letter didn’t go through. Try again, or email me directly at ${email}.`,
+  linksTitle: 'Or find me here',
   /** The personal contact list. */
   links: [
     { label: 'Email', icon: 'mail', href: 'mailto:shirubawing@gmail.com', detail: 'shirubawing@gmail.com' },
@@ -585,11 +502,8 @@ export const tea = {
   ] as ContactLink[],
 };
 
-export type ContactLink = { label: string; icon: 'mail' | 'linkedin' | 'github' | 'link' | 'instagram' | 'x' | 'tiktok'; href: string; detail: string };
-
-/** The work page's contact chapter: the same envelope, professional addresses only. */
+/** The work page's contact chapter: the same form, professional addresses only. */
 export const workContact = {
-  title: 'Leave a message',
   intro: 'For roles, projects or questions about the résumé. Replies come from the address on it.',
   links: [
     { label: 'Email', icon: 'mail', href: `mailto:${work.email}`, detail: work.email },
@@ -598,22 +512,17 @@ export const workContact = {
 };
 
 export const footer = {
-  line: 'Come back after dark',
-  typo: { at: 6, wrong: 'o' },
-  privacy:
-    'No cookies, no trackers, no analytics. Your browser remembers only whether you’ve seen the intro this session and which hints you’ve used. Nothing leaves your device unless you send me a letter.',
-  copyright: (year: number, name: string) => `© ${year} ${name}. Text and photos all rights reserved.`,
-  fontsCredit: 'Titles in Federo (SIL OFL). Reading text in Newsreader by Production Type (SIL OFL). Dossier labels in IBM Plex Mono (SIL OFL).',
+  line: 'Let it ring',
+  privacy: 'No cookies, no trackers, no analytics. Nothing leaves your device unless you send me a letter.',
+  copyright: (year: number, name: string) => `© ${year} ${name}. Text and artwork all rights reserved.`,
+  /** Personal page only. */
+  after: 'Built after “Philharmonics” by Agnes Obel. The piano here is synthesised in your browser and plays its own music, not hers.',
+  fonts: 'Set in Imbue by Tyler Finck and Schibsted Grotesk by Bakken & Bæck and Henrik Kongsvoll (both SIL OFL).',
+  top: 'Back to the top',
 };
 
 export const notFound = {
-  title: 'Room 64 does not exist',
-  label: 'Floor ? · Missing',
-  watchAlt: '',
-  body: 'This floor was left off the blueprint. It happens to old hotels.',
-  back: 'Return to the lobby',
-};
-
-export const hints = {
-  storageKey: 'site:hints',
+  title: 'A string has snapped',
+  body: 'There is no page at this address. It may have moved, or the link may be missing a letter.',
+  back: 'Go back to the beginning',
 };

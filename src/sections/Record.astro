@@ -1,176 +1,101 @@
 ---
 import { Image } from 'astro:assets';
-import { chapters, record, ui } from '../content/site';
-import { collage } from '../content/photos';
 import cvPage from '../assets/cv/cv-page.png';
-import SectionHead from '../components/SectionHead.astro';
 import Icon from '../components/Icon.astro';
+import StringLine from '../components/StringLine.astro';
+import Title from '../components/Title.astro';
+import { record, ui, workChapters } from '../content/site';
 
-const ch = chapters.find((c) => c.id === 'record')!;
+const ch = workChapters.record;
 ---
 
-<section id={ch.id} class="section record" data-tone="asylum" aria-labelledby="record-title">
-  <div class="container">
-    <SectionHead id="record-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={record.title} lead={record.lead} />
+<section id={ch.id} class="chapter mist" data-ground="mist" data-chapter aria-labelledby="record-title">
+  <div class="wrap">
+    <Title id="record-title" text={ch.title} harmonic={ch.harmonic} />
+    <p class="lead record__lead">{record.lead}</p>
 
-    <div class="record__grid">
-      <!-- the CV itself, pinned to the file like evidence; the whole sheet is the download link -->
-      <a
-        class="record__sheet"
-        href={record.pdf.href}
-        download={record.pdf.filename}
-        data-effect="reveal"
-        data-effect-options='{"type":"settle"}'
-        aria-label={`${record.download} (${record.pdf.size})`}
-      >
-        <Image class="record__page" src={cvPage} alt={record.previewAlt} widths={[320, 480, 720]} sizes="(max-width: 959px) 80vw, 26rem" loading="lazy" decoding="async" />
-        <Image class="record__clip" src={collage.paperclip} alt="" width={44} loading="lazy" decoding="async" aria-hidden="true" />
-      </a>
-
-      <div class="record__text">
-        <dl class="facts" data-effect="reveal" data-effect-options='{"type":"rise","targets":".facts__row","stagger":0.08}'>
+    <div class="record">
+      <div>
+        <dl class="record__facts">
           {
             record.facts.map((f) => (
-              <div class="facts__row">
+              <div>
                 <dt>{f.term}</dt>
                 <dd>{f.detail}</dd>
               </div>
             ))
           }
-          <div class="facts__row">
+          <div>
             <dt>{record.skillsLabel}</dt>
-            <dd>
-              <ul class="record__skills">
-                {record.skills.map((k) => <li>{k}</li>)}
-              </ul>
-            </dd>
+            <dd>{record.skills.join(', ')}</dd>
           </div>
         </dl>
-
-        <div class="record__actions">
-          <a class="btn btn--solid record__download" href={record.pdf.href} download={record.pdf.filename}>
-            <Icon name="download" size={18} />
-            <span>{record.download}</span>
-          </a>
-          <p class="record__meta">{record.pdf.size}</p>
-        </div>
-        <p class="record__links">
-          <a href={record.pdf.href} target="_blank" rel="noopener">{record.view}<span class="visually-hidden"> (opens in a new tab)</span></a>
-          <span aria-hidden="true"> · </span>
-          <a href="#grimoire">{record.more} <span aria-hidden="true">↓</span></a>
+        <p class="record__get">
+          <a class="btn" href={record.pdf.href} download={record.pdf.filename}><Icon name="down" />{record.download}<StringLine /></a>
+          <span>{record.pdf.size}</span>
         </p>
       </div>
+      <a class="record__sheet" href={record.pdf.href} target="_blank" rel="noopener">
+        <Image src={cvPage} alt={record.previewAlt} widths={[320, 480, 720, 960]} sizes="(max-width: 859px) 90vw, 30rem" loading="lazy" />
+        <span>{record.view}<span class="sr"> {ui.newTab}</span></span>
+      </a>
     </div>
   </div>
 </section>
 
 <style>
+  .record__lead {
+    margin-top: clamp(1.75rem, 3vw, 3rem);
+  }
   .record {
-    border-top: 1px solid var(--line);
-  }
-  .record__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-7);
+    gap: 3.5rem clamp(3rem, 7vw, 7rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
   }
-
-  /* ---- the sheet ---- */
-  .record__sheet {
-    position: relative;
-    justify-self: start;
-    display: block;
-    width: min(100%, 26rem);
-    padding: var(--space-1);
-    background: var(--card-bg);
-    border: 1px solid rgb(23 24 22 / 0.22);
-    rotate: -1.5deg;
-    box-shadow: 0 22px 42px -22px rgb(17 16 14 / 0.34);
-    transition:
-      rotate var(--dur-base) var(--ease-out),
-      translate var(--dur-base) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out);
+  .record__facts {
+    display: grid;
+    gap: 1.6rem;
   }
-  .record__sheet:hover,
-  .record__sheet:focus-visible {
-    rotate: 0deg;
-    translate: 0 -4px;
-    box-shadow: 0 28px 48px -22px rgb(17 16 14 / 0.42);
+  .record__facts dt {
+    font-weight: 700;
   }
-  .record__sheet:focus-visible {
-    outline: 2px solid var(--oxblood);
-    outline-offset: 6px;
+  .record__facts dd {
+    max-width: 58ch;
   }
-  .record__page {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .record__clip {
-    position: absolute;
-    top: -18px;
-    right: 18%;
-    width: 44px;
-    height: auto;
-    rotate: 4deg;
-    pointer-events: none;
-  }
-
-  /* ---- the text ---- */
-  .record__skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .record__skills li {
-    padding: var(--space-half) var(--space-1);
-    border: 1px solid rgb(23 24 22 / 0.22);
-    background: var(--card-bg);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--fg);
-  }
-  .record__actions {
-    margin-top: var(--space-6);
+  .record__get {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.5rem;
   }
-  .record__meta {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--fg-muted);
+  .record__get > span {
+    color: var(--soft);
+    font-size: var(--t-small);
   }
-  .record__links {
-    margin-top: var(--space-3);
-    font-size: var(--text-small);
-    color: var(--fg-muted);
+  .record__sheet {
+    display: grid;
+    gap: 0.75rem;
+    align-self: start;
+    font-weight: 600;
   }
-  .record__links a {
-    color: var(--fg);
+  .record__sheet :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
   }
-
-  @media (min-width: 960px) {
-    .record__grid {
-      grid-template-columns: 5fr 7fr;
-      align-items: start;
+  .record__sheet:hover :global(img) {
+    translate: 0 -6px;
+  }
+  @media (min-width: 860px) {
+    .record {
+      grid-template-columns: 1.35fr 1fr;
     }
-  }
-  @media (max-width: 959px) {
-    .record__sheet {
-      justify-self: center;
-      width: min(100%, 22rem);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .record__sheet,
-    .record__page {
-      transition: none;
+    .record__facts > div {
+      display: grid;
+      grid-template-columns: 7rem 1fr;
+      gap: 1.5rem;
     }
   }
 </style>

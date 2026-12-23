@@ -1,31 +1,29 @@
 ---
-import { chapters, techStack, ui } from '../content/site';
-import SectionHead from '../components/SectionHead.astro';
+/** Tools as the registers of a piano: thick copper-wound bass strings first, bare treble wire last. */
+import StringLine from '../components/StringLine.astro';
+import Title from '../components/Title.astro';
+import { techStack, workChapters } from '../content/site';
 
-const ch = chapters.find((c) => c.id === 'stack')!;
+const ch = workChapters.stack;
+const GAUGE = [9, 6, 3.4, 2, 1];
 ---
 
-<section id={ch.id} class="section stack" data-tone="coven" aria-labelledby="stack-title">
-  <div class="container">
-    <SectionHead id="stack-title" kicker={ui.caseNo(ch.numeral, ch.label)} title={techStack.title} lead={techStack.lead} />
-
-    <!-- an apothecary cabinet: each shelf has a lettered label; its tools sit on the shelf -->
-    <ol class="cabinet" data-effect="reveal" data-effect-options='{"type":"rise","targets":".shelf","stagger":0.1}'>
+<section id={ch.id} class="chapter water stack" data-ground="water" data-chapter aria-labelledby="stack-title">
+  <div class="wrap">
+    <Title id="stack-title" text={ch.title} harmonic={ch.harmonic} />
+    <p class="lead stack__lead">{techStack.lead}</p>
+    <ol>
       {
-        techStack.shelves.map((s) => (
-          <li class="shelf">
-            <div class="shelf__label">
-              <span class="shelf__mark" aria-hidden="true">
-                {s.mark}
-              </span>
-              <div>
-                <h3 class="shelf__name">{s.name}</h3>
-                <p class="shelf__note">{s.note}</p>
-              </div>
+        techStack.registers.map((r, i) => (
+          <li class="register pluckable" data-register={i} style={`--gauge:${GAUGE[i]}px;--ring-for:${2.6 - i * 0.35}s`}>
+            <StringLine harmonic={i + 1} strike class={i < 2 ? 'register__string register__string--wound' : 'register__string'} />
+            <div>
+              <h3 class="sub">{r.name}</h3>
+              <p class="register__note">{r.note}</p>
             </div>
-            <ul class="shelf__items">
-              {s.items.map((it, i) => (
-                <li style={`--n:${i}`}>{it}</li>
+            <ul>
+              {r.items.map((it) => (
+                <li>{it}</li>
               ))}
             </ul>
           </li>
@@ -35,108 +33,49 @@ const ch = chapters.find((c) => c.id === 'stack')!;
   </div>
 </section>
 
+<script>
+  import { note } from '../lib/piano';
+  document.querySelectorAll<HTMLElement>('[data-register]').forEach((el) => {
+    const i = Number(el.dataset.register);
+    el.addEventListener('pointerenter', () => note([26, 38, 50, 65, 81][i]!, 0.5));
+  });
+</script>
+
 <style>
-  .stack {
-    background-color: var(--bg);
-    color: var(--fg);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+  .stack__lead {
+    margin-top: clamp(1.75rem, 3vw, 3rem);
   }
-  .cabinet {
+  .stack ol {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .register {
     display: grid;
-    list-style: none;
-    padding: 0;
-    margin-inline: 0;
-    margin-bottom: 0;
-    border-top: 1px solid var(--line);
+    gap: 0.75rem 3rem;
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
   }
-  .shelf {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-    padding-block: var(--space-5);
-    border-bottom: 1px solid var(--line);
-  }
-  .shelf__label {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-  .shelf__mark {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 3rem;
+  .register :global(.register__string) {
+    grid-column: 1 / -1;
     height: 3rem;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--step-2);
-    line-height: 1;
-    color: var(--oxblood);
-    background: transparent;
-    border: 1px solid rgb(17 16 15 / 0.24);
-    transition:
-      color var(--dur-base) var(--ease-out),
-      border-color var(--dur-base) var(--ease-out),
-      background var(--dur-base) var(--ease-out);
+    margin-bottom: 0.5rem;
   }
-  .shelf__name {
-    font-family: var(--font-body);
-    font-size: clamp(1.3rem, 1.12rem + 0.55vw, 1.65rem);
-    font-weight: 500;
-    letter-spacing: -0.014em;
-    text-transform: none;
-    line-height: 1.18;
-    color: var(--fg);
+  .register :global(.register__string--wound) {
+    color: var(--copper);
   }
-  .shelf__note {
-    margin-top: var(--space-half);
-    font-size: var(--text-small);
-    font-style: italic;
-    color: var(--fg-muted);
+  .register__note {
+    margin-top: 0.4rem;
+    color: var(--soft);
   }
-  /* inline editorial index separated by hairline oxblood slashes — zero box-pill clutter */
-  .shelf__items {
+  .register ul {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.45rem 0;
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    align-content: start;
+    gap: 0.4rem 1.9rem;
+    font-size: var(--t-lead);
+    line-height: 1.4;
   }
-  .shelf__items li {
-    display: inline-flex;
-    align-items: baseline;
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-    letter-spacing: 0.01em;
-    transition: color var(--dur-quick) var(--ease-out);
-  }
-  .shelf__items li:not(:last-child)::after {
-    content: '/';
-    margin-inline: 0.7rem;
-    color: rgb(143 31 27 / 0.55);
-  }
-  .shelf:hover .shelf__mark {
-    color: #f1eee6;
-    background: #11100f;
-    border-color: #11100f;
-  }
-  .shelf:hover .shelf__items li {
-    color: #000000;
-  }
-  @media (min-width: 960px) {
-    .shelf {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: center;
-      gap: var(--space-6);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .shelf__items li {
-      transition: none;
+  @media (min-width: 860px) {
+    .register {
+      grid-template-columns: 1fr 1.35fr;
     }
   }
 </style>
