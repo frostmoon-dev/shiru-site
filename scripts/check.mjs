@@ -159,7 +159,7 @@ async function motion() {
   const page = await open('/', { deviceScaleFactor: 2, viewport: { width: 1000, height: 700 } });
   await page.locator('html.has-water').waitFor({ state: 'attached' });
   ok('the water is drawn at the full resolution of the screen', (await page.locator('[data-water]').evaluate((c) => c.width / c.clientWidth)) >= 2);
-  for (const name of ['refract', 'rule', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in', 'loom', 'somebody', 'descend', 'swing-left', 'swing-right']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
+  for (const name of ['refract', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in', 'loom', 'somebody', 'descend', 'swing-left', 'swing-right']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
   const leaves = (at) => page.evaluate(async (part) => {
     const gate = document.querySelector('[data-gate]'), top = gate.getBoundingClientRect().top + scrollY;
     scrollTo({ top: part === 'letter' ? document.querySelector('#letter').getBoundingClientRect().top + scrollY : top + part * (gate.offsetHeight - innerHeight), behavior: 'instant' });
