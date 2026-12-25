@@ -141,7 +141,7 @@ export function mountRooms(gl: WebGL2RenderingContext, units: [number, number], 
       }
   }
   /** Before each picture: which two rooms are open, and how far one has given way to the other. */
-  function bind(still: boolean) {
+  function bind(still: boolean, atOnce: boolean) {
     const n = Math.floor(here), f = here - n;
     state.shift = smooth(0.2, 0.8, f);
     if (state.shift < 0.001) state.shift = 0;
@@ -150,7 +150,7 @@ export function mountRooms(gl: WebGL2RenderingContext, units: [number, number], 
     state.dolly = still ? [0, 0] : [f, f - 1];
     for (const i of [0, 1] as const) {
       const room = kept.get(n + i);
-      state.has[i] = room?.texture ? (still ? 1 : smooth(0, 700, performance.now() - room.since)) : 0;
+      state.has[i] = room?.texture ? (atOnce ? 1 : smooth(0, 700, performance.now() - room.since)) : 0;
       gl.activeTexture(gl.TEXTURE0 + units[i]);
       gl.bindTexture(gl.TEXTURE_2D, room?.texture ?? null);
     }

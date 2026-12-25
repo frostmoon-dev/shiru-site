@@ -3,6 +3,7 @@
  * other. Passing through it or scrolling disturbs it, and the reflection below shakes with it (--stir).
  */
 import { onMotionChange, prefersReducedMotion } from './env';
+import { holding, onHoldChange } from './hold';
 
 const STEP = 9, HALF = 64;
 
@@ -70,12 +71,13 @@ export function mountWaterline(canvas: HTMLCanvasElement, reflection: HTMLElemen
   }
   function run() {
     cancelAnimationFrame(raf);
-    if (seen && !document.hidden && !prefersReducedMotion()) {
+    if (seen && !document.hidden && !prefersReducedMotion() && !holding()) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     } else draw();
   }
   function poke(x: number, force: number, wide = 5) {
+    if (holding()) return;
     const c = x / STEP;
     for (let i = Math.max(0, Math.floor(c - wide)); i <= Math.min(high.length - 1, c + wide); i++) speed[i]! += force * Math.cos(((i - c) / wide) * 1.57);
   }
@@ -98,6 +100,7 @@ export function mountWaterline(canvas: HTMLCanvasElement, reflection: HTMLElemen
   }, { passive: true });
   document.addEventListener('visibilitychange', run);
   onMotionChange(run);
+  onHoldChange(run);
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver(([e]) => ((seen = e!.isIntersecting), run()), { rootMargin: '80px' }).observe(canvas);
 }

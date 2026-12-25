@@ -30,7 +30,8 @@ import stairs from '../assets/water/stairs.webp?url';
         position: sticky;
         top: 0;
         height: 100svh;
-        overflow: clip;
+        /* sideways only: cut at the top as well, it came up with a straight edge */
+        overflow-x: clip;
       }
       .well__stairs {
         --wide: max(82vmax, 40rem);

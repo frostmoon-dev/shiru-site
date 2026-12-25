@@ -8,12 +8,14 @@ interface Props {
   /** What the water shows. */
   text: string;
   strips?: number;
+  /** Still water: it was touched once, and it comes to rest instead of moving for ever. */
+  rests?: boolean;
 }
-const { text, strips = 16 } = Astro.props;
+const { text, strips = 16, rests = false } = Astro.props;
 const cut = (i: number) => ((i / strips) * 124 - 12).toFixed(2);
 ---
 
-<div class="reflection" aria-hidden="true">
+<div class:list={['reflection', rests && 'reflection--rests']} aria-hidden="true">
   {
     Array.from({ length: strips }, (_, i) => (
       <span style={`clip-path:inset(${i ? cut(i) : -20}% -10% ${i === strips - 1 ? -20 : (100 - Number(cut(i + 1))).toFixed(2)}%);--k:${((strips - i) / strips).toFixed(3)};--d:${(-i * 0.42).toFixed(2)}s`}>{text}</span>
@@ -35,6 +37,23 @@ const cut = (i: number) => ((i / strips) * 124 - 12).toFixed(2);
   @media (prefers-reduced-motion: no-preference) {
     .reflection span {
       animation: lap 4.6s ease-in-out var(--d) infinite alternate;
+    }
+    .reflection--rests span {
+      animation: lie-flat 4.6s ease-in-out both;
+    }
+  }
+  @keyframes lie-flat {
+    from {
+      transform: translateX(calc(var(--k) * -0.055em));
+    }
+    35% {
+      transform: translateX(calc(var(--k) * 0.045em));
+    }
+    70% {
+      transform: translateX(calc(var(--k) * -0.018em));
+    }
+    to {
+      transform: none;
     }
   }
   @keyframes lap {

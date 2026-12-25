@@ -157,6 +157,7 @@ The night blood is lighter than real blood so it can be read. The blood in the w
 | Work layers: text on each, darkest first | 15.5, 12.7, 9.0, 7.1, 9.9 | 4.5 |
 | Dawn: field underline `#4a5a56` / ground | 5.3 | 3 |
 | Words over the rooms, lowest found at 390 and 1280 px | 5.1 | 4.5 |
+| The four facts, with the staircase behind them | 5.8 | 4.5 |
 
 Text over a picture is measured on a screenshot, with the text hidden, at phone and desktop size. If it falls short, darken the picture or the shade behind the words. Do not add a box.
 
@@ -206,18 +207,21 @@ Words lying on a waterline. There is one kind, for links and buttons alike.
 
 - Fell italic at `--t-lead`, at least `3rem` (48px) tall, no box and no fill.
 - A `1px` line under it at 55% opacity.
-- Hover, focus and pressed (`aria-pressed`): the line fills with blood from the middle, `0.7s` on `--settle`.
-- Disabled: 70% opacity, progress cursor.
+- Hover, focus and switched on (`aria-pressed`): the line fills with blood from the middle, `0.7s` on `--settle`.
+- Pressed: it goes under by `3px`, and the words and the whole line turn to blood at once (`0.08s`). It comes back up in `0.35s`.
+- Disabled: 70% opacity, `not-allowed` cursor.
 
 ### Top bar
 
-- `4.25rem` tall, links at least `2.75rem` (44px). It moves out of the way when you scroll down and comes back when you turn around or focus it.
+- `4.25rem` tall, everything in it at least `2.75rem` (44px) each way. Short words get `0.25rem` of invisible room on both sides. It moves out of the way when you scroll down and comes back when you turn around or focus it.
 - The current chapter has a `1px` underline. A `2px` red line along the bottom edge fills with your progress.
 - Under 720px the links move into a menu with `3rem` (48px) rows.
+- Pressed: the word drops `2px` and turns to blood.
+- **Hold still** is last in the list, on the personal page only. It becomes "Let it move" while it is on. It is not shown to people who ask for less motion, because everything is still already.
 
 ### Fields and the letter
 
-- Label above in Fell italic. White at 28% behind, a line underneath, no box. At least `3.1rem` tall, and text never under 16px.
+- Label above in Fell italic, with a pointer cursor because clicking it goes to the field. White at 28% behind, a line underneath, no box. At least `3.1rem` tall, and text never under 16px.
 - Focus: the same red line fills across, plus the outline.
 - Errors: warning icon and a sentence under the field, in the site's voice, saying what to fix.
 - Status has three states: sending, sent, and failed. The failure message gives an email address to use instead.
@@ -230,7 +234,8 @@ Icon, name in Fell italic, detail in `--soft`. Rows at least `4rem` tall.
 ### Focus and touch
 
 - Focus is always a `2px` blood outline, `4px` away. Never remove it.
-- Touch targets are at least 44px. A link inside a sentence is the only exception.
+- Touch targets are at least 44px. A link inside a sentence is the only exception. A link that is a whole line by itself is not one: give it padding, not bigger type.
+- Everything that can be clicked has a pointer cursor and answers at once when pressed, never by colour alone: rows and words drop `2px`, links in a sentence get a `3px` line.
 
 ## Motion
 
@@ -250,6 +255,8 @@ Motion is water: slow, heavy, never bouncy, and slowing to a stop.
 - Things respond: water ripples, roses give, belongings move when you brush past.
 - Never fade everything up in the same way. Never add movement with no source in the scene.
 - **Reduced motion:** everything holds still, rooms crossfade as you scroll, and the film of the woman is not loaded.
+- **Hold still** (`src/lib/hold.ts`): stops everything that moves by itself, and stays on for the tab. Scrolling still moves things. Anything new that runs by itself must stop for it: endless CSS animations do so on their own, code has to ask `holding()`.
+- The work page has no such button because nothing there keeps moving. Its reflection comes to rest in under five seconds.
 - **No flashing.** The bad tape changes at most five times a second. That is the limit.
 - **CSS note:** write scroll animations as `--along: view(); animation-timeline: var(--along);`. Written directly, the build folds them into something browsers ignore. Do not write `animation: linear both` without a name, which the build turns into `none`.
 
@@ -266,7 +273,7 @@ Motion is water: slow, heavy, never bouncy, and slowing to a stop.
 
 ## Sound
 
-Off until asked for, on every visit. Pressure, a low hum and an occasional drip, made in the browser and duller the deeper you go. The only recording is Teha’s own piece, "The Tea Party That Never Ended". None of Agnes Obel’s music is used. The button always says which state it is in.
+Off until asked for, on every visit. Pressure, a low hum and an occasional drip, made in the browser and duller the deeper you go. The only recording is Teha’s own piece, "The Tea Party That Never Ended". None of Agnes Obel’s music is used. The button always says which state it is in: play, finding the tape, or stop. If the track can’t be loaded, a sentence under the button says so, and pressing again tries again.
 
 ## Voice and copy
 
@@ -301,7 +308,7 @@ General design checklists will flag these. They are choices:
 
 ## Known inconsistencies
 
-Found in the code while writing this. None has been changed.
+Found in the code while writing this, and still there.
 
 | What | Where | Suggested fix |
 | --- | --- | --- |
@@ -309,6 +316,5 @@ Found in the code while writing this. None has been changed.
 | Text sizes with no token: `0.8125`, `1.0625`, `1.1`, `1.1875`, `1.25`, `1.375` and `1.5rem` | Bar, field labels and text, tools, history | Add one or two roles between body and lead, then reuse them |
 | The years under the history lines are 13px, below the small size | Work page | Use `--t-small` if they fit |
 | The ground, `#060c0e`, and the dark red, `#8a1122`, are typed out in several places | Global styles, bar, hero, waterline | Refer to tokens |
-| Buttons change on hover and focus but have no separate look while being pressed | `.btn` everywhere | Add a small press response |
 | Six breakpoints, some close together (800 and 860) | Several sections | Merge when those sections are next touched |
 | `hand-surface.webp` is no longer used | `src/assets/water/` | Remove it, along with the step that makes it |

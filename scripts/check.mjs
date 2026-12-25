@@ -1,5 +1,5 @@
 // Uses every interactive piece of the site once, then runs axe-core (WCAG 2.2 AA) on each page.
-// Usage: node scripts/check.mjs [baseUrl] [--only=motion,home,rest]
+// Usage: node scripts/check.mjs [baseUrl] [--only=motion,home,still,rest]
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -13,7 +13,7 @@ async function open(path, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => ok(`no script errors on ${path}`, false, e.message));
-  page.on('console', (m) => m.type() === 'error' && ok(`no console errors on ${path}`, false, m.text()));
+  page.on('console', (m) => m.type() === 'error' && !/theme\.mp3/.test(m.location().url) && ok(`no console errors on ${path}`, false, m.text()));
   page.on('requestfailed', (r) => !/^mailto/.test(r.url()) && !/theme\.mp3|ABORTED/.test(r.url() + r.failure()?.errorText) && ok(`request ${r.url()}`, false, r.failure()?.errorText));
   await page.goto(base + path);
   return page;
@@ -182,7 +182,101 @@ async function personal() {
   await sound.focus();
   await sound.click();
   ok('sound off stops everything', (await pressed(track)) === 'false' && (await pressed(sound)) === 'false');
+  await page.context().close();
+}
+
+/** The music, on a bad connection. */
+async function lostTape() {
+  const page = await open('/');
+  let broken = true;
+  await page.route('**/theme.mp3', (r) => (broken ? r.abort() : r.continue()));
+  const track = page.locator('[data-track]'), note = page.locator('[data-track-note]'), sound = page.locator('.bar__sound');
+  await track.click();
+  await page.waitForFunction(() => document.querySelector('[data-track-note]').textContent, null, { timeout: 8000 }).catch(() => {});
+  ok('a tape that will not play says so, and offers itself again', /wouldn’t play/.test(await note.textContent()) && (await track.textContent()) === 'Play the tea party' && (await pressed(sound)) === 'false', await track.textContent());
+  broken = false;
+  await track.click();
+  ok('and plays once it can', (await appears(page.locator('[data-track][aria-pressed=true]'))) && !(await note.textContent()));
+  await page.context().close();
+}
+
+/** "Hold still": nothing moves by itself, the way down still works, and it all comes back. */
+async function holdStill() {
+  const page = await open('/', { viewport: { width: 760, height: 500 } });
+  await page.locator('html.has-water').waitFor({ state: 'attached' });
+  const hold = page.locator('[data-hold]'), looping = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity && a.playState === 'running').length);
+  const same = async () => {
+    const one = await page.screenshot();
+    await page.waitForTimeout(700);
+    return one.equals(await page.screenshot());
+  };
+  await page.waitForTimeout(3500);
+  const before = await looping();
+  await hold.click();
+  await page.mouse.move(5, 300);
+  await page.waitForTimeout(700);
+  ok('"Hold still" stops the water and every loop', before > 0 && (await looping()) === 0 && (await same()), `${before} -> ${await looping()}`);
+  for (const where of ['#waterline', '#cosplay', '#letter', 'footer']) {
+    await page.evaluate((w) => document.querySelector(w).scrollIntoView({ behavior: 'instant' }), where);
+    await page.waitForTimeout(1500);
+    ok(`and it stays still at ${where}`, (await looping()) === 0 && (await same()));
+  }
+  await page.reload();
+  await page.waitForTimeout(1500);
+  ok('it is remembered in this tab', (await hold.textContent()) === 'Let it move' && (await looping()) === 0);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(700);
+  await hold.click();
+  await page.waitForTimeout(400);
+  ok('"Let it move" lets it', (await looping()) > 0 && !(await same()) && (await hold.textContent()) === 'Hold still');
+  await page.context().close();
+  const work = await open('/work/');
+  await work.waitForTimeout(5200);
+  ok('the work page comes to rest by itself', (await work.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline).length)) === 0);
+  await work.context().close();
+}
+
+/** Nothing cut off on the narrowest screens, and everything big enough for a finger. */
+async function narrow() {
+  for (const path of ['/', '/work/', '/movements/the-migration/', '/404.html'])
+    for (const width of [320, 344, 390]) {
+      const page = await open(path, { viewport: { width, height: 700 }, hasTouch: true, reducedMotion: 'reduce' });
+      await page.waitForTimeout(300);
+      const { cut, small } = await page.evaluate(() => {
+        const cut = [], small = [], shown = (e) => e.checkVisibility() && !e.closest('.sr, .skip, .field--trap, [aria-hidden=true]');
+        for (const e of document.querySelectorAll('body *')) {
+          if (!shown(e)) continue;
+          if (e.matches('input, textarea') && e.getBoundingClientRect().right > innerWidth + 1) cut.push(e.id);
+          for (const t of e.childNodes) {
+            if (t.nodeType !== 3 || !t.data.trim()) continue;
+            const r = document.createRange();
+            r.selectNodeContents(t);
+            if (r.getBoundingClientRect().right > innerWidth + 1) cut.push(t.data.trim().slice(0, 30));
+          }
+        }
+        for (const e of document.querySelectorAll('a, button, summary, input, textarea')) {
+          const r = e.getBoundingClientRect();
+          if (shown(e) && (r.width < 44 || r.height < 44)) small.push(`${e.textContent.trim() || e.id} ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
+        }
+        return { cut, small };
+      });
+      ok(`nothing is cut off or too small to touch on ${path} at ${width}`, !cut.length && !small.length, JSON.stringify({ cut, small }));
+      await page.context().close();
+    }
+}
+
+async function theLetter() {
+  const page = await open('/');
+  await page.waitForTimeout(600);
   const send = page.locator('[data-submit]');
+  await send.hover();
+  await page.waitForTimeout(900); // the paper is still coming to rest
+  await send.hover();
+  await page.mouse.down();
+  const gave = await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-submit]')).translate === '0px 3px', null, { timeout: 3000 }).then(() => true, () => false);
+  ok('a button gives when it is pressed', gave, await send.evaluate((b) => `${b.matches(':active')} ${getComputedStyle(b).translate}`));
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
   await send.click();
   ok('an empty letter shows three errors', (await page.locator('.field__error:not([hidden])').count()) === 3);
   ok('focus goes to the first', await page.evaluate(() => document.activeElement.id === 'f-name'));
@@ -272,7 +366,8 @@ const audits = (paths) => async () => {
 // starve each other until nothing arrives in time.
 const parts = {
   motion: [motion, workPage],
-  home: [personal, phone, audits(['/', '/work/'])],
+  home: [personal, phone, theLetter, audits(['/', '/work/'])],
+  still: [holdStill, lostTape, narrow],
   rest: [swim, audits(['/movements/the-developer/', '/404.html'])],
 };
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? Object.keys(parts);

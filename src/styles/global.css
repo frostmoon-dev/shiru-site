@@ -143,6 +143,15 @@ a {
 a:hover {
   text-decoration-color: var(--blood);
 }
+/* pressed: never by colour alone. Rows go under a little, links in a sentence get a heavier line. */
+:is(a, button, summary):active {
+  color: var(--blood);
+  text-decoration-thickness: 3px;
+  translate: 0 2px;
+}
+:is(a[href], button, summary, label[for]) {
+  cursor: pointer;
+}
 :focus-visible {
   outline: 2px solid var(--blood);
   outline-offset: 4px;
@@ -180,7 +189,15 @@ textarea {
   font: italic 400 var(--t-lead) / 1.2 var(--fell);
   text-align: left;
   text-decoration: none;
-  cursor: pointer;
+  transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+/* pressed: it goes under a little, and the line is red at once */
+:is(.btn, summary):active:not(:disabled),
+:is(.btn, summary):active:not(:disabled)::before {
+  transition-duration: 0.08s;
+}
+.btn:active:not(:disabled) {
+  translate: 0 3px;
 }
 .btn::after,
 .btn::before {
@@ -198,11 +215,11 @@ textarea {
   scale: 0 1;
   transition: scale 0.7s var(--settle);
 }
-.btn:is(:hover, :focus-visible, [aria-pressed='true'])::before {
+.btn:is(:hover, :active, :focus-visible, [aria-pressed='true'])::before {
   scale: 1 1;
 }
 .btn:disabled {
-  cursor: progress;
+  cursor: not-allowed;
   opacity: 0.7;
 }
 

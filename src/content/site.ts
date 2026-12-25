@@ -61,6 +61,8 @@ export const ui = {
   menu: 'Menu',
   soundOn: 'Sound on',
   soundOff: 'Sound off',
+  hold: 'Hold still',
+  release: 'Let it move',
   backHome: 'Back to Teha',
   newTab: '(opens in a new tab)',
 };
@@ -150,6 +152,8 @@ export const curiosities = {
   lead: 'These are the nine things I keep when nobody is paying me to. Come close and they remember the light.',
   play: 'Play the tea party',
   pause: 'Stop the music',
+  loading: 'Finding the tape…',
+  lost: 'The tape wouldn’t play. Check your connection, then press it again.',
   cards: [
     {
       id: 'cats',

@@ -121,22 +121,43 @@ export function setSound(value: boolean) {
 }
 
 export const trackPlaying = () => !!track && !track.paused;
+export type TrackState = 'stopped' | 'loading' | 'playing' | 'lost';
+let state: TrackState = 'stopped';
+export const trackState = (): TrackState => (state === 'loading' || state === 'lost' ? state : trackPlaying() ? 'playing' : 'stopped');
 export function toggleTrack() {
-  const done = () => {
+  const settle = (now: TrackState) => {
+    state = now;
     mix();
     announce();
   };
   if (trackPlaying()) {
     track!.pause();
-    return done();
+    return settle('stopped');
   }
+  const quiet = !on;
   setSound(true);
   if (!track) {
     track = new Audio(TRACK);
     track.loop = true;
     track.volume = 0.6;
   }
-  track.play().then(done, done);
+  const mine = track;
+  const lost = () => {
+    if (track !== mine) return;
+    mine.pause(); // a track that failed still says it is playing
+    track = undefined; // so that the next press asks for it again
+    settle('lost');
+    if (quiet) setSound(false);
+  };
+  mine.onerror = lost;
+  settle('loading');
+  mine.play().then(
+    () => settle('playing'),
+    (e: DOMException) => {
+      if (e.name !== 'AbortError') lost();
+      else if (mine.paused && state === 'loading') settle('stopped'); // stopped before it had begun
+    },
+  );
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -151,7 +172,7 @@ document.addEventListener('visibilitychange', () => {
     void ctx.resume();
     if (track?.dataset.resume) {
       delete track.dataset.resume;
-      void track.play();
+      track.play().catch(() => {});
     }
   }
 });
