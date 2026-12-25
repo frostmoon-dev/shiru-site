@@ -1,0 +1,71 @@
+---
+/**
+ * The way down to the belongings: you go through the middle of a staircase, and what the water kept is
+ * at the bottom of it. One still picture that turns and comes closer with the scroll; nothing runs in
+ * between, and nothing is measured. Decoration only: without scroll animations it isn't there.
+ */
+import stairs from '../assets/water/stairs.webp?url';
+---
+
+<div class="well" aria-hidden="true">
+  <div class="well__hold"><img class="well__stairs" src={stairs} alt="" width="1200" height="1200" loading="lazy" decoding="async" /></div>
+</div>
+
+<style>
+  .well {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .well {
+        display: block;
+        position: relative;
+        height: 190svh;
+        /* the text before it is still leaving when it starts, and the title after it comes up through the middle */
+        margin-block: -45svh -78svh;
+        pointer-events: none;
+        view-timeline: --well;
+      }
+      .well__hold {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: clip;
+      }
+      .well__stairs {
+        --wide: max(82vmax, 40rem);
+        position: absolute;
+        left: calc(50% - var(--wide) / 2);
+        top: calc(50% - var(--wide) / 2);
+        width: var(--wide);
+        max-width: none;
+        height: var(--wide);
+        animation: descend linear both;
+        --along: --well;
+        animation-timeline: var(--along);
+        animation-range: entry 45% exit 45%;
+      }
+    }
+  }
+  /* slowly at first, then the last turns go past you */
+  @keyframes descend {
+    0% {
+      opacity: 0;
+      transform: scale(0.62) rotate(-50deg);
+    }
+    26% {
+      opacity: 0.85;
+    }
+    55% {
+      opacity: 0.95;
+      transform: scale(1.05) rotate(20deg);
+    }
+    70% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(3.4) rotate(95deg);
+    }
+  }
+</style>

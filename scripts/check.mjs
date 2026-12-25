@@ -88,7 +88,16 @@ async function motion() {
   const page = await open('/', { deviceScaleFactor: 2, viewport: { width: 1000, height: 700 } });
   await page.locator('html.has-water').waitFor({ state: 'attached' });
   ok('the water is drawn at the full resolution of the screen', (await page.locator('[data-water]').evaluate((c) => c.width / c.clientWidth)) >= 2);
-  for (const name of ['surface', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
+  for (const name of ['surface', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in', 'loom', 'somebody', 'descend', 'swing-left', 'swing-right']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
+  const leaves = (at) => page.evaluate(async (part) => {
+    const gate = document.querySelector('[data-gate]'), top = gate.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: part === 'letter' ? document.querySelector('#letter').getBoundingClientRect().top + scrollY : top + part * (gate.offsetHeight - innerHeight), behavior: 'instant' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // how squarely each leaf faces you: 1 is shut, 0 or less is edge-on and gone
+    return [...document.querySelectorAll('.gate__leaf')].map((l) => new DOMMatrix(getComputedStyle(l).transform).m11);
+  }, at);
+  ok('the doors shut in front of you', (await leaves(0.3)).every((m) => m > 0.99));
+  ok('and are out of the way by the time you reach the letter', (await leaves('letter')).every((m) => m < 0));
   let holes = 0;
   for (let k = 0; k < 3; k++) {
     for (const y of [2600, 2300]) {

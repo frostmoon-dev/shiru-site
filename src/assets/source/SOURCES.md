@@ -1,6 +1,14 @@
 # Source Artwork Notes
 
-All 19 specimens in `src/assets/source/` are processed into `src/assets/water/*.webp` by `python3 scripts/art/drown.py`.
+The 19 specimens are processed into `src/assets/water/*.webp` by `python3 scripts/art/drown.py`,
+and the four pictures behind the scroll transitions by `python3 scripts/art/ghosts.py`.
+
+## Scroll transitions (4, generated with Higgsfield for this site)
+
+- `woman.jpg` — A veiled figure floating on black water (under the name, and against the light at the very bottom)
+- `house.jpg` — An abandoned Victorian house in fog (on the waterline, and its reflection)
+- `stairs.jpg` — Straight down a spiral staircase (the way down to the belongings)
+- `doors.jpg` — Two closed gothic doors (between the belongings and the letter)
 
 ## Newly Generated Analog-Style Still-Life Plates (13)
 

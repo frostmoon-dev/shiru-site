@@ -2,15 +2,19 @@
 /** The personal page (Teha). Only built on the personal site. */
 import Base from '../layouts/Base.astro';
 import Deep from '../sections/Deep.astro';
+import Doors from '../sections/Doors.astro';
 import Hero from '../sections/Hero.astro';
 import Letter from '../sections/Letter.astro';
+import Stairwell from '../sections/Stairwell.astro';
 import Waterline from '../sections/Waterline.astro';
 ---
 
 <Base page="home">
   <Hero />
   <Waterline />
+  <Stairwell />
   <Deep />
+  <Doors />
   <Letter />
 </Base>
 

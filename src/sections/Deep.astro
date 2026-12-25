@@ -33,8 +33,8 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
                 <div class="thing__drift">
                   {(c.image === 'heart' ? ['half', 'half half--right'] : ['whole']).map((part) => (
                     <div class:list={['thing__self', part]}>
-                      <Image src={art(c.image)} alt="" widths={[360, 560, art(c.image).width]} quality={90} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__dark" />
-                      <Image src={art(c.image)} alt="" widths={[360, 560, art(c.image).width]} quality={90} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__lit" />
+                      <Image src={art(c.image)} alt="" widths={[360, 560, art(c.image).width]} quality={78} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__dark" />
+                      <Image src={art(c.image)} alt="" widths={[360, 560, art(c.image).width]} quality={78} sizes={`(max-width: 799px) 62vw, ${w}rem`} loading="lazy" class="thing__lit" />
                       {c.image === 'coffee' && <><i class="leak" /><i class="leak leak--late" /></>}
                       {c.image === 'mirror' && <span class="glass"><i class="glass__hand" /><i class="glass__light" /></span>}
                       {c.image === 'book' && <i class="page" />}

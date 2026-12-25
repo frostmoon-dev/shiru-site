@@ -26,9 +26,9 @@ uniform vec2 uAt[3];
 uniform vec3 uRose[3], uFall[${PETALS}];
 uniform vec4 uPetal[${PETALS}];
 uniform vec4 uDrop[${DROPS}];
-uniform sampler2D uRoses, uRoses2, uRoses3, uHand, uMoon, uName, uSoft, uMore;
+uniform sampler2D uRoses, uRoses2, uRoses3, uWoman, uMoon, uName, uSoft, uMore;
 uniform vec3 uRoseAr, uRoseW;
-uniform float uHandAr;
+uniform float uWomanAr;
 
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -68,16 +68,11 @@ float bleeding(vec2 p){float s=0.;
 
 vec2 swell(vec2 p){return .5*(vec2(fbm(p*3.+uTime*.09),fbm(p*3.+9.-uTime*.08))-.46);}
 
-// the water, the hand and the moon; the red is kept apart, because it stains the name as well
+// the water and the moon; the red is kept apart, because it stains the name as well
 vec3 surface(vec2 p,float a,vec2 sw,out float red,out float plume){
   float zoom=1.+uDive*uDive*2.4;
   vec2 g=ripples(p)+sw,w=(p+g*.05)/zoom;
   vec3 c=mix(vec3(.012,.026,.03),vec3(.045,.095,.1),fbm(w*2.2+uTime*.03)*fall(.1,.9,length(w*vec2(.7,1.))));
-  float narrow=min(1.,a*.95);
-  // it follows you about, and comes up for the name once that has sunk far enough
-  float reach=smoothstep(.3,.84,uSink)*uOpen;
-  vec4 hd=cut(uHand,w-vec2(.03*narrow+uPoint.x*.1,.37-.13*reach+.012*sin(uTime*.35)),(.5+.05*reach)*narrow,uHandAr,.55+uPoint.x*.22+.04*sin(uTime*.27),2.-reach);
-  c=mix(c,vec3(.32,.45,.44)*hd.rgb/max(hd.a,.01),hd.a*(.32+.3*reach)*smoothstep(.55,1.,uOpen));
   // a moon, in pieces
   vec4 mn=cut(uMoon,(p+g*.3+.05*vec2(fbm(vec2(p.x*3.,p.y*26.+uTime*.25))-.5,0))/zoom-vec2(.02,-.36),.15+.05*min(a,1.),1.,0.,1.);
   c+=mn.rgb*vec3(.5,.62,.62)*.6*smoothstep(.02,.4,uOpen)*smoothstep(.3,.62,fbm(vec2(p.x*4.,p.y*30.-uTime*.2)));
@@ -139,6 +134,11 @@ vec3 petals(vec3 c,vec2 p,float there){
 vec3 surface(vec3 c,vec2 p,float a,vec4 m){
   float dive=uDive,zoom=1.+dive*dive*2.4;
   vec2 rp=ripples(p),g=rp+(m.xy-.5)*.5;
+  // she is always there, a long way down; and when the name has sunk far enough, she comes up for it
+  float near_=smoothstep(.22,.8,uSink)*smoothstep(.6,1.,uOpen),tall=mix(.74,.9,near_)*min(1.,.5+a*.75),drift=.05*sin(uTime*.19);
+  vec2 wq=(p+g*(.09-.04*near_))/zoom-vec2(.012*sin(uTime*.23)-uPoint.x*.02,.05-.03*near_+.01*sin(uTime*.31));
+  if(dive<.9){vec4 wm=cut(uWoman,wq,tall*uWomanAr,uWomanAr,drift,3.2-2.4*near_+dive*3.);
+    c=mix(c,wm.rgb/max(wm.a,.01)*vec3(.5,.64,.62),wm.a*(.07+.5*near_)*smoothstep(.5,1.,uOpen)*fall(.35,.9,dive));}
   // the name, going down
   float nm=0.,lod=max(0.,uSink*3.-.3)+dive*2.5,far=exp2(lod)*.9/uRes.y;
   vec2 q=(p+g*(.035+.065*uSink))/zoom/(1.-uSink*.16);q.y+=.075-uSink*.02;
@@ -175,8 +175,10 @@ vec3 below(vec3 c,vec2 p,float a,vec4 m){
     vec2 o=vec2(hash(id+f),hash(id+f+7.1))*.7+.15;
     float r=hash(id+f+3.3),tw=.6+.4*sin(uTime*(.4+r)+r*40.);
     c+=vec3(.5,.66,.62)*fall(.01,.05+.05*r,length((fract(m)-o)*vec2(1.+.4*uRush,1./(1.+1.6*uRush))))*step(.52,r)*tw*(.1+.22*lit+.5*glow)*(1.-.6*uUp);}
-  // the roses, from underneath and a long way down
+  // the roses, from underneath and a long way down; and in the middle of them, whoever it was
   if(uUp>0.){vec2 v=(p-vec2(0,-.25))/min(1.,.45+a*.6)+(m.xy-.5)*.02;
+    vec4 wm=cut(uWoman,v-vec2(.006*sin(uTime*.3),.012),.27*uWomanAr,uWomanAr,.2+.07*sin(uTime*.17),2.4);
+    c=mix(c,vec3(.008,.022,.024)+.05*wm.rgb,smoothstep(.05,.75,wm.a)*.93*uUp);
     for(int i=0;i<5;i++){float f=float(i),an=f*1.257+.5+uTime*.012;vec2 r=vec2(cos(an),sin(an)*.9)*(.18+.025*sin(f*5.));
       float wd=.115+.03*sin(f*3.);if(length(v-r)>wd*.62)continue;
       int ri=i-(i/3)*3;
@@ -200,10 +202,10 @@ void main(){
   c+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.028;
   frag=vec4(c,1);}`;
 
-type Art = { roses: [string, string, string]; hand: string; moon: string };
-const UNITS = ['uRoses', 'uRoses2', 'uRoses3', 'uHand', 'uMoon', 'uName', 'uSoft', 'uMore'] as const;
+type Art = { roses: [string, string, string]; woman: string; moon: string };
+const UNITS = ['uRoses', 'uRoses2', 'uRoses3', 'uWoman', 'uMoon', 'uName', 'uSoft', 'uMore'] as const;
 const U_NAME = 5, U_SOFT = 6, U_MORE = 7;
-const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uHandAr'] as const;
+const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uWomanAr'] as const;
 
 export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, art: Art) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -233,7 +235,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     return im;
   };
   const [loaded] = await Promise.all([
-    Promise.all([art.roses[0], art.roses[1], art.roses[2], art.hand, art.moon].map(async (src, i) => {
+    Promise.all([art.roses[0], art.roses[1], art.roses[2], art.woman, art.moon].map(async (src, i) => {
       const im = await image(src);
       put(i, im);
       return im;
@@ -241,7 +243,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     document.fonts.load('italic 80px Fell'),
   ]);
   const roseImgs = [loaded[0]!, loaded[1]!, loaded[2]!];
-  const handImg = loaded[3]!;
+  const womanImg = loaded[3]!;
   const roseAr: [number, number, number] = [
     roseImgs[0].naturalWidth / roseImgs[0].naturalHeight,
     roseImgs[1].naturalWidth / roseImgs[1].naturalHeight,
@@ -252,7 +254,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     roseImgs[1].naturalWidth,
     roseImgs[2].naturalWidth,
   ];
-  const handAr = handImg.naturalWidth / handImg.naturalHeight;
+  const womanAr = womanImg.naturalWidth / womanImg.naturalHeight;
 
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
   const smooth = (a: number, b: number, v: number) => ((v = clamp((v - a) / (b - a))), v * v * (3 - 2 * v));
@@ -447,7 +449,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       gl!.uniform4fv(at.uDrop, drops);
       gl!.uniform3f(at.uRoseAr, roseAr[0], roseAr[1], roseAr[2]);
       gl!.uniform3f(at.uRoseW, roseW[0], roseW[1], roseW[2]);
-      gl!.uniform1f(at.uHandAr, handAr);
+      gl!.uniform1f(at.uWomanAr, womanAr);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
   }
