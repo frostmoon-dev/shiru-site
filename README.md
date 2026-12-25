@@ -81,6 +81,8 @@ src/
   content/site.ts      all copy
   styles/global.css    colours (.night personal, .dawn work), type, the button
   lib/water.ts         the water: surface, inside, and the view back up (soft pass, then a sharp one at full resolution)
+  lib/depth.ts         how deep the reader is, 0 to 1: sets --depth, and tells the sound
+  lib/descent.ts       inertia for the wheel (Lenis) and GSAP ScrollTrigger; never loaded on touch or with reduced motion
   lib/rooms.ts         the rooms behind the belongings, and how each takes over from the last
   lib/waterline.ts     the line between day and night, as a string of water
   lib/sound.ts         the underwater hum, the drips, and the switch for the site's sound
@@ -111,7 +113,7 @@ npm test          # uses every interactive piece once, then axe-core (WCAG 2.2 A
 
 ## Sound
 
-Off on every visit until someone asks for it. The water is synthesised in the browser and gets duller the deeper you go.
+Off on every visit until someone asks for it. The water is synthesised in the browser and is muffled by a low-pass filter that follows `--depth`: 7 kHz at the surface, 190 Hz on the riverbed. The track itself is not filtered; the water only listens to it, to move with it.
 There is no recording of Agnes Obel's music anywhere on the site. *The Tea Party That Never Ended*
 (Teha's track, made with Suno, `public/media/theme.mp3`) plays from "Dark lullabies".
 Before launch, confirm that your Suno plan's current terms allow public use of the track.
@@ -121,6 +123,7 @@ Before launch, confirm that your Suno plan's current terms allow public use of t
 - Everything works by keyboard and without sound. All text is real text; the canvases are decoration.
 - `prefers-reduced-motion`: the water, the titles and everything drifting in it hold still. Scrolling still takes you down.
 - "Hold still", in the bar of the personal page, does the same for everything that moves by itself, for as long as the tab is open. On the work page nothing keeps moving.
+- Only the wheel is smoothed. Keys, links, the scrollbar and "Swim back up" stay the browser's own.
 - Without WebGL 2 or JavaScript the name is set as plain type, everything is lit, and all the words are readable.
 - No cookies, analytics or trackers. `sessionStorage` holds two marks: that this tab has seen the personal page, and that it was told to hold still.
 

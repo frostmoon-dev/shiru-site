@@ -71,12 +71,21 @@ const ogUrl = new URL(ogImage, Astro.site).href;
     <script is:inline>
       document.documentElement.classList.add('js');
       // A page transition can be cut short (a redirect, a quick second click). That is fine, not an error.
-      for (const type of ['pageswap', 'pagereveal'])
-        addEventListener(type, (e) => {
-          const t = e.viewTransition;
-          if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) p?.catch(() => {});
-        });
+      addEventListener('unhandledrejection', (e) => {
+        if (e.reason instanceof DOMException && /transition/i.test(e.reason.message)) e.preventDefault();
+      });
     </script>
+    {
+      /* Between the two worlds you go through black water; between two pages of the same one, you don't. */
+      !isWorkSite && (
+        <script is:inline>
+          addEventListener('pagereveal', (e) => {
+            const from = e.viewTransition && window.navigation?.activation?.from?.url;
+            if (from && (new URL(from).pathname === '/') !== (location.pathname === '/')) e.viewTransition.types?.add('under');
+          });
+        </script>
+      )
+    }
     <noscript><style is:inline>[data-js] { display: none !important; }</style></noscript>
   </head>
   <body class={asWork ? 'dawn' : 'night'}>

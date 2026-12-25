@@ -7,6 +7,8 @@ import Title from '../components/Title.astro';
 import { about, homeChapters } from '../content/site';
 
 const ch = homeChapters.waterline;
+// By day the house is a drawing first: spire, ridge, eaves, two walls and the axis, in the picture's own proportions.
+const draft = ['M330 24H700', 'M300 80H690', 'M290 128H740', 'M374 60V299', 'M612 96V299', 'M553 6V299'];
 ---
 
 <section id={ch.id} class="line" data-chapter aria-labelledby="line-title">
@@ -16,7 +18,10 @@ const ch = homeChapters.waterline;
   </div>
 
   <div class="day" data-pale>
-    <div class="house" aria-hidden="true"><Image src={house} alt="" widths={[760, house.width]} quality={70} sizes="(max-width: 999px) max(110vw, 34rem), 66vw" loading="lazy" /></div>
+    <div class="house" aria-hidden="true">
+      <svg class="draft" viewBox="0 0 1000 299" preserveAspectRatio="none">{draft.map((d, i) => <path d={d} pathLength="1" style={`--i:${i}`} />)}</svg>
+      <Image src={house} alt="" widths={[760, house.width]} quality={70} sizes="(max-width: 999px) max(110vw, 34rem), 66vw" loading="lazy" />
+    </div>
     <div class="wrap line__row">
       <h3 class="line__word">{about.day.title}</h3>
       <p class="line__text" data-rise>{about.day.body}</p>
@@ -27,6 +32,8 @@ const ch = homeChapters.waterline;
     <!-- the same house, except that somebody is in -->
     <div class="house house--under" aria-hidden="true">
       <div class="house__shake">
+        <!-- and none of the lines hold -->
+        <svg class="draft draft--under" viewBox="0 0 1000 299" preserveAspectRatio="none">{draft.map((d) => <path d={d} pathLength="1" />)}</svg>
         <Image src={house} alt="" widths={[760, house.width]} quality={70} sizes="(max-width: 999px) max(110vw, 34rem), 66vw" loading="lazy" />
         <i class="pane"></i><i class="pane pane--gable"></i><i class="pane pane--attic"></i>
       </div>
@@ -106,6 +113,28 @@ const ch = homeChapters.waterline;
     width: 100%;
     height: auto;
   }
+  .draft {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #0a1413;
+    stroke-width: 1px;
+    opacity: 0.42;
+  }
+  .draft path {
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+  }
+  .draft--under {
+    opacity: 0.3;
+    filter: blur(0.6px);
+  }
+  .draft--under path {
+    stroke-dasharray: 0.05 0.022 0.012 0.06 0.09 0.034;
+  }
   .house--under {
     inset: 0 auto auto calc(74% - var(--house) / 2);
     transform: scaleY(-1);
@@ -171,7 +200,8 @@ const ch = homeChapters.waterline;
     padding-right: 0.2em;
     padding-top: 0.05em;
     color: #6d0b18;
-    mask: linear-gradient(#000 35%, rgb(0 0 0 / 0.55) 100%);
+    /* pale where the tails of the word above hang into it, or they could not be told from it */
+    mask: linear-gradient(rgb(0 0 0 / 0.22) 12%, #000 48%, rgb(0 0 0 / 0.55) 100%);
   }
   .under {
     grid-area: 1 / 1;
@@ -209,6 +239,13 @@ const ch = homeChapters.waterline;
       .day {
         view-timeline: --day;
       }
+      /* ruled one line at a time, before there is a house */
+      .draft:not(.draft--under) path {
+        animation: rule linear both;
+        --along: --day;
+        animation-timeline: var(--along);
+        animation-range: entry calc(38% + var(--i) * 5%) entry calc(66% + var(--i) * 5%);
+      }
       /* out of the fog, and then down into the water with you */
       .house:not(.house--under) img {
         animation: loom linear both;
@@ -231,6 +268,11 @@ const ch = homeChapters.waterline;
     }
     .house__shake {
       animation: shake 7s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes rule {
+    from {
+      stroke-dashoffset: 1;
     }
   }
   @keyframes loom {

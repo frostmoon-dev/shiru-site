@@ -13,7 +13,7 @@ const words = text.split(' ').map((w) => [...w].map((ch) => ({ ch, i: n++ })));
 
 <Tag id={id} class:list={['title', cls]} style={`--n:${n}`}>
   <span class="sr">{text}</span>
-  <span aria-hidden="true">{words.map((w, i) => <>{i > 0 && ' '}<span class="title__word">{w.map((l) => <span style={`--i:${l.i}`}>{l.ch}</span>)}</span></>)}</span>
+  <span aria-hidden="true">{words.map((w, i) => <>{i > 0 && ' '}<span class="title__word">{w.map((l) => <span style={`--i:${l.i};--bend:${Math.sin(l.i * 1.9).toFixed(2)}`}>{l.ch}</span>)}</span></>)}</span>
 </Tag>
 
 <style>
@@ -40,6 +40,20 @@ const words = text.split(' ').map((w) => [...w].map((ch) => ({ ch, i: n++ })));
         animation-timeline: var(--along);
         animation-range: entry calc(var(--i) / var(--n) * 70%) cover calc(16% + var(--i) / var(--n) * 14%);
       }
+      /* on the personal page they are seen through water first: too far apart, and bent */
+      :global(.night) .title__word > span {
+        --apart: calc((var(--i) / var(--n) - 0.5) * min(1.1em, 6vw));
+        animation-name: refract;
+      }
+    }
+  }
+  @keyframes refract {
+    from {
+      opacity: 0;
+      transform: translate(var(--apart), 0.55em) skewX(calc(var(--bend) * 16deg)) scaleY(1.12);
+    }
+    55% {
+      transform: translate(calc(var(--apart) * 0.4), calc(0.14em + var(--bend) * 0.08em)) skewX(calc(var(--bend) * -9deg));
     }
   }
   @keyframes surface {

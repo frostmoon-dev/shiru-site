@@ -14,9 +14,10 @@
  * with an edge (the name, roses, petals, motes) is laid over it at the screen's own resolution.
  */
 import { compile, onMotionChange, prefersReducedMotion } from './env';
+import { depth as howDeep, measureDepth } from './depth';
 import { holding, onHoldChange } from './hold';
 import { mountRooms, ROOMS_GLSL } from './rooms';
-import { drip, setDepth } from './sound';
+import { drip, trackLevel } from './sound';
 
 const DROPS = 10;
 const PETALS = 9;
@@ -24,8 +25,9 @@ const VS = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0,1);}`;
 const HEAD = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uPoint;
-uniform float uTime, uSink, uDive, uDepth, uUp, uTravel, uOpen, uRush;
+uniform vec2 uRes, uPoint, uHand;
+uniform vec3 uWarm;
+uniform float uTime, uSink, uDive, uDepth, uUp, uTravel, uOpen, uRush, uRise, uBusy;
 uniform vec2 uAt[3];
 uniform vec3 uRose[3], uFall[${PETALS}];
 uniform vec4 uPetal[${PETALS}];
@@ -59,11 +61,13 @@ vec4 cutRose(int idx,vec2 p,float w,float turn,float blur){
 vec3 rose(vec4 s){float l=dot(s.rgb,vec3(.3,.6,.1));
   return mix(vec3(l),s.rgb,.5)*vec3(.8,.86,.86)*(.3+.72*smoothstep(0.,.9,l/max(s.a,.01)));}
 
-vec2 ripples(vec2 p){vec2 g=vec2(0);
+vec2 ripples(vec2 p){vec2 g=vec2(0);if(uBusy<.5)return g;
   for(int i=0;i<${DROPS};i++){float t=uTime-uDrop[i].z;if(t<0.||t>5.)continue;
     vec2 v=p-uDrop[i].xy;float d=length(v)+1e-4,r=d-t*.24;if(abs(r)>.3)continue;
-    g+=v/d*sin(r*70.)*exp(-abs(r)*17.)*exp(-t*1.1)*uDrop[i].w;}
+    g+=v/d*sin(r*56.)*exp(-abs(r)*15.)*exp(-t*1.05)*uDrop[i].w;}
   return g;}
+// how much light is left; on the way back up it opens sooner than it closed
+float light(){return pow(1.-uDepth,mix(1.6,.7,uRise));}
 
 `;
 
@@ -78,6 +82,16 @@ float bleeding(vec2 p){float s=0.;
     s+=fall(-.2,1.15,l+(n-.42)*2.6)*fall(.5,2.,l)*exp(-t*.55)*smoothstep(0.,.5,t);}
   return min(s,1.);}
 
+// the net of light that moving water throws: soft cells that keep changing shape, brightest where their edges meet
+float net(vec2 p){
+  p=p*1.5+.5*vec2(noise(p*1.3+uTime*.12),noise(p*1.3+5.-uTime*.1));
+  vec2 id=floor(p),f=fract(p);float a=9.,b=9.,c=9.;
+  for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(x,y);float h=hash(id+o)*6.28;
+    vec2 v=o+.5+.38*vec2(sin(h+uTime*.42),cos(h*1.7+uTime*.36))-f;float d=dot(v,v);
+    if(d<a){c=b;b=a;a=d;}else if(d<b){c=b;b=d;}else if(d<c)c=d;}
+  float e=1.-smoothstep(0.,.62,b-a),k=1.-smoothstep(0.,.9,c-a);
+  return (e*e*e*.42+k*k*k*.8)*(.35+.9*noise(p*.6-uTime*.07));}
+
 vec2 swell(vec2 p){return .5*(vec2(fbm(p*3.+uTime*.09),fbm(p*3.+9.-uTime*.08))-.46);}
 
 // the water and the moon; the red is kept apart, because it stains the name as well
@@ -89,18 +103,24 @@ vec3 surface(vec2 p,float a,vec2 sw,out float red,out float plume){
   vec4 mn=cut(uMoon,(p+g*.3+.05*vec2(fbm(vec2(p.x*3.,p.y*26.+uTime*.25))-.5,0))/zoom-vec2(.02,-.36),.15+.05*min(a,1.),1.,0.,1.);
   c+=mn.rgb*vec3(.5,.62,.62)*.6*smoothstep(.02,.4,uOpen)*smoothstep(.3,.62,fbm(vec2(p.x*4.,p.y*30.-uTime*.2)));
   vec2 b=w+.22*(vec2(fbm(w*3.+uTime*.05),fbm(w*3.+5.-uTime*.04))-.5);
-  float near=min(length(b-uAt[0]),min(length((b-uAt[1])*vec2(1,.9)),length(b-uAt[2])+.1))+.5*(1.-smoothstep(.4,1.,uOpen));
+  // the moonlight in it, stronger where your hand is
+  c+=vec3(.05,.075,.08)*net((p+g*.12)/zoom*3.4)*(.45+1.1*exp(-dot(p-uPoint,p-uPoint)*7.)*uHand.x)*smoothstep(.3,.9,uOpen);
+  // each of them bleeds at its own pace, and more when you come near (uWarm)
+  float near=min(length(b-uAt[0])-uWarm.x,min(length((b-uAt[1])*vec2(1,.9))-uWarm.y,length(b-uAt[2])+.1-uWarm.z))+.5*(1.-smoothstep(.4,1.,uOpen));
   red=.85*fall(.05,.5,near)*smoothstep(.25,.7,fbm(b*5.+vec2(0,-uTime*.06)));
   plume=bleeding(p+g*.04)*.85*(1.-uDive);
   return c;}
 
 vec3 below(vec2 p,float a){
-  float d=uDepth,lit=pow(1.-d,1.6);
-  vec3 c=mix(vec3(.007,.014,.017),vec3(.03,.088,.094),lit*fall(-.55,.6,p.y));
+  // cold moonlight at the top, and then only the teal that is left when everything else has been taken out
+  float d=uDepth,lit=light(),moon=fall(0.,.55,d);
+  vec3 c=mix(vec3(.004,.0145,.0155),mix(vec3(.018,.084,.082),vec3(.044,.088,.108),moon),lit*fall(-.55,.6,p.y));
   // light that got this far
   float x=p.x+p.y*.22;
   float rays=pow(fbm(vec2(x*3.2+uTime*.02,uTime*.07)),2.6)*2.4+.5*pow(fbm(vec2(x*8.-uTime*.03,3.+uTime*.05)),3.);
-  c+=vec3(.12,.24,.235)*rays*lit*fall(-.5,.55,p.y);
+  c+=mix(vec3(.07,.22,.21),vec3(.17,.25,.275),moon)*rays*lit*fall(-.5,.55,p.y);
+  // just under the surface the net is still sharp
+  if(lit>.2)c+=vec3(.13,.2,.21)*net(vec2(p.x*2.6,p.y*4.+uTravel*2.2))*lit*lit*lit*fall(-.5,.3,p.y);
   // the red, thinning out
   vec2 b=mat2(.8,.6,-.6,.8)*(p*1.25+vec2(0,uTravel*.35));b+=1.1*vec2(fbm(b*1.7+uTime*.03),fbm(b*1.7+7.-uTime*.03));
   c=mix(c,vec3(.3,.012,.028),smoothstep(.5,.82,fbm(b*2.1))*.75*pow(max(0.,1.-d*1.7),1.2));
@@ -180,14 +200,26 @@ vec3 surface(vec3 c,vec2 p,float a,vec4 m){
   return c*(1.-.72*smoothstep(.1,.42,p.y)*fall(.25,.75,abs(p.x)/max(a*.62,.5)));}
 
 vec3 below(vec3 c,vec2 p,float a,vec4 m){
-  c=rooms(c,p,a,m);
-  float lit=pow(1.-uDepth,1.6),glow=exp(-dot(p-uPoint,p-uPoint)*9.);
-  // motes: they hang where they are, so they stream past as you sink
+  // whatever touches the water down here bends the room as well
+  vec2 g=ripples(p);m.xy+=g*1.6;
+  c=mix(rooms(c,p,a,m),c,uRise*.8);
+  c+=vec3(.42,.56,.53)*max(0.,dot(g,vec2(.45,-.9)))*.3;
+  float lit=light(),glow=exp(-dot(p-uPoint,p-uPoint)*9.);
+  // air: it goes up, whatever you do
+  for(int i=0;i<2;i++){float f=float(i),s=4.2+f*3.6;
+    vec2 q=p*s+vec2(f*5.3+.22*sin(uTime*.7+p.y*4.+f),uTravel*s*(1.08+.24*f)+uTime*(.2+.13*f)),id=floor(q);
+    float h=hash(id+f*3.+11.);if(h<.93-.5*uRise)continue;
+    float R=.03+.055*fract(h*71.);
+    vec2 v=(fract(q)-.3-.4*vec2(hash(id+1.7),hash(id+8.3)))*vec2(1.+.4*uRush,1./(1.+1.5*uRush));
+    float rim=fall(0.,.012+.25*R,abs(length(v)-R)),shine=fall(0.,R*.45,length(v+R*vec2(.35,.4)));
+    c+=vec3(.55,.72,.69)*(rim*.45+shine*.8)*(.12+.3*lit+.45*glow+.25*uRise)*(1.-.6*uUp);}
+  // silt: it hangs where it is, sinking slowly, so it streams past as you go down
   for(int i=0;i<3;i++){float f=float(i),s=7.+f*6.;
     vec2 m=p*s+vec2(f*3.7+.3*sin(uTime*.1+f),uTravel*s*(.75-f*.2)-uTime*.05*(f+1.)),id=floor(m);
+    float r=hash(id+f+3.3);if(r<.66)continue;
     vec2 o=vec2(hash(id+f),hash(id+f+7.1))*.7+.15;
-    float r=hash(id+f+3.3),tw=.6+.4*sin(uTime*(.4+r)+r*40.);
-    c+=vec3(.5,.66,.62)*fall(.01,.05+.05*r,length((fract(m)-o)*vec2(1.+.4*uRush,1./(1.+1.6*uRush))))*step(.52,r)*tw*(.1+.22*lit+.5*glow)*(1.-.6*uUp);}
+    float tw=.6+.4*sin(uTime*(.4+r)+r*40.);
+    c+=vec3(.5,.66,.62)*fall(.01,.05+.05*r,length((fract(m)-o)*vec2(1.+.4*uRush,1./(1.+1.6*uRush))))*tw*(.1+.22*lit+.5*glow)*(1.-.6*uUp);}
   // the roses, from underneath and a long way down; and in the middle of them, whoever it was
   if(uUp>0.){vec2 v=(p-vec2(0,-.25))/min(1.,.45+a*.6)+(m.xy-.5)*.02;
     vec4 wm=woman(v-vec2(.006*sin(uTime*.3),.012),.27*uWomanAr,.2+.07*sin(uTime*.17),2.4);
@@ -211,14 +243,18 @@ void main(){
   // the small picture already holds both waters in the right proportion
   if(under<1.)c+=surface(base,p,a,m)*(1.-under);
   if(under>0.)c+=below(base,p,a,m)*under;
+  // your hand in it: a little moonlight, and a ring that comes after. Over something you can press, it opens and reddens
+  if(uHand.x>0.){float d=length(p-uPoint),R=.016+.015*uHand.y;
+    c+=(vec3(.03,.045,.048)*exp(-d*d*70.)+mix(vec3(.3,.37,.36),vec3(.46,.07,.1),uHand.y)*fall(0.,.0011+1.2/uRes.y,abs(d-R)))*uHand.x;}
   c*=clamp(1.-.85*pow(length((uv-.5)*vec2(.9,1.)),2.2),0.,1.);
-  c+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.028;
+  // 16 mm: the grain changes with the frame, 24 times a second, and sits in the greys more than in the black
+  c+=(hash(gl_FragCoord.xy+floor(fract(uTime)*24.)*3.79)-.5)*(.024+.05*sqrt(max(0.,dot(c,vec3(.33)))));
   frag=vec4(c,1);}`;
 
 type Art = { roses: [string, string, string]; woman: string; moving: string; moon: string };
 const UNITS = ['uRoses', 'uRoses2', 'uRoses3', 'uWoman', 'uMoon', 'uName', 'uSoft', 'uMore', 'uRoomA', 'uRoomB'] as const;
 const U_WOMAN = 3, U_NAME = 5, U_SOFT = 6, U_MORE = 7, U_ROOMS: [number, number] = [8, 9];
-const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uWomanAr', 'uMoving', 'uHas', 'uDolly', 'uShift', 'uKind'] as const;
+const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uWomanAr', 'uMoving', 'uHand', 'uWarm', 'uRise', 'uBusy', 'uHas', 'uDolly', 'uShift', 'uKind'] as const;
 
 export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, art: Art) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -333,8 +369,9 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
 
   const drops = new Float32Array(DROPS * 4).fill(-99);
   let nextDrop = 0;
+  let touched = -99; // when the water was last touched: still water is cheaper to draw
   const drop = (x: number, y: number, power: number) => {
-    drops.set([x, y, time, power], nextDrop * 4);
+    drops.set([x, y, (touched = time), power], nextDrop * 4);
     nextDrop = (nextDrop + 1) % DROPS;
     for (let i = 0; i < 3; i++) {
       const dx = rests[i * 2]! - x, dy = rests[i * 2 + 1]! - y, d = Math.hypot(dx, dy) + 0.05;
@@ -437,17 +474,20 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   let open = 0, hurry = 1, struck = false;
   let dive = 0, depth = 0, up = 0, travel = 0;
   let px = 0, py = 0, gx = 0, gy = 0, sx = 9, sy = 9, ox = 9, oy = 9;
+  // your hand: whether there is one (a mouse), and whether it is over something that can be pressed
+  let hand = 0, handTo = 0, over = 0, overTo = 0;
+  let rise = 0, riseTo = 0; // swimming back up
+  let calm = 0, beat = 0; // the tape: how loud it usually is, and when the water last jumped
+  const warm = new Float32Array(3);
   const foot = document.querySelector<HTMLElement>('footer');
   const rooms = mountRooms(gl, U_ROOMS, () => (still || held) && paint());
   function scrolled() {
     if (!H) return;
-    const whole = document.documentElement.scrollHeight - innerHeight;
     travel = scrollY / H;
     dive = clamp(scrollY / (innerHeight * 0.95));
-    depth = clamp((scrollY - innerHeight * 0.6) / Math.max(1, whole - innerHeight * 1.6));
+    depth = howDeep();
     up = foot ? clamp((innerHeight - foot.getBoundingClientRect().top) / (innerHeight * 0.75)) : 0;
     up *= up;
-    setDepth(clamp(scrollY / Math.max(1, whole)));
     rooms.scrolled();
     if (held) turnOver();
     if (still || held) paint();
@@ -476,6 +516,10 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       gl!.uniform1f(at.uTravel, travel);
       gl!.uniform1f(at.uOpen, open);
       gl!.uniform1f(at.uRush, rush);
+      gl!.uniform1f(at.uRise, rise);
+      gl!.uniform1f(at.uBusy, time - touched < 5 ? 1 : 0);
+      gl!.uniform3fv(at.uWarm, warm);
+      gl!.uniform2f(at.uHand, still || held ? 0 : hand, over);
       gl!.uniform2fv(at.uAt, rests);
       gl!.uniform3fv(at.uRose, roses);
       gl!.uniform4fv(at.uPetal, petalAt);
@@ -491,6 +535,20 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       gl!.uniform1i(at.uKind, room.kind);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
+  }
+
+  /** Somewhere on the screen, in the water's own coordinates. */
+  const touchAt = (x: number, y: number, power: number) => drop((x / W - 0.5) * (W / H), y / H - 0.5, power);
+  // The tape is playing: when a low note swells, the water around it does too.
+  function dance(now: number) {
+    const loud = trackLevel();
+    if (!loud) return;
+    if (loud > calm * 1.08 && now - beat > 210) {
+      beat = now;
+      const r = document.querySelector('.is-playing .thing__art')?.getBoundingClientRect();
+      if (r && r.bottom > 0 && r.top < innerHeight) touchAt(r.left + r.width / 2, r.top + r.height / 2, 0.3 + Math.min(0.6, (loud - calm) * 4));
+    }
+    calm += (loud - calm) * 0.04;
   }
 
   // If the machine can't keep up, give up what is seen least first: the soft picture, then pixels
@@ -556,6 +614,15 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     const k = 1 - Math.exp(-dt * 5);
     px += (gx - px) * k;
     py += (gy - py) * k;
+    hand += (handTo - hand) * k;
+    over += (overTo - over) * Math.min(1, dt * 9);
+    rise += (riseTo - rise) * Math.min(1, dt * (riseTo ? 3 : 1.4));
+    if (dive < 0.95)
+      for (let i = 0; i < 3; i++) {
+        const close = gx || gy ? Math.max(0, 1 - Math.hypot(px - rests[i * 2]!, py - rests[i * 2 + 1]!) / 0.46) : 0;
+        warm[i]! += (0.13 * close + 0.024 * Math.sin(time * 0.5 + i * 2.1) - warm[i]!) * (1 - Math.exp(-dt * 1.2));
+      }
+    dance(now);
     nextFrame();
     paint();
   }
@@ -592,7 +659,12 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     if (!W || !H) return;
     gx = (e.clientX / W - 0.5) * (W / H);
     gy = e.clientY / H - 0.5;
-    if (still || held || dive > 0.8) return;
+    handTo = e.pointerType === 'mouse' ? 1 : 0;
+    if (still || held) return;
+    if (dive > 0.8) {
+      if (e.type === 'pointerdown') drop(gx, gy, 0.6);
+      return;
+    }
     const jump = Math.hypot(gx - ox, gy - oy);
     if (e.type === 'pointermove' && jump < 0.3) push(gx, gy, gx - ox, gy - oy);
     ox = gx;
@@ -611,13 +683,21 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     if (e.type === 'pointerdown' || Math.hypot(gx - sx, gy - sy) > 0.07) {
       sx = gx;
       sy = gy;
-      drop(gx, gy, e.type === 'pointerdown' ? 1 : 0.8);
+      drop(gx, gy, e.type === 'pointerdown' ? 1 : 0.65);
       sink = Math.max(0, sink - 0.1);
     }
   };
   addEventListener('pointermove', touch, { passive: true });
   addEventListener('pointerdown', touch, { passive: true });
   addEventListener('scroll', scrolled, { passive: true });
+  document.addEventListener('pointerover', (e) => (overTo = (e.target as Element).closest?.('a, button, label, .thing__art') ? 1 : 0), { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => (handTo = 0));
+  // something on the page touched the water
+  document.addEventListener('water:touch', (e) => {
+    const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+    if (W && !still && !held) touchAt(x, y, 0.75);
+  });
+  document.addEventListener('water:rise', (e) => (riseTo = (e as CustomEvent<boolean>).detail ? 1 : 0));
   // you come up for air, and so does the name
   document.addEventListener('water:surface', () => {
     if (still || held) return;
@@ -642,7 +722,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   if (scrollY > innerHeight * 0.3) (open = 1), (sink = 0.08), (struck = true);
   size();
   new ResizeObserver(size).observe(canvas);
-  new ResizeObserver(() => (rooms.measure(), scrolled())).observe(document.body);
+  new ResizeObserver(() => (measureDepth(), rooms.measure(), scrolled())).observe(document.body);
   run();
   document.documentElement.classList.add('has-water');
   setTimeout(roll, 2500);

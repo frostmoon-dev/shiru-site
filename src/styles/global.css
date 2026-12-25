@@ -97,6 +97,32 @@ body {
 ::view-transition-new(root) {
   animation-duration: 0.8s;
 }
+/* from the river to the shore and back: down into the dark first, then up out of it */
+html:active-view-transition-type(under) {
+  &::view-transition {
+    background: #060c0e;
+  }
+  &::view-transition-old(root) {
+    animation: go-under 0.55s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-new(root) {
+    animation: come-up 0.75s 0.4s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes go-under {
+  to {
+    opacity: 0;
+    transform: translateY(-2.5%) scale(1.035);
+  }
+}
+@keyframes come-up {
+  from {
+    opacity: 0;
+    transform: translateY(2%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;

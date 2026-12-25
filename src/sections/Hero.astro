@@ -11,7 +11,7 @@ import { workPath } from '../lib/mode';
 
 <canvas class="water" data-water data-art={JSON.stringify({ roses: [roses1, roses2, roses3], woman, moving, moon })} aria-hidden="true"></canvas>
 
-<section id="top" class="hero" aria-labelledby="hero-name">
+<section id="top" class="hero" aria-labelledby="hero-name" style={`--roses:url(${roses1});--rose:url(${roses2})`}>
   <h1 id="hero-name" class="hero__name">{hero.name}</h1>
   <div class="wrap hero__under">
     <p class="hero__sinking">
@@ -29,7 +29,9 @@ import { workPath } from '../lib/mode';
 <script>
   import { mountWater } from '../lib/water';
   const canvas = document.querySelector<HTMLCanvasElement>('[data-water]')!;
-  void mountWater(canvas, document.querySelector<HTMLElement>('#hero-name')!, JSON.parse(canvas.dataset.art!)).catch(() => {});
+  void mountWater(canvas, document.querySelector<HTMLElement>('#hero-name')!, JSON.parse(canvas.dataset.art!))
+    .catch(() => {})
+    .then(() => document.documentElement.classList.toggle('no-water', !document.documentElement.classList.contains('has-water')));
 </script>
 
 <style>
@@ -45,6 +47,46 @@ import { workPath } from '../lib/mode';
   }
   :global(.has-water) .water {
     opacity: 1;
+  }
+  /* A machine that can't draw the water gets a picture of it: two roses, the red, and light that goes as you go down. */
+  :global(.no-water) .water {
+    display: none;
+  }
+  :global(.no-water body)::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120% 80% at 50% 0, #1d3a40, #0a1c20 45%, transparent 75%);
+    opacity: calc(1 - var(--depth, 0) * 0.92);
+    pointer-events: none;
+  }
+  :global(.no-water) .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: radial-gradient(26rem 20rem at 6% 26%, rgb(110 8 20 / 0.6), transparent), radial-gradient(24rem 20rem at 95% 60%, rgb(110 8 20 / 0.5), transparent);
+  }
+  :global(.no-water) .hero::before,
+  :global(.no-water) .hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: min(24rem, 46vw);
+    aspect-ratio: 1;
+    background: var(--roses) center / contain no-repeat;
+    filter: saturate(0.6) brightness(0.72);
+  }
+  :global(.no-water) .hero::before {
+    left: -4vw;
+    top: 8svh;
+    rotate: -28deg;
+  }
+  :global(.no-water) .hero::after {
+    right: -5vw;
+    top: 44svh;
+    background-image: var(--rose);
+    rotate: 137deg;
   }
   .hero:focus {
     outline: none;
