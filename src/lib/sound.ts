@@ -6,10 +6,12 @@
 let ctx: AudioContext | undefined;
 let bed: GainNode;
 let muffle: BiquadFilterNode;
+let ears: BiquadFilterNode; // the same water, between you and the drops
 let cave: ConvolverNode;
 let on = false;
 let deep = 0;
 let track: HTMLAudioElement | undefined;
+let listening: { node: AnalyserNode; bins: Uint8Array<ArrayBuffer> } | undefined;
 
 const TRACK = '/media/theme.mp3'; // Teha's own piece, "The Tea Party That Never Ended"
 
@@ -41,7 +43,10 @@ function wake(): AudioContext {
   }
   cave.connect(out);
 
-  muffle = new BiquadFilterNode(c, { type: 'lowpass', frequency: 700, Q: 0.4 });
+  muffle = new BiquadFilterNode(c, { type: 'lowpass', frequency: cutoff(), Q: 0.4 });
+  ears = new BiquadFilterNode(c, { type: 'lowpass', frequency: cutoff(), Q: 0.4 });
+  ears.connect(cave);
+  ears.connect(c.destination);
   bed = new GainNode(c, { gain: 0 });
   // below 50 Hz small speakers only rattle
   muffle.connect(bed).connect(new BiquadFilterNode(c, { type: 'highpass', frequency: 50 })).connect(out);
@@ -52,6 +57,14 @@ function wake(): AudioContext {
   lfo(c, 0.07, 0.7, swell.gain);
   water.connect(swell).connect(muffle);
   water.start();
+
+  // the surface: small bright water, lapping. The filter takes it away first, so it is only there at the top
+  const lap = new AudioBufferSourceNode(c, { buffer: noise(c, 6, (_, __, last) => last * 0.55 + (Math.random() * 2 - 1) * 0.3), loop: true });
+  const lapping = new GainNode(c, { gain: 0.035 });
+  lfo(c, 0.23, 0.02, lapping.gain);
+  lfo(c, 0.61, 0.012, lapping.gain);
+  lap.connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: 2600, Q: 0.6 })).connect(lapping).connect(muffle);
+  lap.start();
 
   // the hum: a minor chord spread very wide, each voice slightly out with itself
   for (const [f, g] of [[55, 0.1], [82.2, 0.1], [130.6, 0.1], [196.4, 0.065], [311, 0.035]] as const) {
@@ -86,18 +99,26 @@ export function drip(power = 0.5, pan = 0) {
   g.gain.linearRampToValueAtTime(0.09 * power, t + 0.004);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
   const place = new StereoPannerNode(ctx, { pan: Math.max(-1, Math.min(1, pan)) });
-  o.connect(g).connect(place);
-  place.connect(cave);
-  place.connect(ctx.destination);
+  o.connect(g).connect(place).connect(ears);
   o.start(t);
   o.stop(t + 0.2);
 }
 
+/** Air at the top (7 kHz), only pressure at the bottom (190 Hz). Most of it goes in the first few metres. */
+const cutoff = () => 7000 * (190 / 7000) ** (deep ** 0.6);
 function mix() {
   if (!ctx) return;
   const t = ctx.currentTime;
   bed.gain.setTargetAtTime(trackPlaying() ? 0.08 : 0.5, t, 0.8);
-  muffle.frequency.setTargetAtTime(1200 * (1 - deep) ** 1.6 + 190, t, 0.6);
+  for (const filter of [muffle, ears]) filter.frequency.setTargetAtTime(cutoff(), t, 0.35);
+}
+/** How loud the tape is this moment, 0 to 1, in the low notes. 0 when it isn't playing. */
+export function trackLevel() {
+  if (!listening || !trackPlaying()) return 0;
+  listening.node.getByteFrequencyData(listening.bins);
+  let sum = 0;
+  for (let i = 1; i < 14; i++) sum += listening.bins[i]!;
+  return sum / 13 / 255;
 }
 /** How far down the page is, 0 to 1. */
 export function setDepth(d: number) {
@@ -140,6 +161,10 @@ export function toggleTrack() {
     track = new Audio(TRACK);
     track.loop = true;
     track.volume = 0.6;
+    // it goes through here only to be listened to: the water moves with it, but never muffles it
+    const node = new AnalyserNode(ctx!, { fftSize: 256, smoothingTimeConstant: 0.55 });
+    new MediaElementAudioSourceNode(ctx!, { mediaElement: track }).connect(node).connect(ctx!.destination);
+    listening = { node, bins: new Uint8Array(node.frequencyBinCount) };
   }
   const mine = track;
   const lost = () => {

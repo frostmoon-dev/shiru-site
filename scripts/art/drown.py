@@ -360,6 +360,15 @@ def drop_specks(rgba: Image.Image, min_pixels: int = 180) -> Image.Image:
     return rgba
 
 
+def clear_frame(rgba: Image.Image, width: int = 5) -> Image.Image:
+    """The photograph's own border, a pixel wide and half seen-through. A glow would light it up."""
+    alpha = Image.new('L', rgba.size, 0)
+    inside = (width, width, rgba.width - width, rgba.height - width)
+    alpha.paste(rgba.getchannel('A').crop(inside), inside[:2])
+    rgba.putalpha(alpha)
+    return rgba
+
+
 def build_all() -> None:
     specs = [
         # Surface roses, moon, hand (plain=True; water.ts applies its own GLSL grade)
@@ -373,7 +382,7 @@ def build_all() -> None:
         # Deep belongings (9 unique specimens)
         ('cat', 'cat.jpg', 900, 0.45, False, 1.06, lambda im: tight_crop(drop_specks(flood_alpha(im, 'black', thresh=32, feather=18)))),
         ('coffee', 'coffee.jpg', 900, 0.65, False, 1.02, lambda im: process_coffee(im)),
-        ('mirror', 'mirror.jpg', 900, 0.55, False, 1.05, lambda im: tight_crop(drop_specks(flood_alpha(im, 'white', thresh=70, feather=18, sat_max=22)))),
+        ('mirror', 'mirror.jpg', 900, 0.55, False, 1.05, lambda im: clear_frame(tight_crop(drop_specks(flood_alpha(im, 'white', thresh=70, feather=18, sat_max=22))))),
         ('book', 'book.jpg', 900, 0.48, False, 0.98, lambda im: tight_crop(drop_specks(flood_alpha(im, 'black', thresh=46, feather=18)))),
         ('hat', 'hat.jpg', 900, 0.55, False, 1.28, lambda im: process_hat(im)),
         ('heart', 'heart.jpg', 900, 0.52, False, 0.98, lambda im: tight_crop(drop_specks(flood_alpha(im, 'black', thresh=48, feather=18)))),

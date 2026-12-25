@@ -19,6 +19,18 @@ import Waterline from '../sections/Waterline.astro';
 </Base>
 
 <script>
+  import { mountDescent } from '../lib/descent';
+  mountDescent();
+
+  // Ways to reach me disturb the riverbed: a ring goes out from each when you come to it.
+  const ring = (e: Event) => {
+    const link = (e.target as Element).closest?.('.links a, .foot a');
+    if (!link || (e instanceof PointerEvent && link.contains(e.relatedTarget as Node | null))) return;
+    const r = (link.querySelector('svg') ?? link).getBoundingClientRect();
+    document.dispatchEvent(new CustomEvent('water:touch', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }));
+  };
+  for (const type of ['pointerover', 'focusin', 'click']) document.addEventListener(type, ring, { passive: true });
+
   // Marks this tab, so the work page can offer the way back to people who came from here (and only them).
   try {
     sessionStorage.setItem('site:from-home', '1');

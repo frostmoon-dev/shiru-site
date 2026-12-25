@@ -46,6 +46,8 @@ import doors from '../assets/water/doors.webp?url';
         height: 100svh;
         overflow: clip;
         perspective: 1500px;
+        /* the angle at which a door is edge-on to you, and so not there. The wider the screen, the further it has to go */
+        --open: calc(91deg + atan2(50vw, 1500px));
       }
       .gate__leaf,
       .gate__light {
@@ -84,10 +86,10 @@ import doors from '../assets/water/doors.webp?url';
       }
     }
   }
-  /* edge-on to you, and so not there; shut; and open again */
+  /* open; shut; and open again */
   @keyframes swing-left {
     0% {
-      transform: rotateY(97deg);
+      transform: rotateY(var(--open));
       animation-timing-function: ease-out;
     }
     26%,
@@ -98,12 +100,12 @@ import doors from '../assets/water/doors.webp?url';
       transform: rotateY(3deg);
     }
     100% {
-      transform: rotateY(97deg);
+      transform: rotateY(var(--open));
     }
   }
   @keyframes swing-right {
     0% {
-      transform: rotateY(-97deg);
+      transform: rotateY(calc(var(--open) * -1));
       animation-timing-function: ease-out;
     }
     26%,
@@ -114,7 +116,7 @@ import doors from '../assets/water/doors.webp?url';
       transform: rotateY(-3deg);
     }
     100% {
-      transform: rotateY(-97deg);
+      transform: rotateY(calc(var(--open) * -1));
     }
   }
   @keyframes light {

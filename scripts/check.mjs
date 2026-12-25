@@ -82,20 +82,93 @@ async function swim() {
   await page.context().close();
 }
 
+/** The weight of the water: who gets it, who doesn't, and what goes by how deep you are. */
+async function descent() {
+  const libs = (page) => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /lenis|gsap|ScrollTrigger/.test(r.name)).length);
+  const depth = (page) => page.evaluate(() => Number(getComputedStyle(document.documentElement).getPropertyValue('--depth')));
+  const gliding = (page) => page.waitForFunction(() => document.documentElement.classList.contains('lenis'), null, { timeout: 8000 }).then(() => true, () => false);
+  const page = await open('/', { viewport: { width: 1000, height: 600 } });
+  await page.addInitScript(() => {
+    // what the water sounds like: every low-pass filter, as it is made
+    window.filters = [];
+    const Real = window.BiquadFilterNode;
+    window.BiquadFilterNode = function (c, o) { const f = new Real(c, o); if (o.type === 'lowpass') window.filters.push(f); return f; };
+    window.touches = 0;
+    document.addEventListener('water:touch', () => window.touches++);
+  });
+  await page.reload();
+  ok('with a mouse the page has inertia', await gliding(page));
+  ok('depth is 0 at the surface', (await depth(page)) === 0);
+  await page.getByRole('button', { name: 'Listen underwater' }).click();
+  await page.waitForFunction(() => window.filters[0]?.context.currentTime > 0.5, null, { timeout: 8000 }).catch(() => {});
+  // the first is on the running water; the drops have their own, which sleeps until one falls
+  const pitch = () => page.evaluate(() => Math.round(window.filters[0]?.frequency.value));
+  const air = await pitch();
+  await page.mouse.move(500, 300);
+  const from = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(1600);
+  const wheeled = await page.evaluate(() => scrollY);
+  ok('the wheel still goes as far as it should', Math.abs(wheeled - from - 600) < 30, `${from} -> ${wheeled}`);
+  // the browser drops a key now and then while the processor is busy drawing the water, so it is pressed again
+  const key = async (name, moved) => {
+    for (let n = 0; n < 5; n++) {
+      await page.keyboard.press(name);
+      if (await page.waitForFunction(moved, wheeled, { timeout: 2500 }).then(() => true, () => false)) return true;
+    }
+    return false;
+  };
+  const paged = await key('PageDown', (y) => scrollY > y + 300), home = await key('Home', () => scrollY === 0);
+  ok('and so does the keyboard, both ways', paged && home, `down ${paged}, up ${home}`);
+  await page.evaluate(() => document.querySelector('header a[href$="#letter"]').click());
+  const there = await page.waitForFunction(() => Math.abs(document.querySelector('#letter').getBoundingClientRect().top) < 140, null, { timeout: 8000 }).then(() => true, () => false);
+  await page.waitForFunction(() => window.filters[0]?.frequency.value < 400, null, { timeout: 12000 }).catch(() => {});
+  const water = await pitch();
+  ok('a link goes where it says, and that is the riverbed', there && (await depth(page)) > 0.95, String(await depth(page)));
+  ok('the water is muffled down there', air > 4000 && water < 400, `${air} Hz -> ${water} Hz`);
+  const before = await page.evaluate(() => window.touches);
+  await page.locator('.links a').first().hover();
+  await page.locator('.links a').nth(1).focus();
+  ok('ways to reach me disturb the water', (await page.evaluate(() => window.touches)) >= before + 2);
+  await page.evaluate(() => document.querySelector('[data-hold]').click()); // the bar is put away down here
+  ok('"Hold still" takes the inertia away', await page.waitForFunction(() => !document.documentElement.classList.contains('lenis'), null, { timeout: 3000 }).then(() => true, () => false));
+  await page.context().close();
+  for (const [who, opts] of [['on a phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['with less motion', { reducedMotion: 'reduce', viewport: { width: 700, height: 500 } }]]) {
+    const p = await open('/', opts);
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await p.waitForTimeout(500);
+    ok(`${who} the libraries are never fetched, and depth still works`, (await libs(p)) === 0 && (await depth(p)) === 1, `${await libs(p)} files, depth ${await depth(p)}`);
+    await p.context().close();
+  }
+  // a machine that can't draw the water
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 700 } }), dry = await ctx.newPage();
+  await dry.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind === 'webgl2' ? null : real.call(this, kind, ...rest); };
+  });
+  await dry.goto(base);
+  await dry.locator('html.no-water').waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
+  ok('without WebGL there is a picture of the water, and the name', (await dry.locator('h1').isVisible()) && (await dry.evaluate(() => getComputedStyle(document.querySelector('.hero'), '::before').backgroundImage.includes('url'))));
+  await ctx.close();
+}
+
 /** The movement itself. A build step once dropped every scroll animation without a word. */
 async function motion() {
   const scrolled = (page, name) => page.evaluate((n) => document.getAnimations().filter((a) => a.animationName === n && !(a.timeline instanceof DocumentTimeline)).length, name);
   const page = await open('/', { deviceScaleFactor: 2, viewport: { width: 1000, height: 700 } });
   await page.locator('html.has-water').waitFor({ state: 'attached' });
   ok('the water is drawn at the full resolution of the screen', (await page.locator('[data-water]').evaluate((c) => c.width / c.clientWidth)) >= 2);
-  for (const name of ['surface', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in', 'loom', 'somebody', 'descend', 'swing-left', 'swing-right']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
+  for (const name of ['refract', 'rule', 'sinkpast', 'go-under', 'along', 'rise', 'turn', 'come-to-rest', 'reach-in', 'loom', 'somebody', 'descend', 'swing-left', 'swing-right']) ok(`"${name}" follows the scroll`, (await scrolled(page, name)) > 0);
   const leaves = (at) => page.evaluate(async (part) => {
     const gate = document.querySelector('[data-gate]'), top = gate.getBoundingClientRect().top + scrollY;
     scrollTo({ top: part === 'letter' ? document.querySelector('#letter').getBoundingClientRect().top + scrollY : top + part * (gate.offsetHeight - innerHeight), behavior: 'instant' });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    // how squarely each leaf faces you: 1 is shut, 0 or less is edge-on and gone
+    // how squarely each leaf faces you: 1 is shut, 0 or less is past square
     return [...document.querySelectorAll('.gate__leaf')].map((l) => new DOMMatrix(getComputedStyle(l).transform).m11);
   }, at);
+  // and once open, how much of the screen they still cover
+  const covered = () => page.evaluate(() => { const [l, r] = [...document.querySelectorAll('.gate__leaf')].map((e) => e.getBoundingClientRect()); return Math.max(l.right, innerWidth - r.left); });
   const room = (n) => page.evaluate(async (i) => {
     const t = document.querySelectorAll('[data-thing]')[i], r = t.getBoundingClientRect();
     document.querySelector('#deep').style.opacity = 0; // the room, not what is in it
@@ -116,7 +189,7 @@ async function motion() {
   const apart = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) > 12;
   ok('the belongings are kept in different rooms', apart(hotel, asylum) && apart(asylum, camp) && apart(camp, hotel), JSON.stringify({ hotel, asylum, camp }));
   ok('the doors shut in front of you', (await leaves(0.3)).every((m) => m > 0.99));
-  ok('and are out of the way by the time you reach the letter', (await leaves('letter')).every((m) => m < 0));
+  ok('and are out of the way by the time you reach the letter', (await leaves('letter')).every((m) => m < 0) && (await covered()) < 24, `${await covered()}px`);
   let holes = 0;
   for (let k = 0; k < 3; k++) {
     for (const y of [2600, 2300]) {
@@ -368,7 +441,7 @@ const parts = {
   motion: [motion, workPage],
   home: [personal, phone, theLetter, audits(['/', '/work/'])],
   still: [holdStill, lostTape, narrow],
-  rest: [swim, audits(['/movements/the-developer/', '/404.html'])],
+  rest: [swim, descent,audits(['/movements/the-developer/', '/404.html'])],
 };
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? Object.keys(parts);
 for (const name of only) await Promise.all(parts[name].map((run) => run()));

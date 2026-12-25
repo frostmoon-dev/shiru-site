@@ -56,6 +56,16 @@ The page for a single job (`/movements/…`) follows the work page. The "not fou
 | 6 | The riverbed | A sheet of paper and a hand |
 | 7 | Looking up | The light, the roses a long way off, the way back |
 
+**Depth.** `--depth` on `<html>` runs from 0 at the surface to 1 at the riverbed (`src/lib/depth.ts`). Light, sound and the picture without WebGL all take it from there, so nothing keeps its own idea of how deep it is:
+
+| | At 0 | At 1 |
+| --- | --- | --- |
+| Light | cold moonlight, blue in it | teal-black, nothing else left |
+| Net of light on the water | sharp just under the surface | gone |
+| Sound | open to 7 kHz, water lapping | 190 Hz, only pressure |
+
+Silt sinks and air rises, whichever way the reader is going. On the way back up (`water:rise`) the air streams and the light opens sooner than it closed.
+
 No two neighbouring scenes may share a background or a way of arriving. This is what stops the page feeling static.
 
 ### The rooms
@@ -83,6 +93,8 @@ A new room needs a transition that belongs to that room. A plain crossfade is fo
 | Type, colour, spacing, button, motion curve | `src/styles/global.css` |
 | Water, light, roses, petals, the woman | `src/lib/water.ts` |
 | Rooms and their transitions | `src/lib/rooms.ts` |
+| How deep you are (`--depth`) | `src/lib/depth.ts` |
+| Inertia, and what is tied to scroll speed (Lenis, GSAP) | `src/lib/descent.ts` |
 | Every word | `src/content/site.ts` |
 | Processed art, and its originals | `src/assets/water/`, `src/assets/source/` with `SOURCES.md` |
 | Scripts that make the art | `scripts/art/` |
@@ -190,7 +202,7 @@ Other rules:
 
 - Corners are square. The only curves belong to real things: a blot of ink, a petal, a bubble, a cassette reel, the round mirror, and the `0.25rem` ends of the history lines.
 - No cards, no pills, no glass. The phone menu is the only panel: flat ground colour with a `1px` line around it.
-- Depth comes from darkness, blur and scale, as it does under water. No drop shadows on interface elements. Hero and bar text have a soft dark shadow, only so they can be read over the roses.
+- Depth comes from darkness, blur and scale, as it does under water. No drop shadows on interface elements. The one belonging you are close to has a thin ivory edge and a soft red glow, never two at once. Hero and bar text have a soft dark shadow, only so they can be read over the roses.
 - Lines are `1px`, `1.5px` for fields and dashed history lines, and `2px` for anything red.
 
 ## Icons
@@ -247,12 +259,21 @@ Motion is water: slow, heavy, never bouncy, and slowing to a stop.
 | Small interface moves: bar, underline, open and close | `cubic-bezier(0.2, 0.7, 0.1, 1)`, `0.35s` to `0.5s` |
 | Colour change | `0.2s` |
 | Page to page | crossfade, `0.8s` |
+| Between the personal page and the work page | under black water: down `0.55s`, up `0.75s`, `1.15s` in all |
+| Wheel inertia (Lenis) | `lerp 0.09`, mouse and trackpad only |
+| "By day" and its reflection | slide `3.5%` of the screen in opposite directions, lean up to `8deg` with speed, upright again in `0.9s` |
+| Tilt of the belonging you are near | up to `9deg` towards the pointer, `0.9s` |
 | Drifting, breathing, swaying | `ease-in-out`, alternating, `4.6s` to `14s` |
 | Scenes and rooms | tied to scrolling, so the reader sets the speed |
 
-- Titles: letters come up out of the water one after another (`Title.astro`). Paragraphs on the personal page rise once (`data-rise`).
+- Titles: letters come up out of the water one after another (`Title.astro`). On the personal page they are seen through it first, spread and bent, and end exactly at rest. Paragraphs on the personal page rise once (`data-rise`).
 - Every belonging has one small thing still going on: a cat breathing, a page turning, a candle, a hand behind the glass.
-- Things respond: water ripples, roses give, belongings move when you brush past.
+- Things respond: water ripples, roses give and bleed more when you come near, belongings move when you brush past. Contact links send out a ring. The tape moves the water around it while it plays.
+- The pointer stays the visitor's own. In the water behind it there is a little light and a thin ring, which opens and turns red over anything that can be pressed.
+- "By day" is drafted: six hairlines rule the house before it is there. Under the water the same lines are broken. They measure the house, so they never spread into a background grid.
+- Flicker belongs to light on a thing, never to words: two dips in half a second, every 13 seconds, on the belonging you are near.
+- **Touch screens** get the real water, `--depth` and every scroll scene, but not Lenis, GSAP, the ring, the tilt or the glow. The libraries are never downloaded there, nor with reduced motion.
+- **Without WebGL** (`.no-water`): still roses, the red and a light that fades with `--depth`, all in CSS.
 - Never fade everything up in the same way. Never add movement with no source in the scene.
 - **Reduced motion:** everything holds still, rooms crossfade as you scroll, and the film of the woman is not loaded.
 - **Hold still** (`src/lib/hold.ts`): stops everything that moves by itself, and stays on for the tab. Scrolling still moves things. Anything new that runs by itself must stop for it: endless CSS animations do so on their own, code has to ask `holding()`.
@@ -273,7 +294,7 @@ Motion is water: slow, heavy, never bouncy, and slowing to a stop.
 
 ## Sound
 
-Off until asked for, on every visit. Pressure, a low hum and an occasional drip, made in the browser and duller the deeper you go. The only recording is Teha’s own piece, "The Tea Party That Never Ended". None of Agnes Obel’s music is used. The button always says which state it is in: play, finding the tape, or stop. If the track can’t be loaded, a sentence under the button says so, and pressing again tries again.
+Off until asked for, on every visit. Pressure, a low hum and an occasional drip, made in the browser. One low-pass filter follows `--depth`, so it is open air at the top and only pressure on the riverbed, and it opens again as you swim up. The track is never filtered. The only recording is Teha’s own piece, "The Tea Party That Never Ended". None of Agnes Obel’s music is used. The button always says which state it is in: play, finding the tape, or stop. If the track can’t be loaded, a sentence under the button says so, and pressing again tries again.
 
 ## Voice and copy
 
@@ -292,6 +313,7 @@ Off until asked for, on every visit. Pressure, a low hum and an occasional drip,
 - Cards in a grid, icon tiles above headings, badges, pills, glass panels, gradient text, purple to blue.
 - A second accent colour. Gold and orange belong inside the rooms, not in the interface.
 - Small capital labels above headings, numbered sections, decorative arrows.
+- A replaced cursor, a marquee, a full-page grid, film scratches, or anything that flickers while it is being read.
 - A generic crossfade or fade-up where a scene could have its own way in.
 - Anything from `ui-ux-pro-max` or another tool that conflicts with this file. This file wins.
 
