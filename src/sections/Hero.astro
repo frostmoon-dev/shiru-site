@@ -1,5 +1,5 @@
 ---
-import hand from '../assets/water/hand-surface.webp?url';
+import woman from '../assets/water/woman.webp?url';
 import moon from '../assets/water/moon.webp?url';
 import roses1 from '../assets/water/roses-1.webp?url';
 import roses2 from '../assets/water/roses-2.webp?url';
@@ -8,7 +8,7 @@ import { hero, work } from '../content/site';
 import { workPath } from '../lib/mode';
 ---
 
-<canvas class="water" data-water data-art={JSON.stringify({ roses: [roses1, roses2, roses3], hand, moon })} aria-hidden="true"></canvas>
+<canvas class="water" data-water data-art={JSON.stringify({ roses: [roses1, roses2, roses3], woman, moon })} aria-hidden="true"></canvas>
 
 <section id="top" class="hero" aria-labelledby="hero-name">
   <h1 id="hero-name" class="hero__name">{hero.name}</h1>
@@ -44,6 +44,11 @@ import { workPath } from '../lib/mode';
   }
   :global(.has-water) .water {
     opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .water {
+      transition: none;
+    }
   }
   .hero:focus {
     outline: none;

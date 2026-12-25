@@ -11,6 +11,7 @@ that are bleeding and a name that sinks when it's left alone. Scrolling takes yo
 | The surface | The name | One drop of blood falls and the name comes up after it. It sinks while nobody touches it; stirring the water brings it back. Petals fall, float and drown, and the roses give when you push them. Scroll, and you pass through it. |
 | The waterline | About | "By day" stands above the water, and at first so does its reflection. Then it turns red and says "By night". The line itself is water: touch it. |
 | The deep | Hobbies | Nine drowned belongings, nearly black until you come close. They give when you brush past, and each still has something going on: a candle in the house, a page turning, a hand behind the glass. |
+| Between them | | A house stands on the waterline, and in its reflection somebody is in. A spiral staircase takes you down to the belongings. A pair of doors swings shut behind them, and opens on the letter. |
 | The riverbed | Contact | A sheet of paper, and a hand. The ink runs as you write. Send the letter and the paper floats up, and the hand reaches after it too late. |
 | Looking up | Footer | The light, the roses around it a long way away, and their petals coming down to you. The way back up is a swim. |
 | Still water | The work page | The same water at first light, perfectly still. Here the reflection matches. Nothing personal, and no blood. |
@@ -89,6 +90,7 @@ src/
   pages/               index, [...work] (/work/), movements/[slug], 404, robots.txt, site.webmanifest
 scripts/
   art/drown.py         regenerates src/assets/water from src/assets/source (pure Pillow)
+  art/ghosts.py        the same for the four pictures behind the scroll transitions
   make-brand.mjs       regenerates the social cards and icons from the running site
   check.mjs, shots.mjs tests and screenshots
 ```

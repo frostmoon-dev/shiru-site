@@ -1,5 +1,7 @@
 ---
 /** About. Day stands above the water; what looks back up from under it is somebody else. */
+import { Image } from 'astro:assets';
+import house from '../assets/water/house.webp';
 import Reflection from '../components/Reflection.astro';
 import Title from '../components/Title.astro';
 import { about, homeChapters } from '../content/site';
@@ -14,6 +16,7 @@ const ch = homeChapters.waterline;
   </div>
 
   <div class="day" data-pale>
+    <div class="house" aria-hidden="true"><Image src={house} alt="" widths={[760, house.width]} quality={70} sizes="(max-width: 999px) max(110vw, 34rem), 66vw" loading="lazy" /></div>
     <div class="wrap line__row">
       <h3 class="line__word">{about.day.title}</h3>
       <p class="line__text" data-rise>{about.day.body}</p>
@@ -21,6 +24,13 @@ const ch = homeChapters.waterline;
   </div>
 
   <div class="dusk">
+    <!-- the same house, except that somebody is in -->
+    <div class="house house--under" aria-hidden="true">
+      <div class="house__shake">
+        <Image src={house} alt="" widths={[760, house.width]} quality={70} sizes="(max-width: 999px) max(110vw, 34rem), 66vw" loading="lazy" />
+        <i class="pane"></i><i class="pane pane--gable"></i><i class="pane pane--attic"></i>
+      </div>
+    </div>
     <canvas class="line__wave" data-js data-wave aria-hidden="true"></canvas>
     <div class="wrap line__row">
       <div class="line__word line__word--under" data-under>
@@ -76,6 +86,53 @@ const ch = homeChapters.waterline;
     color: var(--fg);
     background: linear-gradient(transparent, #7e928d 9rem, #a9bab5 17rem, #c3cfca);
     padding-top: 18rem;
+    position: relative;
+  }
+  /* It stands on the water, and the water has it too. --tall is how much of the page it needs. */
+  .line {
+    --house: clamp(34rem, 110vw, 60rem);
+    --tall: calc(var(--house) * 0.299);
+  }
+  .house {
+    position: absolute;
+    bottom: 0;
+    /* beside the word, not behind it */
+    left: calc(74% - var(--house) / 2);
+    width: var(--house);
+    pointer-events: none;
+  }
+  .house img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .house--under {
+    inset: 0 auto auto calc(74% - var(--house) / 2);
+    transform: scaleY(-1);
+    mask: linear-gradient(transparent, #000 45%);
+  }
+  .pane {
+    position: absolute;
+    left: 54.9%;
+    top: 39.2%;
+    width: 1.05%;
+    height: 9.2%;
+    /* a lamp behind the glass, and the bar across the sash */
+    background: linear-gradient(transparent 47%, #2a0a0d 47% 54%, transparent 54%), radial-gradient(90% 60% at 50% 70%, #d8434a, #7d1019 70%, #3d090f);
+    box-shadow: 0 0 0.9vw 0.1vw rgb(170 18 32 / 0.5);
+  }
+  .pane--gable {
+    left: 43.15%;
+    top: 43.6%;
+    width: 0.85%;
+    height: 7%;
+    border-radius: 40% 40% 0 0;
+  }
+  .pane--attic {
+    left: 49.1%;
+    top: 41.2%;
+    width: 1.25%;
+    height: 6.6%;
   }
   .day .line__word {
     /* sits on the water */
@@ -144,6 +201,58 @@ const ch = homeChapters.waterline;
       }
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .dusk {
+        view-timeline: --dusk;
+      }
+      .day {
+        view-timeline: --day;
+      }
+      /* out of the fog, and then down into the water with you */
+      .house:not(.house--under) img {
+        animation: loom linear both;
+        --along: --day;
+        animation-timeline: var(--along);
+        animation-range: entry 40% exit 0%;
+      }
+      .pane {
+        animation: somebody linear both;
+        --along: --dusk;
+        animation-timeline: var(--along);
+        animation-range: entry 62% entry 78%;
+      }
+      .pane--attic {
+        animation-range: entry 80% entry 88%;
+      }
+      .pane--gable {
+        animation-range: entry 92% entry 100%;
+      }
+    }
+    .house__shake {
+      animation: shake 7s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes loom {
+    from {
+      opacity: 0;
+      transform: translateY(6%) scale(0.94);
+      transform-origin: 50% 100%;
+    }
+  }
+  @keyframes somebody {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shake {
+    from {
+      transform: skewX(-0.7deg);
+    }
+    to {
+      transform: skewX(0.9deg) scaleY(1.02);
+    }
+  }
   @keyframes turn {
     from {
       opacity: 0;
@@ -157,6 +266,14 @@ const ch = homeChapters.waterline;
   .line__text {
     max-width: 36em;
   }
+  @media (max-width: 999px) {
+    .day .line__text {
+      padding-bottom: max(0px, var(--tall) - 5rem);
+    }
+    .dusk .line__text {
+      padding-top: max(0px, var(--tall) - 5rem);
+    }
+  }
   .line__facts {
     margin-top: clamp(4rem, 8vw, 7rem);
   }
@@ -168,12 +285,23 @@ const ch = homeChapters.waterline;
       order: 0;
       align-self: end;
     }
+    .line {
+      --house: 66vw;
+    }
+    /* on a wide screen it has the right-hand side to itself, under the text and above it */
+    .house {
+      left: auto;
+      right: -9vw;
+    }
+    .house--under {
+      left: auto;
+    }
     .day .line__text {
-      align-self: end;
-      padding-bottom: 3.5rem;
+      align-self: start;
+      padding-bottom: calc(var(--tall) + 2.5rem);
     }
     .dusk .line__text {
-      padding-top: 11rem;
+      padding-top: calc(var(--tall) + 2rem);
     }
   }
 </style>
