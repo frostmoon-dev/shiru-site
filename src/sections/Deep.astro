@@ -65,7 +65,8 @@ const rooms = [greenhouse, hotel, asylum, woods, tent, webs, wallpaper, camp];
                 ))}
                 {c.playsMusic && (
                   <p data-js>
-                    <button class="btn" type="button" aria-pressed="false" data-track data-on={curiosities.pause} data-off={curiosities.play}>{curiosities.play}</button>
+                    <button class="btn" type="button" aria-pressed="false" data-track data-on={curiosities.pause} data-off={curiosities.play} data-loading={curiosities.loading}>{curiosities.play}</button>
+                    <span class="thing__note" role="status" data-track-note data-lost={curiosities.lost}></span>
                   </p>
                 )}
               </div>
@@ -79,14 +80,18 @@ const rooms = [greenhouse, hotel, asylum, woods, tent, webs, wallpaper, camp];
 
 <script>
   import { prefersReducedMotion } from '../lib/env';
-  import { onSoundChange, toggleTrack, trackPlaying } from '../lib/sound';
+  import { holding } from '../lib/hold';
+  import { onSoundChange, toggleTrack, trackState } from '../lib/sound';
 
   const button = document.querySelector<HTMLButtonElement>('[data-track]')!;
+  const note = document.querySelector<HTMLElement>('[data-track-note]')!;
   button.addEventListener('click', toggleTrack);
   onSoundChange(() => {
-    button.setAttribute('aria-pressed', String(trackPlaying()));
-    button.closest('.thing')!.classList.toggle('is-playing', trackPlaying());
-    button.textContent = (trackPlaying() ? button.dataset.on : button.dataset.off)!;
+    const state = trackState(), playing = state === 'playing';
+    button.setAttribute('aria-pressed', String(playing));
+    button.closest('.thing')!.classList.toggle('is-playing', playing);
+    button.textContent = (playing ? button.dataset.on : state === 'loading' ? button.dataset.loading : button.dataset.off)!;
+    note.textContent = state === 'lost' ? note.dataset.lost! : '';
   });
 
   // Light: from the pointer if there is one, otherwise from wherever you have stopped to look.
@@ -112,7 +117,7 @@ const rooms = [greenhouse, hotel, asylum, woods, tent, webs, wallpaper, camp];
   }
   // What it was still holding when it went down.
   function breathe(art: HTMLElement) {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || holding()) return;
     for (let i = 0; i < 9; i++) {
       const b = document.createElement('i'), size = 3 + Math.random() ** 2 * 13, sway = (Math.random() - 0.5) * 50;
       b.className = 'bubble';
@@ -365,6 +370,14 @@ const rooms = [greenhouse, hotel, asylum, woods, tent, webs, wallpaper, camp];
   }
   .thing__items {
     font-style: italic;
+  }
+  .thing__note {
+    display: block;
+    max-width: 24em;
+    color: var(--blood);
+  }
+  .thing__note:not(:empty) {
+    margin-top: 0.75rem;
   }
   @media (min-width: 800px) {
     .thing {

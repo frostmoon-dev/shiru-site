@@ -14,6 +14,7 @@
  * with an edge (the name, roses, petals, motes) is laid over it at the screen's own resolution.
  */
 import { compile, onMotionChange, prefersReducedMotion } from './env';
+import { holding, onHoldChange } from './hold';
 import { mountRooms, ROOMS_GLSL } from './rooms';
 import { drip, setDepth } from './sound';
 
@@ -272,7 +273,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   const film = document.createElement('video');
   let filmed = -1;
   function roll() {
-    if (still || film.src || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (still || held || film.src || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     film.muted = film.loop = film.playsInline = true;
     film.preload = 'auto';
     film.src = art.moving;
@@ -287,7 +288,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
 
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
   const smooth = (a: number, b: number, v: number) => ((v = clamp((v - a) / (b - a))), v * v * (3 - 2 * v));
-  let W = 0, H = 0, scale = 1, still = prefersReducedMotion();
+  let W = 0, H = 0, scale = 1, still = prefersReducedMotion(), held = holding();
   const word = name.textContent!.trim();
   let softW = 0, softH = 0, softScale = 1;
   function resizeSoft() {
@@ -437,7 +438,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   let dive = 0, depth = 0, up = 0, travel = 0;
   let px = 0, py = 0, gx = 0, gy = 0, sx = 9, sy = 9, ox = 9, oy = 9;
   const foot = document.querySelector<HTMLElement>('footer');
-  const rooms = mountRooms(gl, U_ROOMS, () => still && paint());
+  const rooms = mountRooms(gl, U_ROOMS, () => (still || held) && paint());
   function scrolled() {
     if (!H) return;
     const whole = document.documentElement.scrollHeight - innerHeight;
@@ -448,12 +449,13 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     up *= up;
     setDepth(clamp(scrollY / Math.max(1, whole)));
     rooms.scrolled();
-    if (still) paint();
+    if (held) turnOver();
+    if (still || held) paint();
   }
 
   function paint() {
     if (!W || !H) return;
-    const room = rooms.bind(still);
+    const room = rooms.bind(still, still || held);
     for (const [i, { prog, at }] of passes.entries()) {
       const w = i ? canvas.width : softW, h = i ? canvas.height : softH;
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, i ? null : small);
@@ -547,10 +549,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       sink = 0.84;
       struck = true;
     }
-    if (up > 0.02 !== below) {
-      below = !below;
-      clearPetals();
-    }
+    turnOver();
     if (below) sinkPetals(dt);
     rush += (Math.min(1.6, Math.abs(travel - was) / Math.max(dt, 0.008) / 2.2) - rush) * Math.min(1, dt * 7);
     was = travel;
@@ -560,6 +559,12 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     nextFrame();
     paint();
   }
+  /** The petals at the surface and the ones at the bottom are not the same petals. */
+  function turnOver() {
+    if (up > 0.02 === below) return;
+    below = !below;
+    clearPetals();
+  }
   function run() {
     cancelAnimationFrame(raf);
     raf = 0;
@@ -568,6 +573,14 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       open = 1;
       sink = 0.08;
       time = 6;
+      paint();
+    } else if (held) {
+      // where it was, but with the name up where it can be read
+      open = 1;
+      struck = true;
+      sink = 0.08;
+      rush = 0;
+      time = Math.max(6, time);
       paint();
     } else if (!document.hidden) {
       last = performance.now();
@@ -579,7 +592,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     if (!W || !H) return;
     gx = (e.clientX / W - 0.5) * (W / H);
     gy = e.clientY / H - 0.5;
-    if (still || dive > 0.8) return;
+    if (still || held || dive > 0.8) return;
     const jump = Math.hypot(gx - ox, gy - oy);
     if (e.type === 'pointermove' && jump < 0.3) push(gx, gy, gx - ox, gy - oy);
     ox = gx;
@@ -607,7 +620,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   addEventListener('scroll', scrolled, { passive: true });
   // you come up for air, and so does the name
   document.addEventListener('water:surface', () => {
-    if (still) return;
+    if (still || held) return;
     sink = 0.84;
     rising = 1.5;
     drop(0, -0.02, 1.5);
@@ -618,6 +631,12 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   onMotionChange(() => {
     still = prefersReducedMotion();
     run();
+  });
+  onHoldChange(() => {
+    held = holding();
+    was = travel;
+    run();
+    if (time > 2.5) roll();
   });
   canvas.addEventListener('webglcontextlost', () => document.documentElement.classList.remove('has-water'));
   if (scrollY > innerHeight * 0.3) (open = 1), (sink = 0.08), (struck = true);

@@ -120,8 +120,9 @@ Before launch, confirm that your Suno plan's current terms allow public use of t
 
 - Everything works by keyboard and without sound. All text is real text; the canvases are decoration.
 - `prefers-reduced-motion`: the water, the titles and everything drifting in it hold still. Scrolling still takes you down.
+- "Hold still", in the bar of the personal page, does the same for everything that moves by itself, for as long as the tab is open. On the work page nothing keeps moving.
 - Without WebGL 2 or JavaScript the name is set as plain type, everything is lit, and all the words are readable.
-- No cookies, analytics or trackers. `sessionStorage` holds one mark: that this tab has seen the personal page.
+- No cookies, analytics or trackers. `sessionStorage` holds two marks: that this tab has seen the personal page, and that it was told to hold still.
 
 ## Fonts
 

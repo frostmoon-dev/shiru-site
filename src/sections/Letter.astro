@@ -247,6 +247,7 @@ const copy = { sending: letter.sending, success: letter.success, successMailto: 
 <style>
   .letter__wrap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 7vw, 7rem);
   }
   .letter__head {

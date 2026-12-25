@@ -267,6 +267,10 @@ const ch = homeChapters.waterline;
     max-width: 36em;
   }
   @media (max-width: 999px) {
+    /* the word stands where its trees and fence would be */
+    .house img {
+      mask: linear-gradient(90deg, transparent 24%, #000 36%);
+    }
     .day .line__text {
       padding-bottom: max(0px, var(--tall) - 5rem);
     }
@@ -276,6 +280,21 @@ const ch = homeChapters.waterline;
   }
   .line__facts {
     margin-top: clamp(4rem, 8vw, 7rem);
+  }
+  /* the staircase comes up behind these: darker where the words are */
+  .line__facts > div {
+    position: relative;
+  }
+  .line__facts > div::before {
+    content: '';
+    position: absolute;
+    inset: -3.5rem -4.5rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(3 7 8 / 0.78), rgb(3 7 8 / 0.6) 55%, transparent);
+    pointer-events: none;
+  }
+  .line__facts a {
+    padding-block: 0.75rem;
   }
   @media (min-width: 1000px) {
     .line__row {
