@@ -96,6 +96,25 @@ async function motion() {
     // how squarely each leaf faces you: 1 is shut, 0 or less is edge-on and gone
     return [...document.querySelectorAll('.gate__leaf')].map((l) => new DOMMatrix(getComputedStyle(l).transform).m11);
   }, at);
+  const room = (n) => page.evaluate(async (i) => {
+    const t = document.querySelectorAll('[data-thing]')[i], r = t.getBoundingClientRect();
+    document.querySelector('#deep').style.opacity = 0; // the room, not what is in it
+    scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' });
+    await new Promise((done) => setTimeout(done, 1600));
+  }, n).then(() => page.screenshot({ clip: { x: 0, y: 90, width: 1000, height: 260 } })).then((shot) => page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = new OffscreenCanvas(im.width, im.height).getContext('2d');
+    c.drawImage(im, 0, 0);
+    const sum = [0, 0, 0], d = c.getImageData(0, 0, im.width, im.height).data;
+    d.forEach((v, i) => i % 4 < 3 && (sum[i % 4] += v));
+    return sum.map((v) => +((v * 4) / d.length).toFixed(1));
+  }, shot.toString('base64')));
+  const [hotel, asylum, camp] = [await room(1), await room(2), await room(7)];
+  await page.evaluate(() => (document.querySelector('#deep').style.opacity = ''));
+  const apart = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) > 12;
+  ok('the belongings are kept in different rooms', apart(hotel, asylum) && apart(asylum, camp) && apart(camp, hotel), JSON.stringify({ hotel, asylum, camp }));
   ok('the doors shut in front of you', (await leaves(0.3)).every((m) => m > 0.99));
   ok('and are out of the way by the time you reach the letter', (await leaves('letter')).every((m) => m < 0));
   let holes = 0;

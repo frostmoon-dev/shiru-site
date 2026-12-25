@@ -36,3 +36,11 @@ Sourced from Wikimedia Commons (verified CC0 or Public Domain):
 - `rose.jpg` — `File:Roses dried macro photo still life.jpg` (Wikimedia Commons, **Public domain**)
 - `reed-near.jpg` — `File:Anna Atkins - Osmunda Rigalis (Australia) - Google Art Project.jpg` (Anna Atkins cyanotype, **Public domain**)
 - `reed-far.jpg` — `File:Anna Atkins - Asplenium Braziliense, S. America - Google Art Project.jpg` (Anna Atkins cyanotype, **Public domain**)
+
+## Rooms behind the belongings (8, generated with Higgsfield for this site)
+
+`room-greenhouse.jpg`, `room-hotel.jpg`, `room-asylum.jpg`, `room-woods.jpg`, `room-tent.jpg`, `room-webs.jpg`,
+`room-wallpaper.jpg`, `room-camp.jpg` — processed by `scripts/art/ghosts.py`, drawn by `src/lib/rooms.ts`.
+
+`woman.mp4` — four looping seconds of the figure from `woman.jpg`, also from Higgsfield. The processed film carries
+its outline in the right half of the picture, because no transparent video format plays everywhere.

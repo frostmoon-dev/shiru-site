@@ -1,11 +1,13 @@
-"""Prepares the four pictures the big scroll transitions are made of.
+"""Prepares the pictures the big scroll transitions are made of: four cut-outs and eight rooms.
 
-Usage: python3 scripts/art/ghosts.py        (Pillow only)
-Reads src/assets/source/{woman,house,stairs,doors}.jpg, writes src/assets/water/*.webp.
+Usage: python3 scripts/art/ghosts.py        (Pillow, and ffmpeg for the one that moves)
+Reads src/assets/source/{woman,house,stairs,doors,room-*}.jpg, writes src/assets/water/*.webp.
 What is black water, fog or darkness in the photograph becomes transparency, so that each picture
 lies in the page's own water instead of on top of it, and nothing has to be blended while scrolling.
 """
 from pathlib import Path
+import subprocess
+import tempfile
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2] / 'src/assets'
@@ -36,11 +38,12 @@ def save(im: Image.Image, name: str, quality: int, alpha: int = 80) -> None:
     print(f'{name}: {im.size[0]}x{im.size[1]}, {out.stat().st_size // 1024} KB')
 
 
-def woman() -> None:
-    im = load('woman')
+def floating(im: Image.Image, width: int) -> tuple[Image.Image, Image.Image]:
+    """Her, and what is her and not water."""
     w, h = im.size
     im = im.crop((round(w * .14), round(h * .2), round(w * .87), round(h * .86)))
-    im = im.resize((620, round(620 * im.height / im.width)), Image.LANCZOS)
+    tall = round(width * im.height / im.width)
+    im = im.resize((width, tall), Image.LANCZOS)
     # the ripples around her are not her
     near = Image.new('L', im.size)
     d = ImageDraw.Draw(near)
@@ -51,9 +54,30 @@ def woman() -> None:
     # blue is the water's; her dress is in the green
     a = ImageChops.multiply(ramp(im.getchannel('G'), 17, 66).filter(ImageFilter.GaussianBlur(.9)), near)
     im = grade(im, (16, 34, 35), (228, 240, 232), .16).filter(ImageFilter.GaussianBlur(.5))
+    return im, a
+
+
+def woman() -> None:
+    im, a = floating(load('woman'), 620)
     im.paste((40, 60, 60), mask=a.point(lambda v: 255 if v < 5 else 0))
     im.putalpha(a)
     save(im, 'woman', 62, 45)
+
+
+def woman_moving() -> None:
+    """No one video format has transparency everywhere, so it travels beside the picture: left what she looks like, right where she is."""
+    out = ROOT / 'water' / 'woman.mp4'
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(['ffmpeg', '-v', 'error', '-i', str(ROOT / 'source/woman.mp4'), f'{tmp}/%03d.png'], check=True)
+        frames = sorted(Path(tmp).glob('*.png'))[:-1]  # the last is the first again
+        for f in frames:
+            im, a = floating(Image.open(f).convert('RGB'), 480)
+            both = Image.new('RGB', (960, im.height // 2 * 2))
+            both.paste(im, (0, 0))
+            both.paste(a.convert('RGB'), (480, 0))
+            both.save(f)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%03d.png', '-c:v', 'libx264', '-crf', '27', '-preset', 'veryslow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', str(out)], check=True)
+    print(f'woman.mp4: {len(frames)} frames, {out.stat().st_size // 1024} KB')
 
 
 def house() -> None:
@@ -98,8 +122,24 @@ def doors() -> None:
     save(grade(im, (3, 9, 11), (190, 208, 200), .4), 'doors', 60)
 
 
+# how bright each room is allowed to get: words have to be readable in front of all of them
+ROOMS = {'greenhouse': 1.35, 'hotel': .95, 'asylum': .64, 'woods': 1.1, 'tent': .92, 'webs': .62, 'wallpaper': .68, 'camp': 1.7}
+
+
+def rooms() -> None:
+    for name, bright in ROOMS.items():
+        im = load(f'room-{name}')
+        im = im.resize((1920, round(1920 * im.height / im.width)), Image.LANCZOS)
+        # the film grain is laid over it live, so the file needn't carry (and pay for) its own
+        im = im.filter(ImageFilter.MedianFilter(3))
+        im = im.point([min(255, round(255 * (v / 255 * bright) ** 1.06)) for v in range(256)] * 3)
+        save(im, f'room-{name}', 46)
+
+
 if __name__ == '__main__':
     woman()
+    woman_moving()
     house()
     stairs()
     doors()
+    rooms()
