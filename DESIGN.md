@@ -270,7 +270,6 @@ Motion is water: slow, heavy, never bouncy, and slowing to a stop.
 - Every belonging has one small thing still going on: a cat breathing, a page turning, a candle, a hand behind the glass.
 - Things respond: water ripples, roses give and bleed more when you come near, belongings move when you brush past. Contact links send out a ring. The tape moves the water around it while it plays.
 - The pointer stays the visitor's own. In the water behind it there is a little light and a thin ring, which opens and turns red over anything that can be pressed.
-- "By day" is drafted: six hairlines rule the house before it is there. Under the water the same lines are broken. They measure the house, so they never spread into a background grid.
 - Flicker belongs to light on a thing, never to words: two dips in half a second, every 13 seconds, on the belonging you are near.
 - **Touch screens** get the real water, `--depth` and every scroll scene, but not Lenis, GSAP, the ring, the tilt or the glow. The libraries are never downloaded there, nor with reduced motion.
 - **Without WebGL** (`.no-water`): still roses, the red and a light that fades with `--depth`, all in CSS.
@@ -313,6 +312,7 @@ Off until asked for, on every visit. Pressure, a low hum and an occasional drip,
 - Cards in a grid, icon tiles above headings, badges, pills, glass panels, gradient text, purple to blue.
 - A second accent colour. Gold and orange belong inside the rooms, not in the interface.
 - Small capital labels above headings, numbered sections, decorative arrows.
+- Drafting lines around the house: tried, and they read as a mistake.
 - A replaced cursor, a marquee, a full-page grid, film scratches, or anything that flickers while it is being read.
 - A generic crossfade or fade-up where a scene could have its own way in.
 - Anything from `ui-ux-pro-max` or another tool that conflicts with this file. This file wins.
