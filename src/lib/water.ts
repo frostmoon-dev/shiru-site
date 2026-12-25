@@ -8,10 +8,13 @@
  * you through the surface. From there it is the inside of the river, darker the further the page
  * goes, until the footer, where you look back up and see how far away the roses are.
  *
+ * On the way down the belongings each have a room of their own (rooms.ts), drawn into the same water.
+ *
  * Drawn twice. The slow, soft things (water, blood, light) go into a small picture first; then everything
  * with an edge (the name, roses, petals, motes) is laid over it at the screen's own resolution.
  */
 import { compile, onMotionChange, prefersReducedMotion } from './env';
+import { mountRooms, ROOMS_GLSL } from './rooms';
 import { drip, setDepth } from './sound';
 
 const DROPS = 10;
@@ -28,7 +31,7 @@ uniform vec4 uPetal[${PETALS}];
 uniform vec4 uDrop[${DROPS}];
 uniform sampler2D uRoses, uRoses2, uRoses3, uWoman, uMoon, uName, uSoft, uMore;
 uniform vec3 uRoseAr, uRoseW;
-uniform float uWomanAr;
+uniform float uWomanAr, uMoving;
 
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -40,6 +43,14 @@ vec4 cut(sampler2D t,vec2 p,float w,float ar,float turn,float blur){
   float c=cos(turn),s=sin(turn);
   vec2 q=mat2(c,-s,s,c)*p/vec2(w,w/ar)+.5,e=step(vec2(0),q)*step(q,vec2(1));
   return textureLod(t,q,blur)*e.x*e.y;}
+// when she moves, her outline comes along in the right half of the picture
+vec4 woman(vec2 p,float w,float turn,float blur){
+  if(uMoving<.5)return cut(uWoman,p,w,uWomanAr,turn,blur);
+  float c=cos(turn),s=sin(turn);
+  vec2 q=mat2(c,-s,s,c)*p/vec2(w,w/uWomanAr)+.5,e=step(vec2(0),q)*step(q,vec2(1));
+  q.x=clamp(q.x,.012,.988)*.5;
+  float a=smoothstep(.03,.97,textureLod(uWoman,q+vec2(.5,0),blur).g)*e.x*e.y;
+  return vec4(textureLod(uWoman,q,blur).rgb*a,a);}
 vec4 cutRose(int idx,vec2 p,float w,float turn,float blur){
   if(idx==0)return cut(uRoses,p,w,uRoseAr.x,turn,blur);
   if(idx==1)return cut(uRoses2,p,w,uRoseAr.y,turn,blur);
@@ -111,7 +122,7 @@ void main(){
   soft=vec4(sqrt(c)+dither,1);
   more=vec4(sw*2.+.5,red,plume)+dither;}`;
 
-const SHARP = `${HEAD}
+const SHARP = `${HEAD}${ROOMS_GLSL}
 out vec4 frag;
 // petals: xy, half length, turn; then height above the water, how far drowned, how side-on it is
 vec3 petals(vec3 c,vec2 p,float there){
@@ -137,7 +148,7 @@ vec3 surface(vec3 c,vec2 p,float a,vec4 m){
   // she is always there, a long way down; and when the name has sunk far enough, she comes up for it
   float near_=smoothstep(.22,.8,uSink)*smoothstep(.6,1.,uOpen),tall=mix(.74,.9,near_)*min(1.,.5+a*.75),drift=.05*sin(uTime*.19);
   vec2 wq=(p+g*(.09-.04*near_))/zoom-vec2(.012*sin(uTime*.23)-uPoint.x*.02,.05-.03*near_+.01*sin(uTime*.31));
-  if(dive<.9){vec4 wm=cut(uWoman,wq,tall*uWomanAr,uWomanAr,drift,3.2-2.4*near_+dive*3.);
+  if(dive<.9){vec4 wm=woman(wq,tall*uWomanAr,drift,3.2-2.4*near_+dive*3.);
     c=mix(c,wm.rgb/max(wm.a,.01)*vec3(.5,.64,.62),wm.a*(.07+.5*near_)*smoothstep(.5,1.,uOpen)*fall(.35,.9,dive));}
   // the name, going down
   float nm=0.,lod=max(0.,uSink*3.-.3)+dive*2.5,far=exp2(lod)*.9/uRes.y;
@@ -168,6 +179,7 @@ vec3 surface(vec3 c,vec2 p,float a,vec4 m){
   return c*(1.-.72*smoothstep(.1,.42,p.y)*fall(.25,.75,abs(p.x)/max(a*.62,.5)));}
 
 vec3 below(vec3 c,vec2 p,float a,vec4 m){
+  c=rooms(c,p,a,m);
   float lit=pow(1.-uDepth,1.6),glow=exp(-dot(p-uPoint,p-uPoint)*9.);
   // motes: they hang where they are, so they stream past as you sink
   for(int i=0;i<3;i++){float f=float(i),s=7.+f*6.;
@@ -177,7 +189,7 @@ vec3 below(vec3 c,vec2 p,float a,vec4 m){
     c+=vec3(.5,.66,.62)*fall(.01,.05+.05*r,length((fract(m)-o)*vec2(1.+.4*uRush,1./(1.+1.6*uRush))))*step(.52,r)*tw*(.1+.22*lit+.5*glow)*(1.-.6*uUp);}
   // the roses, from underneath and a long way down; and in the middle of them, whoever it was
   if(uUp>0.){vec2 v=(p-vec2(0,-.25))/min(1.,.45+a*.6)+(m.xy-.5)*.02;
-    vec4 wm=cut(uWoman,v-vec2(.006*sin(uTime*.3),.012),.27*uWomanAr,uWomanAr,.2+.07*sin(uTime*.17),2.4);
+    vec4 wm=woman(v-vec2(.006*sin(uTime*.3),.012),.27*uWomanAr,.2+.07*sin(uTime*.17),2.4);
     c=mix(c,vec3(.008,.022,.024)+.05*wm.rgb,smoothstep(.05,.75,wm.a)*.93*uUp);
     for(int i=0;i<5;i++){float f=float(i),an=f*1.257+.5+uTime*.012;vec2 r=vec2(cos(an),sin(an)*.9)*(.18+.025*sin(f*5.));
       float wd=.115+.03*sin(f*3.);if(length(v-r)>wd*.62)continue;
@@ -202,10 +214,10 @@ void main(){
   c+=(hash(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.028;
   frag=vec4(c,1);}`;
 
-type Art = { roses: [string, string, string]; woman: string; moon: string };
-const UNITS = ['uRoses', 'uRoses2', 'uRoses3', 'uWoman', 'uMoon', 'uName', 'uSoft', 'uMore'] as const;
-const U_NAME = 5, U_SOFT = 6, U_MORE = 7;
-const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uWomanAr'] as const;
+type Art = { roses: [string, string, string]; woman: string; moving: string; moon: string };
+const UNITS = ['uRoses', 'uRoses2', 'uRoses3', 'uWoman', 'uMoon', 'uName', 'uSoft', 'uMore', 'uRoomA', 'uRoomB'] as const;
+const U_WOMAN = 3, U_NAME = 5, U_SOFT = 6, U_MORE = 7, U_ROOMS: [number, number] = [8, 9];
+const NAMES = ['uRes', 'uPoint', 'uTime', 'uSink', 'uDive', 'uDepth', 'uUp', 'uTravel', 'uOpen', 'uRush', 'uAt', 'uRose', 'uPetal', 'uFall', 'uDrop', 'uRoseAr', 'uRoseW', 'uWomanAr', 'uMoving', 'uHas', 'uDolly', 'uShift', 'uKind'] as const;
 
 export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, art: Art) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -255,6 +267,23 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     roseImgs[2].naturalWidth,
   ];
   const womanAr = womanImg.naturalWidth / womanImg.naturalHeight;
+
+  // She moves, once the film has come; until then, and wherever it isn't allowed to play, the still will do.
+  const film = document.createElement('video');
+  let filmed = -1;
+  function roll() {
+    if (still || film.src || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    film.muted = film.loop = film.playsInline = true;
+    film.preload = 'auto';
+    film.src = art.moving;
+  }
+  function nextFrame() {
+    const seen = !still && (dive < 0.9 || up > 0);
+    if (seen === film.paused && film.src) seen ? film.play().catch(() => {}) : film.pause();
+    if (!seen || film.readyState < 2 || film.paused || film.currentTime === filmed) return;
+    filmed = film.currentTime;
+    put(U_WOMAN, film);
+  }
 
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
   const smooth = (a: number, b: number, v: number) => ((v = clamp((v - a) / (b - a))), v * v * (3 - 2 * v));
@@ -408,6 +437,7 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   let dive = 0, depth = 0, up = 0, travel = 0;
   let px = 0, py = 0, gx = 0, gy = 0, sx = 9, sy = 9, ox = 9, oy = 9;
   const foot = document.querySelector<HTMLElement>('footer');
+  const rooms = mountRooms(gl, U_ROOMS, () => still && paint());
   function scrolled() {
     if (!H) return;
     const whole = document.documentElement.scrollHeight - innerHeight;
@@ -417,11 +447,13 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     up = foot ? clamp((innerHeight - foot.getBoundingClientRect().top) / (innerHeight * 0.75)) : 0;
     up *= up;
     setDepth(clamp(scrollY / Math.max(1, whole)));
+    rooms.scrolled();
     if (still) paint();
   }
 
   function paint() {
     if (!W || !H) return;
+    const room = rooms.bind(still);
     for (const [i, { prog, at }] of passes.entries()) {
       const w = i ? canvas.width : softW, h = i ? canvas.height : softH;
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, i ? null : small);
@@ -450,6 +482,11 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
       gl!.uniform3f(at.uRoseAr, roseAr[0], roseAr[1], roseAr[2]);
       gl!.uniform3f(at.uRoseW, roseW[0], roseW[1], roseW[2]);
       gl!.uniform1f(at.uWomanAr, womanAr);
+      gl!.uniform1f(at.uMoving, filmed < 0 ? 0 : 1);
+      gl!.uniform2fv(at.uHas, room.has);
+      gl!.uniform2fv(at.uDolly, room.dolly);
+      gl!.uniform1f(at.uShift, room.shift);
+      gl!.uniform1i(at.uKind, room.kind);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
   }
@@ -520,11 +557,13 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
     const k = 1 - Math.exp(-dt * 5);
     px += (gx - px) * k;
     py += (gy - py) * k;
+    nextFrame();
     paint();
   }
   function run() {
     cancelAnimationFrame(raf);
     raf = 0;
+    film.pause(); // nextFrame() starts it again
     if (still) {
       open = 1;
       sink = 0.08;
@@ -584,6 +623,8 @@ export async function mountWater(canvas: HTMLCanvasElement, name: HTMLElement, a
   if (scrollY > innerHeight * 0.3) (open = 1), (sink = 0.08), (struck = true);
   size();
   new ResizeObserver(size).observe(canvas);
+  new ResizeObserver(() => (rooms.measure(), scrolled())).observe(document.body);
   run();
   document.documentElement.classList.add('has-water');
+  setTimeout(roll, 2500);
 }

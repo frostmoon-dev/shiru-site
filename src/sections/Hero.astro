@@ -1,5 +1,6 @@
 ---
 import woman from '../assets/water/woman.webp?url';
+import moving from '../assets/water/woman.mp4?url';
 import moon from '../assets/water/moon.webp?url';
 import roses1 from '../assets/water/roses-1.webp?url';
 import roses2 from '../assets/water/roses-2.webp?url';
@@ -8,7 +9,7 @@ import { hero, work } from '../content/site';
 import { workPath } from '../lib/mode';
 ---
 
-<canvas class="water" data-water data-art={JSON.stringify({ roses: [roses1, roses2, roses3], woman, moon })} aria-hidden="true"></canvas>
+<canvas class="water" data-water data-art={JSON.stringify({ roses: [roses1, roses2, roses3], woman, moving, moon })} aria-hidden="true"></canvas>
 
 <section id="top" class="hero" aria-labelledby="hero-name">
   <h1 id="hero-name" class="hero__name">{hero.name}</h1>
@@ -45,11 +46,6 @@ import { workPath } from '../lib/mode';
   :global(.has-water) .water {
     opacity: 1;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .water {
-      transition: none;
-    }
-  }
   .hero:focus {
     outline: none;
   }
@@ -69,6 +65,12 @@ import { workPath } from '../lib/mode';
   /* once the water is there, the name is in it */
   :global(.has-water) .hero__name {
     opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .water,
+    .hero__name {
+      transition: none;
+    }
   }
   .hero__under {
     display: grid;

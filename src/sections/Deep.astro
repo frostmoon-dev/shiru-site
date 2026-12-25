@@ -1,8 +1,16 @@
 ---
-/** Hobbies, as nine things that sank. Each is nearly black until you come close to it. */
+/** Hobbies, as nine things that sank, each in a room of its own (lib/rooms.ts). They are nearly black until you come close. */
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import handMirror from '../assets/water/hand-mirror.webp?url';
+import greenhouse from '../assets/water/room-greenhouse.webp?url';
+import hotel from '../assets/water/room-hotel.webp?url';
+import asylum from '../assets/water/room-asylum.webp?url';
+import woods from '../assets/water/room-woods.webp?url';
+import tent from '../assets/water/room-tent.webp?url';
+import webs from '../assets/water/room-webs.webp?url';
+import wallpaper from '../assets/water/room-wallpaper.webp?url';
+import camp from '../assets/water/room-camp.webp?url';
 import Title from '../components/Title.astro';
 import { curiosities, homeChapters, type Curiosity } from '../content/site';
 
@@ -16,6 +24,8 @@ const lie: Record<string, [number, number]> = {
 // the pictures that parts are cut from again: the tape's reels, the page that turns, the hand behind the glass
 const url = async (n: string) => (await getImage({ src: art(n), width: art(n).width, quality: 90 })).src;
 const cut: Record<string, string> = { cassette: await url('cassette'), book: await url('book'), mirror: handMirror };
+// in the order of the belongings; the last of them is left to the water
+const rooms = [greenhouse, hotel, asylum, woods, tent, webs, wallpaper, camp];
 ---
 
 <section id={ch.id} class="chapter deep" data-chapter aria-labelledby="deep-title">
@@ -23,7 +33,7 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     <Title id="deep-title" text={ch.title} />
     <p class="lead deep__lead" data-rise>{curiosities.lead}</p>
 
-    <ul class="deep__things">
+    <ul class="deep__things" data-rooms={JSON.stringify(rooms)}>
       {
         (curiosities.cards as Curiosity[]).map((c, i) => {
           const [w, turn] = lie[c.image]!;
@@ -185,8 +195,7 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
   }
   .deep__things {
     display: grid;
-    gap: clamp(5rem, 14vw, 7rem);
-    margin-top: clamp(4rem, 9vw, 8rem);
+    margin-top: clamp(2rem, 5vw, 4rem);
   }
   .thing {
     --lit: 1;
@@ -194,6 +203,9 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     --to: 0.25rem; /* on a phone the words are right underneath */
     display: grid;
     gap: 1.75rem;
+    /* a screen each, or nearly: the next room starts on the way out of this one */
+    min-height: 96svh;
+    align-content: center;
   }
   .thing__art {
     width: min(var(--w), 66vw);
@@ -342,14 +354,19 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
     justify-items: start;
     max-width: 27em;
   }
+  /* a little darker behind the words, whatever room they are in */
+  .thing__text::before {
+    content: '';
+    position: absolute;
+    inset: -5rem -6rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(3 7 8 / 0.78), rgb(3 7 8 / 0.5) 55%, transparent);
+    pointer-events: none;
+  }
   .thing__items {
     font-style: italic;
-    color: var(--soft);
   }
   @media (min-width: 800px) {
-    .deep__things {
-      gap: 0;
-    }
     .thing {
       --from: -5rem;
       --to: 5rem;
@@ -357,7 +374,6 @@ const cut: Record<string, string> = { cassette: await url('cassette'), book: awa
       align-items: center;
       gap: clamp(2.5rem, 5vw, 5rem);
       width: fit-content;
-      margin-top: 5.5rem;
     }
     .thing:nth-child(even) {
       grid-template-columns: minmax(15rem, 25rem) var(--w);
